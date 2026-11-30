@@ -29,6 +29,17 @@ const activeSection = ref<EditorSection>("overview");
 const editorBody = ref<HTMLElement>();
 const currentSection = computed(() => editorSections.find((section) => section.id === activeSection.value)!);
 
+const menuTabs = [{ id: "bar", name: "Бар" }, { id: "kitchen", name: "Кухня" }] as const;
+const activeMenu = ref<typeof menuTabs[number]["id"]>("bar");
+const menuTabsId = useId();
+
+const focusMenuTab = (event: KeyboardEvent) => {
+  const buttons = (event.currentTarget as HTMLButtonElement).parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+  const index = event.key === "Home" ? 0 : event.key === "End" ? 1 : activeMenu.value === "bar" ? 1 : 0;
+  activeMenu.value = menuTabs[index]!.id;
+  buttons?.[index]?.focus();
+};
+
 const issues = ref<ContentIssue[]>([]);
 const saveError = ref("");
 const pendingUploads = ref(0);
@@ -213,17 +224,40 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
               </div>
             </div>
 
-            <div v-else-if="activeSection === 'menu'" class="space-y-5">
-              <div>
-                <h3 class="mb-3 text-sm font-medium">Меню бара</h3>
-
-                <EditorMedia v-model="formContent.venue.menu.bar" label="Меню бара" />
+            <div v-else-if="activeSection === 'menu'" class="space-y-4">
+              <div role="tablist" aria-label="Меню заведения" class="grid grid-cols-2 gap-1 rounded-xl bg-white/4 p-1 sm:inline-grid">
+                <button
+                  v-for="tab in menuTabs"
+                  :id="`${menuTabsId}-tab-${tab.id}`"
+                  :key="tab.id"
+                  type="button"
+                  role="tab"
+                  class="min-h-11 rounded-lg px-5 py-2.5 text-sm font-medium"
+                  :class="activeMenu === tab.id ? 'bg-white/10 text-white' : 'text-muted hover:bg-white/4 hover:text-white'"
+                  :aria-selected="activeMenu === tab.id"
+                  :aria-controls="`${menuTabsId}-panel-${tab.id}`"
+                  :tabindex="activeMenu === tab.id ? 0 : -1"
+                  @click="activeMenu = tab.id"
+                  @keydown.left.prevent="focusMenuTab"
+                  @keydown.right.prevent="focusMenuTab"
+                  @keydown.home.prevent="focusMenuTab"
+                  @keydown.end.prevent="focusMenuTab"
+                >
+                  {{ tab.name }}
+                </button>
               </div>
 
-              <div>
-                <h3 class="mb-3 text-sm font-medium">Меню кухни</h3>
-
-                <EditorMedia v-model="formContent.venue.menu.kitchen" label="Меню кухни" />
+              <div
+                v-for="tab in menuTabs"
+                :id="`${menuTabsId}-panel-${tab.id}`"
+                :key="tab.id"
+                v-show="activeMenu === tab.id"
+                role="tabpanel"
+                :aria-labelledby="`${menuTabsId}-tab-${tab.id}`"
+                tabindex="0"
+                class="min-w-0 rounded-xl"
+              >
+                <EditorMedia v-model="formContent.venue.menu[tab.id]" :label="tab.id === 'bar' ? 'Меню бара' : 'Меню кухни'" />
               </div>
             </div>
 
