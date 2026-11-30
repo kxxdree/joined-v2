@@ -12,24 +12,30 @@ import VenueDetailsEditor from "./VenueDetailsEditor.vue";
 import VenueEventsEditor from "./VenueEventsEditor.vue";
 
 const props = defineProps<{ slug: string }>();
+
 const { getVenue } = useVenueCatalog();
 const { events } = useEventCatalog();
 const { save, isReady, storageError } = useVenueWorkspace();
 const { push } = useToast();
 const { user } = useSession();
-const activeSection = ref<EditorSection>("overview");
+
 const formContent = ref<VenueContent>();
 const savedSnapshot = ref("");
 const savedVenueName = ref("");
 const savedVenueSlug = ref("");
+const dirty = computed(() => !!formContent.value && JSON.stringify(formContent.value) !== savedSnapshot.value);
+
+const activeSection = ref<EditorSection>("overview");
+const editorBody = ref<HTMLElement>();
+const currentSection = computed(() => editorSections.find((section) => section.id === activeSection.value)!);
+
 const issues = ref<ContentIssue[]>([]);
 const saveError = ref("");
-const editorBody = ref<HTMLElement>();
 const pendingUploads = ref(0);
 const mapStatus = ref<"ready" | "loading" | "error">("ready");
+
 provide("venue-editor-upload-count", pendingUploads);
-const dirty = computed(() => !!formContent.value && JSON.stringify(formContent.value) !== savedSnapshot.value);
-const currentSection = computed(() => editorSections.find((section) => section.id === activeSection.value)!);
+
 const initialize = () => {
   if (!canManageVenue(user.value, props.slug)) return;
   const venue = getVenue(props.slug);
@@ -40,6 +46,7 @@ const initialize = () => {
   savedVenueSlug.value = content.venue.slug;
   formContent.value = content;
 };
+
 watch(
   isReady,
   (ready) => {
@@ -47,12 +54,14 @@ watch(
   },
   { immediate: true },
 );
+
 const showSection = async (section: EditorSection) => {
   activeSection.value = section;
   await nextTick();
   editorBody.value?.scrollIntoView({ behavior: "smooth", block: "start" });
   editorBody.value?.focus({ preventScroll: true });
 };
+
 const saveChanges = async () => {
   if (!formContent.value || pendingUploads.value || mapStatus.value === "loading") return;
   if (mapStatus.value === "error") {
@@ -88,17 +97,21 @@ const saveChanges = async () => {
       "Не удалось сохранить изменения. Возможно, закончилось место в браузере. Уменьшите количество загруженных фото. Ваши правки остаются в форме.";
   }
 };
+
 const beforeUnload = (event: BeforeUnloadEvent) => {
   if (!dirty.value && !pendingUploads.value) return;
   event.preventDefault();
   event.returnValue = "";
 };
+
 onBeforeRouteLeave(() => {
   if (pendingUploads.value) return window.confirm("Фотографии ещё обрабатываются. Выйти и прервать загрузку?");
   if (!dirty.value) return true;
   return window.confirm("Изменения ещё не сохранены на странице заведения. Выйти из редактора?");
 });
+
 onMounted(() => window.addEventListener("beforeunload", beforeUnload));
+
 onBeforeUnmount(() => {
   window.removeEventListener("beforeunload", beforeUnload);
 });
@@ -109,8 +122,10 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
 <template>
   <div class="container-x pt-7 pb-10 sm:pt-10">
     <div v-if="!isReady" class="card mt-8 p-8" role="status">Загружаем ваши данные…</div>
+
     <div v-else-if="!formContent" class="card mt-8 p-8">
       <h1 class="text-2xl">Заведение не найдено</h1>
+
       <p class="mt-3 text-muted">Проверьте привязку заведения к вашему аккаунту или обратитесь в поддержку.</p>
     </div>
     <template v-else>
@@ -119,9 +134,12 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
           <p class="mb-3 text-sm text-accent-text">Кабинет заведения</p>
           <h1 class="h-display text-4xl wrap-break-word sm:text-5xl">{{ savedVenueName || "Новое место" }}</h1>
         </div>
+
         <NuxtLink :to="`/venues/${savedVenueSlug}`" target="_blank" class="pill bg-[#4a4a4a] px-4 py-2.5 font-semibold hover:bg-[#555555]">Открыть страницу</NuxtLink>
       </header>
+
       <p v-if="storageError" role="alert" class="mb-5 text-sm text-accent-text">{{ storageError }}</p>
+
       <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
         <aside class="sticky top-24 z-30 min-w-0 lg:top-28">
           <nav aria-label="Разделы редактора" class="card flex gap-1 overflow-x-auto p-2 lg:flex-col">
@@ -139,10 +157,13 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
             </button>
           </nav>
         </aside>
+
         <div ref="editorBody" tabindex="-1" class="min-w-0 scroll-mt-48 outline-none lg:scroll-mt-28">
           <div v-if="issues.length || saveError" role="alert" class="mb-5 rounded-2xl border border-accent/40 bg-accent-deep p-5">
             <h2 class="font-medium">{{ saveError ? "Изменения пока не сохранены" : "Осталось кое-что проверить" }}</h2>
+
             <p v-if="saveError" class="mt-2 text-sm leading-relaxed">{{ saveError }}</p>
+
             <ul v-else class="mt-3 space-y-2">
               <li v-for="(issue, index) in issues" :key="index">
                 <button
@@ -155,22 +176,27 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
               </li>
             </ul>
           </div>
+
           <form class="card p-5 sm:p-8 lg:p-9" novalidate @submit.prevent="saveChanges">
             <div class="mb-8 border-b border-line pb-6">
               <h2 class="text-2xl font-medium">{{ currentSection.name }}</h2>
             </div>
+
             <VenueDetailsEditor
               v-if="['overview', 'location', 'hours'].includes(activeSection)"
               v-model="formContent.venue"
               :section="activeSection"
               @map-status="mapStatus = $event"
             />
+
             <div v-else-if="activeSection === 'media'" class="space-y-10">
               <div>
                 <h3 class="mb-2 font-medium">Обложка *</h3>
+
                 <p class="mb-4 text-sm leading-relaxed text-muted">
                   Главное фото в каталоге и на странице заведения
                 </p>
+
                 <EditorMedia
                   :model-value="formContent.venue.photo ? [formContent.venue.photo] : []"
                   single
@@ -178,27 +204,36 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
                   @update:model-value="formContent.venue.photo = $event[0] ?? ''"
                 />
               </div>
+
               <div>
                 <h3 class="mb-2 font-medium">Галерея</h3>
+
                 <EditorMedia v-model="formContent.venue.gallery" label="Галерея заведения" />
               </div>
             </div>
+
             <div v-else-if="activeSection === 'menu'" class="space-y-10">
               <div>
                 <h3 class="mb-4 font-medium">Меню бара</h3>
+
                 <EditorMedia v-model="formContent.venue.menu.bar" label="Меню бара" />
               </div>
+
               <div>
                 <h3 class="mb-4 font-medium">Меню кухни</h3>
+
                 <EditorMedia v-model="formContent.venue.menu.kitchen" label="Меню кухни" />
               </div>
             </div>
+
             <div v-else-if="activeSection === 'booking'" class="space-y-7">
-              <EditorField label="Депозит на одного гостя, ₽" hint="Укажите 0, если депозит не требуется" required
-                ><input v-model.number="formContent.venue.booking.deposit" type="number" min="0" class="field"
-              /></EditorField>
+              <EditorField label="Депозит на одного гостя, ₽" hint="Укажите 0, если депозит не требуется" required>
+                <input v-model.number="formContent.venue.booking.deposit" type="number" min="0" class="field" />
+              </EditorField>
+
               <div>
                 <h3 class="mb-2 font-medium">Условия бронирования</h3>
+
                 <EditorList
                   v-model="formContent.venue.booking.conditions"
                   label="Условие"
@@ -206,13 +241,17 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
                 />
               </div>
             </div>
+
             <VenueEventsEditor v-else-if="activeSection === 'events'" v-model="formContent.events" :venue-slug="formContent.venue.slug" />
+
             <div v-else-if="activeSection === 'rules'" class="space-y-5">
               <EditorList v-model="formContent.venue.rules" label="Правило" placeholder="Например, вход на мероприятия с 18 лет" />
             </div>
+
             <div class="mt-8 flex justify-end">
               <button type="submit" class="btn-primary px-5 py-3 text-sm" :disabled="!dirty || !!pendingUploads || mapStatus === 'loading'">Сохранить</button>
             </div>
+
             <p v-if="pendingUploads" role="status" class="mt-3 text-sm text-muted">Обрабатываем фотографии…</p>
           </form>
         </div>
