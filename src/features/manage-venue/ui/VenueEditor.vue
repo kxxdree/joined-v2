@@ -143,8 +143,8 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
       <p v-if="storageError" role="alert" class="mb-5 text-sm text-accent-text">{{ storageError }}</p>
 
       <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
-        <aside class="sticky top-24 z-30 min-w-0 lg:top-28">
-          <nav aria-label="Разделы редактора" class="card flex gap-1 overflow-x-auto p-2 lg:flex-col">
+        <aside class="min-w-0">
+          <nav aria-label="Разделы редактора" class="card scroll-x gap-1 p-2 lg:flex-col">
             <button
               v-for="section in editorSections"
               :key="section.id"
@@ -160,7 +160,7 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
           </nav>
         </aside>
 
-        <div ref="editorBody" tabindex="-1" class="min-w-0 scroll-mt-48 outline-none lg:scroll-mt-28">
+        <div ref="editorBody" tabindex="-1" class="min-w-0 scroll-mt-28 outline-none">
           <div v-if="issues.length || saveError" role="alert" class="mb-5 rounded-2xl border border-accent/40 bg-accent-deep p-5">
             <h2 class="font-medium">{{ saveError ? "Изменения пока не сохранены" : "Осталось кое-что проверить" }}</h2>
 
