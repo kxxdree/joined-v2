@@ -35,7 +35,7 @@ export const validateContent = (content: VenueContent): ContentIssue[] => {
   if (!venue.genres.length) add('overview', 'Выберите хотя бы один музыкальный жанр.')
   if (!venue.city || !venue.address.trim()) add('location', 'Укажите город и адрес.')
   if (!/^\+?[\d\s()−-]{10,25}$/.test(venue.phone) || venue.phone.replace(/\D/g, '').length < 10) add('location', 'Укажите полный номер телефона.')
-  if (!Number.isFinite(venue.lat) || Math.abs(venue.lat) > 90 || !Number.isFinite(venue.lng) || Math.abs(venue.lng) > 180) add('location', 'Проверьте координаты: широта от −90 до 90, долгота от −180 до 180.')
+  if (!Number.isFinite(venue.lat) || Math.abs(venue.lat) > 90 || !Number.isFinite(venue.lng) || Math.abs(venue.lng) > 180) add('location', 'Укажите точку на карте: вставьте ссылку из Яндекс Карт.')
   if (venue.hours.length !== 7 || venue.hours.some(day => !day.day.trim() || !isHoursValue(day.time))) add('hours', 'Выберите время открытия и закрытия для всех семи дней или отметьте выходной.')
   if (!venue.photo || !isImageSource(venue.photo)) add('media', 'Добавьте обложку: загрузите фото.')
   if (venue.gallery.some(url => !isImageSource(url))) add('media', 'В галерее есть некорректная ссылка на фотографию.')

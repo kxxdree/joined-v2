@@ -26,6 +26,7 @@ const issues = ref<ContentIssue[]>([]);
 const saveError = ref("");
 const editorBody = ref<HTMLElement>();
 const pendingUploads = ref(0);
+const mapStatus = ref<"ready" | "loading" | "error">("ready");
 provide("venue-editor-upload-count", pendingUploads);
 const dirty = computed(() => !!formContent.value && JSON.stringify(formContent.value) !== savedSnapshot.value);
 const currentSection = computed(() => editorSections.find((section) => section.id === activeSection.value)!);
@@ -53,7 +54,11 @@ const showSection = async (section: EditorSection) => {
   editorBody.value?.focus({ preventScroll: true });
 };
 const saveChanges = async () => {
-  if (!formContent.value || pendingUploads.value) return;
+  if (!formContent.value || pendingUploads.value || mapStatus.value === "loading") return;
+  if (mapStatus.value === "error") {
+    await showSection("location");
+    return;
+  }
   if (!canManageVenue(user.value, props.slug)) {
     saveError.value = "Доступно управление только своим заведением.";
     return;
@@ -158,6 +163,7 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
               v-if="['overview', 'location', 'hours'].includes(activeSection)"
               v-model="formContent.venue"
               :section="activeSection"
+              @map-status="mapStatus = $event"
             />
             <div v-else-if="activeSection === 'media'" class="space-y-10">
               <div>
@@ -205,7 +211,7 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
               <EditorList v-model="formContent.venue.rules" label="Правило" placeholder="Например, вход на мероприятия с 18 лет" />
             </div>
             <div class="mt-8 flex justify-end">
-              <button type="submit" class="btn-primary px-5 py-3 text-sm" :disabled="!dirty || !!pendingUploads">Сохранить</button>
+              <button type="submit" class="btn-primary px-5 py-3 text-sm" :disabled="!dirty || !!pendingUploads || mapStatus === 'loading'">Сохранить</button>
             </div>
             <p v-if="pendingUploads" role="status" class="mt-3 text-sm text-muted">Обрабатываем фотографии…</p>
           </form>

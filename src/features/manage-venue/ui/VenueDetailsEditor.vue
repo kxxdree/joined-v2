@@ -2,13 +2,59 @@
 import { cities } from "@entities/city";
 import { drinks, formats, type Venue } from "@entities/venue";
 import { genres } from "@shared/config";
+import { isMapPoint, parseYandexMapUrl, pointFromYandexMapUrl, type MapPoint } from "@shared/lib";
 import { UiPills, UiSelect, UiYandexMap } from "@shared/ui";
 import type { EditorSection } from "../model/content";
 import EditorField from "./EditorField.vue";
 import EditorDayHours from "./EditorDayHours.vue";
 
 defineProps<{ section: EditorSection }>();
+const emit = defineEmits<{ mapStatus: [status: "ready" | "loading" | "error"] }>();
 const venue = defineModel<Venue>({ required: true });
+const mapLink = ref(isMapPoint(venue.value) ? `https://yandex.ru/maps/?pt=${venue.value.lng},${venue.value.lat}&z=16` : "");
+const mapLinkError = ref("");
+const resolvingMapLink = ref(false);
+watch(mapLink, async (value, _, onCleanup) => {
+  mapLinkError.value = "";
+  resolvingMapLink.value = false;
+  if (!value.trim()) return;
+  const url = parseYandexMapUrl(value);
+  if (!url) {
+    mapLinkError.value = "Вставьте ссылку на точку или заведение из Яндекс Карт.";
+    return;
+  }
+  const controller = new AbortController();
+  onCleanup(() => controller.abort());
+  try {
+    const localPoint = pointFromYandexMapUrl(url);
+    resolvingMapLink.value = !localPoint;
+    const point =
+      localPoint ??
+      (await $fetch<MapPoint>("/api/maps/resolve", {
+        query: { url: url.href },
+        signal: controller.signal,
+      }));
+    if (controller.signal.aborted) return;
+    if (!isMapPoint(point)) throw new Error("Invalid map point");
+    venue.value.lat = point.lat;
+    venue.value.lng = point.lng;
+  } catch {
+    if (!controller.signal.aborted)
+      mapLinkError.value =
+        "Не удалось определить точку. Откройте Яндекс Карты, нажмите на нужное место и скопируйте ссылку через «Поделиться».";
+  } finally {
+    if (!controller.signal.aborted) resolvingMapLink.value = false;
+  }
+});
+const mapLinkHintId = useId();
+watch(
+  [resolvingMapLink, mapLinkError],
+  ([loading, error]) => {
+    emit("mapStatus", loading ? "loading" : error ? "error" : "ready");
+  },
+  { immediate: true },
+);
+onBeforeUnmount(() => emit("mapStatus", "ready"));
 </script>
 
 <template>
@@ -57,24 +103,30 @@ const venue = defineModel<Venue>({ required: true });
     </EditorField>
     <div class="rounded-2xl bg-white/4 p-5">
       <h3 class="font-medium">Точка на карте</h3>
-      <p class="mt-2 mb-5 text-sm text-muted">Координаты из Яндекс Карт</p>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <EditorField label="Широта" required
-          ><input v-model.number="venue.lat" type="number" step="any" min="-90" max="90" class="field" placeholder="55.7558" /></EditorField
-        ><EditorField label="Долгота" required
-          ><input v-model.number="venue.lng" type="number" step="any" min="-180" max="180" class="field" placeholder="37.6173"
-        /></EditorField>
-      </div>
-      <div v-if="Number.isFinite(venue.lat) && Number.isFinite(venue.lng)" class="mt-5 h-52 overflow-hidden rounded-xl">
+      <p class="mt-2 mb-5 text-sm text-muted">Скопируйте ссылку на точку или заведение в Яндекс Картах</p>
+      <EditorField label="Ссылка на Яндекс Карты" required>
+        <input
+          v-model="mapLink"
+          type="text"
+          inputmode="url"
+          maxlength="4096"
+          class="field"
+          placeholder="https://yandex.ru/maps/…"
+          :aria-invalid="!!mapLinkError"
+          :aria-describedby="mapLinkHintId"
+        />
+      </EditorField>
+
+      <div v-if="isMapPoint(venue)" class="mt-5 h-52 overflow-hidden rounded-xl">
         <UiYandexMap :lat="venue.lat" :lng="venue.lng" :title="venue.name" />
       </div>
     </div>
-    <EditorField label="Телефон для гостей" required
+    <EditorField label="Телефон" required
       ><input v-model="venue.phone" type="tel" class="field" placeholder="+7 (999) 123-45-67"
     /></EditorField>
     <div class="grid gap-6 sm:grid-cols-2">
-      <EditorField label="Telegram"><input v-model="venue.telegram" class="field" placeholder="@redvelvet" /></EditorField
-      ><EditorField label="Instagram"><input v-model="venue.instagram" class="field" placeholder="@redvelvet" /></EditorField>
+      <EditorField label="Telegram"><input v-model="venue.telegram" class="field" placeholder="@redvelvet" /></EditorField>
+      <EditorField label="Instagram"><input v-model="venue.instagram" class="field" placeholder="@redvelvet" /></EditorField>
     </div>
   </div>
   <div v-else-if="section === 'hours'" class="space-y-5">
