@@ -25,18 +25,29 @@ watch(model, (time) => {
 </script>
 
 <template>
-  <fieldset class="min-w-0 border-b border-line py-4">
-    <legend class="font-medium">{{ day }}</legend>
+  <fieldset class="min-w-0 border-b border-line py-3 last:border-b-0">
+    <legend class="sr-only">{{ day }}: часы работы</legend>
 
-    <label class="mb-3 inline-flex cursor-pointer items-center gap-2 text-sm">
-      <input v-model="closed" type="checkbox" class="size-4 accent-white" :aria-label="`${day}: выходной`" />
-      Выходной
-    </label>
+    <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto]">
+      <span class="font-medium">{{ day }}</span>
 
-    <div v-if="!closed" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <EditorTimeSelect v-model="opening" :label="`Открытие (${day})`" />
+      <div class="order-3 col-span-2 min-w-0 sm:order-0 sm:col-span-1">
+        <div v-if="!closed" class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+          <EditorTimeSelect v-model="opening" :label="`Открытие (${day})`" />
+          <span class="text-muted" aria-hidden="true">—</span>
+          <EditorTimeSelect v-model="closing" :label="`Закрытие (${day})`" />
+        </div>
+        <p v-else class="flex min-h-11 items-center text-sm text-muted">Закрыто для гостей</p>
+      </div>
 
-      <EditorTimeSelect v-model="closing" :label="`Закрытие (${day})`" />
+      <label class="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-muted">
+        <span class="relative inline-flex h-6 w-10 shrink-0 items-center">
+          <input v-model="closed" type="checkbox" class="peer absolute inset-0 z-10 size-full cursor-pointer opacity-0" :aria-label="`${day}: выходной`" />
+          <span class="absolute inset-0 rounded-full bg-white/10 peer-checked:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent-text" />
+          <span class="pointer-events-none relative ml-1 size-4 rounded-full bg-white peer-checked:translate-x-4" />
+        </span>
+        Выходной
+      </label>
     </div>
   </fieldset>
 </template>

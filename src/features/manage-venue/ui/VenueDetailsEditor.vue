@@ -158,9 +158,7 @@ onBeforeUnmount(() => emit("mapStatus", "ready"));
     </div>
   </div>
 
-  <div v-else-if="section === 'hours'" class="space-y-5">
-    <p class="text-sm text-muted">Выберите время открытия и закрытия. Если закрытие раньше открытия, заведение работает после полуночи.</p>
-
+  <div v-else-if="section === 'hours'" class="rounded-2xl bg-white/4 px-3 sm:px-4">
     <EditorDayHours v-for="day in venue.hours" :key="day.day" v-model="day.time" :day="day.day" />
   </div>
 </template>
