@@ -15,45 +15,51 @@ const moveLine = (index: number, direction: number) => {
 
 <template>
   <div class="space-y-3">
-    <p v-if="!lines.length" class="rounded-2xl border border-dashed border-line p-5 text-sm text-muted">Пока ничего не добавлено. Каждый пункт гости увидят отдельной строкой</p>
+    <p v-if="!lines.length" class="rounded-2xl bg-white/4 p-4 text-sm text-muted">Пока нет пунктов</p>
 
-    <div v-for="(_, index) in lines" :key="index" class="rounded-2xl border border-line p-3">
-      <label class="block">
-        <span class="sr-only">{{ label }} {{ index + 1 }}</span>
-        <textarea v-model="lines[index]" class="field min-h-20" :placeholder="placeholder" />
-      </label>
+    <div v-else class="rounded-2xl bg-white/4 px-3 sm:px-4">
+      <div v-for="(_, index) in lines" :key="index" class="flex flex-wrap items-start gap-2 border-b border-line py-3 last:border-b-0">
+        <label class="block min-w-0 basis-full sm:flex-1 sm:basis-0">
+          <span class="sr-only">{{ label }} {{ index + 1 }}</span>
+          <textarea v-model="lines[index]" rows="2" class="field block min-h-11" :placeholder="placeholder" />
+        </label>
 
-      <div class="mt-2 flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          class="btn-ghost px-3 py-2 text-sm"
-          :disabled="index === 0"
-          :aria-label="`${label} ${index + 1}: переместить раньше`"
-          @click="moveLine(index, -1)"
-        >
-          <UiIcon name="arrow-right" class="-rotate-90" :size="16" />
-        </button>
+        <div class="ml-auto flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            class="btn-icon"
+            :disabled="index === 0"
+            :aria-label="`${label} ${index + 1}: переместить раньше`"
+            @click="moveLine(index, -1)"
+          >
+            <UiIcon name="arrow-right" class="-rotate-90" :size="16" />
+          </button>
 
-        <button
-          type="button"
-          class="btn-ghost px-3 py-2 text-sm"
-          :disabled="index === lines.length - 1"
-          :aria-label="`${label} ${index + 1}: переместить позже`"
-          @click="moveLine(index, 1)"
-        >
-          <UiIcon name="arrow-right" class="rotate-90" :size="16" />
-        </button>
+          <button
+            type="button"
+            class="btn-icon"
+            :disabled="index === lines.length - 1"
+            :aria-label="`${label} ${index + 1}: переместить позже`"
+            @click="moveLine(index, 1)"
+          >
+            <UiIcon name="arrow-right" class="rotate-90" :size="16" />
+          </button>
 
-        <button
-          type="button"
-          class="btn-ghost ml-auto px-3 py-2 text-sm text-accent-text"
-          :aria-label="`Удалить: ${label} ${index + 1}`"
-          @click="lines.splice(index, 1)"
-        >
-          <UiIcon name="trash" :size="16" /> Удалить</button>
+          <button
+            type="button"
+            class="btn-icon text-accent-text!"
+            :aria-label="`Удалить: ${label} ${index + 1}`"
+            @click="lines.splice(index, 1)"
+          >
+            <UiIcon name="trash" :size="16" />
+          </button>
+        </div>
       </div>
     </div>
-    <button type="button" class="btn-dark px-4 py-3 text-sm" @click="lines.push('')">
-      <UiIcon name="plus" :size="16" /> Добавить пункт</button>
+
+    <button type="button" class="btn-dark min-h-11 px-4 py-2.5 text-sm" @click="lines.push('')">
+      <UiIcon name="plus" :size="16" />
+      Добавить пункт
+    </button>
   </div>
 </template>

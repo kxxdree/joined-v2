@@ -62,69 +62,77 @@ onBeforeUnmount(() => emit("mapStatus", "ready"));
 </script>
 
 <template>
-  <div v-if="section === 'overview'" class="space-y-7">
-    <EditorField label="Название заведения" required>
-      <input v-model="venue.name" class="field" maxlength="120" placeholder="Например, Red Velvet" />
-    </EditorField>
+  <div v-if="section === 'overview'" class="space-y-4">
+    <div class="space-y-4 rounded-2xl bg-white/4 p-3 sm:p-4">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <EditorField label="Название заведения" required>
+          <input v-model="venue.name" class="field" maxlength="120" placeholder="Например, Red Velvet" />
+        </EditorField>
 
-    <EditorField label="Адрес страницы">
-      <div class="flex items-center gap-2">
-        <input v-model="venue.slug" class="field min-w-0" placeholder="red-velvet" />
+        <EditorField label="Адрес страницы">
+          <input v-model="venue.slug" class="field" placeholder="red-velvet" />
+        </EditorField>
       </div>
-    </EditorField>
 
-    <EditorField label="Короткое описание" required>
-      <textarea
-        v-model="venue.short"
-        rows="3"
-        maxlength="400"
-        class="field"
-        placeholder="Джаз, авторские коктейли и вечера в хорошей компании."
-      />
-      <span class="mt-1 block text-right text-xs text-muted">{{ venue.short.length }} / 400</span>
-    </EditorField>
+      <EditorField label="Короткое описание" required>
+        <textarea
+          v-model="venue.short"
+          rows="2"
+          maxlength="400"
+          class="field"
+          placeholder="Джаз, авторские коктейли и вечера в хорошей компании."
+        />
+        <span class="mt-1 block text-right text-xs text-muted">{{ venue.short.length }} / 400</span>
+      </EditorField>
 
-    <EditorField label="Подробно о заведении" required>
-      <textarea v-model="venue.description" rows="6" class="field" placeholder="Что делает ваше заведение особенным?" />
-    </EditorField>
-
-    <EditorField label="Формат" required>
-      <UiSelect v-model="venue.format" :options="formats" :all-label="false" label="Формат заведения" />
-    </EditorField>
-
-    <fieldset class="min-w-0">
-      <legend class="mb-3 text-sm font-medium">Музыкальные жанры <span class="text-accent-text">*</span></legend>
-
-      <UiPills class="mx-0! flex-wrap! px-0!" v-model="venue.genres" :options="genres" multiple :all-label="false" />
-    </fieldset>
-
-    <fieldset class="min-w-0">
-      <legend class="mb-3 text-sm font-medium">Бар и кухня <span class="text-accent-text">*</span></legend>
-
-      <UiPills class="mx-0! flex-wrap! px-0!" v-model="venue.drinks" :options="drinks" multiple :all-label="false" />
-    </fieldset>
-  </div>
-
-  <div v-else-if="section === 'location'" class="space-y-7">
-    <div>
-      <EditorField label="Город" required>
-        <UiSelect v-model="venue.city" :options="cities" :all-label="false" label="Город заведения" />
+      <EditorField label="Подробно о заведении" required>
+        <textarea v-model="venue.description" rows="4" class="field" placeholder="Что делает ваше заведение особенным?" />
       </EditorField>
     </div>
 
-    <EditorField label="Адрес" required>
-      <input v-model="venue.address" class="field" placeholder="Улица, дом, корпус" />
-    </EditorField>
+    <div class="space-y-4 rounded-2xl bg-white/4 p-3 sm:p-4">
+      <EditorField label="Формат" required>
+        <UiSelect v-model="venue.format" :options="formats" :all-label="false" label="Формат заведения" class="[&>button]:min-h-11" />
+      </EditorField>
 
-    <EditorField label="Как добраться">
-      <textarea v-model="venue.directions" rows="3" class="field" />
-    </EditorField>
+      <fieldset class="min-w-0 border-t border-line pt-4">
+        <legend class="sr-only">Музыкальные жанры, обязательное поле</legend>
+        <p class="mb-2 text-sm font-medium" aria-hidden="true">
+          Музыкальные жанры
+          <span class="text-accent-text">*</span>
+        </p>
+        <UiPills class="mx-0! flex-wrap! px-0! [&_button]:min-h-11" v-model="venue.genres" :options="genres" multiple :all-label="false" />
+      </fieldset>
 
-    <div class="rounded-2xl bg-white/4 p-5">
-      <h3 class="font-medium">Точка на карте</h3>
+      <fieldset class="min-w-0 border-t border-line pt-4">
+        <legend class="sr-only">Бар и кухня, обязательное поле</legend>
+        <p class="mb-2 text-sm font-medium" aria-hidden="true">
+          Бар и кухня
+          <span class="text-accent-text">*</span>
+        </p>
+        <UiPills class="mx-0! flex-wrap! px-0! [&_button]:min-h-11" v-model="venue.drinks" :options="drinks" multiple :all-label="false" />
+      </fieldset>
+    </div>
+  </div>
 
-      <p class="mt-2 mb-5 text-sm text-muted">Скопируйте ссылку на точку или заведение в Яндекс Картах</p>
+  <div v-else-if="section === 'location'" class="space-y-4">
+    <div class="space-y-4 rounded-2xl bg-white/4 p-3 sm:p-4">
+      <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <EditorField label="Город" required>
+          <UiSelect v-model="venue.city" :options="cities" :all-label="false" label="Город заведения" class="[&>button]:min-h-11" />
+        </EditorField>
 
+        <EditorField label="Адрес" required>
+          <input v-model="venue.address" class="field" placeholder="Улица, дом, корпус" />
+        </EditorField>
+      </div>
+
+      <EditorField label="Как добраться">
+        <textarea v-model="venue.directions" rows="2" class="field" />
+      </EditorField>
+    </div>
+
+    <div class="rounded-2xl bg-white/4 p-3 sm:p-4">
       <EditorField label="Ссылка на Яндекс Карты" required>
         <input
           v-model="mapLink"
@@ -134,20 +142,30 @@ onBeforeUnmount(() => emit("mapStatus", "ready"));
           class="field"
           placeholder="https://yandex.ru/maps/…"
           :aria-invalid="!!mapLinkError"
-          :aria-describedby="mapLinkHintId"
+          :aria-describedby="mapLinkError || resolvingMapLink ? mapLinkHintId : undefined"
         />
       </EditorField>
 
-      <div v-if="isMapPoint(venue)" class="mt-5 h-52 overflow-hidden rounded-xl">
+      <p
+        v-if="mapLinkError || resolvingMapLink"
+        :id="mapLinkHintId"
+        class="mt-2 text-sm"
+        :class="mapLinkError ? 'text-accent-text' : 'text-muted'"
+        aria-live="polite"
+      >
+        {{ mapLinkError || "Определяем точку…" }}
+      </p>
+
+      <div v-if="isMapPoint(venue)" class="mt-3 h-44 overflow-hidden rounded-xl sm:h-48">
         <UiYandexMap :lat="venue.lat" :lng="venue.lng" :title="venue.name" />
       </div>
     </div>
 
-    <EditorField label="Телефон" required>
-      <input v-model="venue.phone" type="tel" class="field" placeholder="+7 (999) 123-45-67" />
-    </EditorField>
+    <div class="grid gap-4 rounded-2xl bg-white/4 p-3 sm:grid-cols-2 sm:p-4 xl:grid-cols-3">
+      <EditorField label="Телефон" required class="sm:col-span-2 xl:col-span-1">
+        <input v-model="venue.phone" type="tel" class="field" placeholder="+7 (999) 123-45-67" />
+      </EditorField>
 
-    <div class="grid gap-6 sm:grid-cols-2">
       <EditorField label="Telegram">
         <input v-model="venue.telegram" class="field" placeholder="@redvelvet" />
       </EditorField>

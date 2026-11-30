@@ -129,13 +129,15 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
       <p class="mt-3 text-muted">Проверьте привязку заведения к вашему аккаунту или обратитесь в поддержку.</p>
     </div>
     <template v-else>
-      <header class="mt-6 mb-8 flex flex-wrap items-end justify-between gap-5">
+      <header class="mt-6 mb-6 flex flex-wrap items-end justify-between gap-4">
         <div class="min-w-0">
           <p class="mb-3 text-sm text-accent-text">Кабинет заведения</p>
           <h1 class="h-display text-4xl wrap-break-word sm:text-5xl">{{ savedVenueName || "Новое место" }}</h1>
         </div>
 
-        <NuxtLink :to="`/venues/${savedVenueSlug}`" target="_blank" class="pill bg-[#4a4a4a] px-4 py-2.5 font-semibold hover:bg-[#555555]">Открыть страницу</NuxtLink>
+        <NuxtLink :to="`/venues/${savedVenueSlug}`" target="_blank" class="pill bg-[#4a4a4a] px-4 py-2.5 font-semibold hover:bg-[#555555]">
+          Открыть страницу
+        </NuxtLink>
       </header>
 
       <p v-if="storageError" role="alert" class="mb-5 text-sm text-accent-text">{{ storageError }}</p>
@@ -148,7 +150,7 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
               :key="section.id"
               type="button"
               :aria-current="activeSection === section.id ? 'step' : undefined"
-              class="flex shrink-0 items-center gap-3 rounded-xl px-4 py-3.5 text-left text-sm transition-colors"
+              class="flex min-h-11 shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-left text-sm transition-colors"
               :class="activeSection === section.id ? 'bg-white/8 text-white' : 'text-muted hover:bg-white/4 hover:text-white'"
               @click="showSection(section.id)"
             >
@@ -177,9 +179,9 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
             </ul>
           </div>
 
-          <form class="card p-5 sm:p-8 lg:p-9" novalidate @submit.prevent="saveChanges">
-            <div class="mb-8 border-b border-line pb-6">
-              <h2 class="text-2xl font-medium">{{ currentSection.name }}</h2>
+          <form class="card p-4 sm:p-5 lg:p-6" novalidate @submit.prevent="saveChanges">
+            <div class="mb-5 border-b border-line pb-4">
+              <h2 class="text-xl font-medium">{{ currentSection.name }}</h2>
             </div>
 
             <VenueDetailsEditor
@@ -189,13 +191,12 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
               @map-status="mapStatus = $event"
             />
 
-            <div v-else-if="activeSection === 'media'" class="space-y-10">
+            <div v-else-if="activeSection === 'media'" class="space-y-5">
               <div>
-                <h3 class="mb-2 font-medium">Обложка *</h3>
-
-                <p class="mb-4 text-sm leading-relaxed text-muted">
-                  Главное фото в каталоге и на странице заведения
-                </p>
+                <h3 class="mb-3 text-sm font-medium">
+                  Обложка
+                  <span class="text-accent-text">*</span>
+                </h3>
 
                 <EditorMedia
                   :model-value="formContent.venue.photo ? [formContent.venue.photo] : []"
@@ -206,33 +207,35 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
               </div>
 
               <div>
-                <h3 class="mb-2 font-medium">Галерея</h3>
+                <h3 class="mb-3 text-sm font-medium">Галерея</h3>
 
                 <EditorMedia v-model="formContent.venue.gallery" label="Галерея заведения" />
               </div>
             </div>
 
-            <div v-else-if="activeSection === 'menu'" class="space-y-10">
+            <div v-else-if="activeSection === 'menu'" class="space-y-5">
               <div>
-                <h3 class="mb-4 font-medium">Меню бара</h3>
+                <h3 class="mb-3 text-sm font-medium">Меню бара</h3>
 
                 <EditorMedia v-model="formContent.venue.menu.bar" label="Меню бара" />
               </div>
 
               <div>
-                <h3 class="mb-4 font-medium">Меню кухни</h3>
+                <h3 class="mb-3 text-sm font-medium">Меню кухни</h3>
 
                 <EditorMedia v-model="formContent.venue.menu.kitchen" label="Меню кухни" />
               </div>
             </div>
 
-            <div v-else-if="activeSection === 'booking'" class="space-y-7">
-              <EditorField label="Депозит на одного гостя, ₽" hint="Укажите 0, если депозит не требуется" required>
-                <input v-model.number="formContent.venue.booking.deposit" type="number" min="0" class="field" />
-              </EditorField>
+            <div v-else-if="activeSection === 'booking'" class="space-y-5">
+              <div class="rounded-2xl bg-white/4 p-3 sm:p-4">
+                <EditorField label="Депозит на гостя, ₽" hint="0 — без депозита" required class="sm:max-w-xs">
+                  <input v-model.number="formContent.venue.booking.deposit" type="number" min="0" class="field" />
+                </EditorField>
+              </div>
 
               <div>
-                <h3 class="mb-2 font-medium">Условия бронирования</h3>
+                <h3 class="mb-3 text-sm font-medium">Условия бронирования</h3>
 
                 <EditorList
                   v-model="formContent.venue.booking.conditions"
@@ -248,8 +251,14 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
               <EditorList v-model="formContent.venue.rules" label="Правило" placeholder="Например, вход на мероприятия с 18 лет" />
             </div>
 
-            <div class="mt-8 flex justify-end">
-              <button type="submit" class="btn-primary px-5 py-3 text-sm" :disabled="!dirty || !!pendingUploads || mapStatus === 'loading'">Сохранить</button>
+            <div class="mt-5 flex justify-end border-t border-line pt-4">
+              <button
+                type="submit"
+                class="btn-primary min-h-11 w-full px-5 py-3 text-sm sm:w-auto"
+                :disabled="!dirty || !!pendingUploads || mapStatus === 'loading'"
+              >
+                Сохранить
+              </button>
             </div>
 
             <p v-if="pendingUploads" role="status" class="mt-3 text-sm text-muted">Обрабатываем фотографии…</p>
