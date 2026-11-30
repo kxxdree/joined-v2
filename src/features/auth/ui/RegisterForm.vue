@@ -2,18 +2,18 @@
 import { type Role, useSession } from '@entities/session'
 import { isEmail } from '@shared/lib'
 
-type PublicRole = Exclude<Role, 'admin'>
+type RegistrationRole = Exclude<Role, 'admin'>
 
 const route = useRoute()
 const { login } = useSession()
 
 // Публично - только регистрация слушателя. Заведение регистрируется по прямой ссылке /register?role=venue
 // (позже - персональная ссылка-приглашение с кодом). Музыканты временно закрыты вместе с разделом артистов
-const linkRoles: PublicRole[] = ['venue']
-const linkRole = linkRoles.find(r => r === route.query.role)
+const allowedLinkRoles: RegistrationRole[] = ['venue']
+const requestedRole = allowedLinkRoles.find(r => r === route.query.role)
 
 const form = reactive({
-  role: (linkRole ?? 'user') as PublicRole,
+  role: (requestedRole ?? 'user') as RegistrationRole,
   name: '',
   email: '',
   password: '',
@@ -28,7 +28,7 @@ const submit = () => {
   if (form.password.length < 6) return (error.value = 'Пароль - минимум 6 символов')
   if (!form.agree) return (error.value = 'Нужно согласиться с условиями сервиса')
   login({ email: form.email, name: form.name.trim(), role: form.role })
-  navigateTo('/') // после регистрации - на главную
+  navigateTo(form.role === 'venue' ? '/partner' : '/') // после регистрации - на главную
 }
 </script>
 

@@ -4,7 +4,11 @@ import { weekdayIndex } from '@shared/lib'
 import { UiIcon, UiYandexMap } from '@shared/ui'
 
 defineProps<{ venue: Venue }>()
-const todayIdx = weekdayIndex()
+const todayWeekdayIndex = weekdayIndex()
+const socialUrl = (account: string, platform: 'telegram' | 'instagram') => {
+  const base = platform === 'telegram' ? 'https://t.me/' : 'https://www.instagram.com/'
+  return /^https?:\/\//i.test(account) ? account : `${base}${encodeURIComponent(account.replace(/^@/, ''))}`
+}
 </script>
 
 <template>
@@ -38,10 +42,10 @@ const todayIdx = weekdayIndex()
         </div>
         <dl>
           <div v-for="(h, i) in venue.hours" :key="h.day" class="flex items-center justify-between gap-4 border-t border-line py-2.5">
-            <dt class="h-display text-4xl leading-[0.85] uppercase" :class="i === todayIdx ? 'text-sand' : ''">{{ h.day }}</dt>
+            <dt class="h-display text-4xl leading-[0.85] uppercase" :class="i === todayWeekdayIndex ? 'text-sand' : ''">{{ h.day }}</dt>
             <dd class="text-right">
-              <span v-if="i === todayIdx" class="block text-xs tracking-widest text-accent-text uppercase">сегодня</span>
-              <span class="text-sm tracking-wider uppercase tabular-nums" :class="i === todayIdx ? '' : 'text-soft'">{{ h.time }}</span>
+              <span v-if="i === todayWeekdayIndex" class="block text-xs tracking-widest text-accent-text uppercase">сегодня</span>
+              <span class="text-sm tracking-wider uppercase tabular-nums" :class="i === todayWeekdayIndex ? '' : 'text-soft'">{{ h.time }}</span>
             </dd>
           </div>
         </dl>
@@ -50,8 +54,8 @@ const todayIdx = weekdayIndex()
         <h3 class="mb-4 font-medium">Контакты</h3>
         <ul class="space-y-3 text-sm">
           <li><a :href="`tel:${venue.phone.replace(/[^\d+]/g, '')}`" class="flex items-center gap-3 hover:text-sand"><span class="btn-icon size-9"><UiIcon name="phone" :size="16" /></span>{{ venue.phone }}</a></li>
-          <li><a href="#" class="flex items-center gap-3 hover:text-sand"><span class="btn-icon size-9"><UiIcon name="instagram" :size="16" /></span>{{ venue.instagram }}</a></li>
-          <li><a href="#" class="flex items-center gap-3 hover:text-sand"><span class="btn-icon size-9"><UiIcon name="telegram" :size="16" /></span>{{ venue.telegram }}</a></li>
+          <li v-if="venue.instagram"><a :href="socialUrl(venue.instagram, 'instagram')" target="_blank" rel="noopener" class="flex items-center gap-3 hover:text-sand"><span class="btn-icon size-9"><UiIcon name="instagram" :size="16" /></span>{{ venue.instagram }}</a></li>
+          <li v-if="venue.telegram"><a :href="socialUrl(venue.telegram, 'telegram')" target="_blank" rel="noopener" class="flex items-center gap-3 hover:text-sand"><span class="btn-icon size-9"><UiIcon name="telegram" :size="16" /></span>{{ venue.telegram }}</a></li>
         </ul>
       </div>
     </div>
