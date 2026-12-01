@@ -20,14 +20,17 @@ const mapLinkHintId = useId();
 watch(mapLink, async (value, _, onCleanup) => {
   mapLinkError.value = "";
   resolvingMapLink.value = false;
+  
   if (!value.trim()) return;
   const url = parseYandexMapUrl(value);
+
   if (!url) {
     mapLinkError.value = "Вставьте ссылку на точку или заведение из Яндекс Карт.";
     return;
   }
   const controller = new AbortController();
   onCleanup(() => controller.abort());
+
   try {
     const localPoint = pointFromYandexMapUrl(url);
     resolvingMapLink.value = !localPoint;
@@ -37,7 +40,9 @@ watch(mapLink, async (value, _, onCleanup) => {
         query: { url: url.href },
         signal: controller.signal,
       }));
+
     if (controller.signal.aborted) return;
+
     if (!isMapPoint(point)) throw new Error("Invalid map point");
     venue.value.lat = point.lat;
     venue.value.lng = point.lng;
