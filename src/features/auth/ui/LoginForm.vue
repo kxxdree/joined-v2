@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { type Role, useSession } from '@entities/session'
+import { isVenueManager, type Role, useSession } from '@entities/session'
 import { isEmail } from '@shared/lib'
 
 const route = useRoute()
-const { login } = useSession()
+const { login, user } = useSession()
 const form = reactive({ email: '', password: '' })
 const error = ref('')
 
-// после входа - на главную; если на вход отправила закрытая страница (?redirect=) - обратно на неё
-const navigateAfterLogin = () => navigateTo(route.query.redirect ? String(route.query.redirect) : '/')
+// Администратор заведения всегда попадает сразу в свой кабинет.
+const navigateAfterLogin = () => navigateTo(user.value && isVenueManager(user.value.role) ? '/partner' : route.query.redirect ? String(route.query.redirect) : '/')
 
 const submit = () => {
   if (!isEmail(form.email)) return (error.value = 'Введите корректный email')
