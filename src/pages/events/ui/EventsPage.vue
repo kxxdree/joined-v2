@@ -121,7 +121,7 @@ useHead({ title: "Афиша - Joined" });
           <input
             v-model="searchQuery"
             type="search"
-            placeholder="Событие, артист или заведение"
+            placeholder="Название события или места"
             class="w-full bg-transparent py-2.5 text-sm placeholder:text-white/50"
             aria-label="Поиск по афише"
           />
