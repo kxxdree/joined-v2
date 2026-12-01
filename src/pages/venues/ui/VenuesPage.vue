@@ -89,7 +89,7 @@ useHead({ title: "Бары и площадки - Joined" });
   <div>
     <!-- Шапка как на афише: компактный заголовок, стеклянная строка поиска, текстовые фильтры с подписью -->
     <section class="container-x pt-10 pb-8 sm:pt-16 sm:pb-10">
-      <h1 class="h-display text-6xl sm:text-7xl">Бары и сцены</h1>
+      <h1 class="h-display text-6xl sm:text-7xl">Места</h1>
 
       <div class="search-bar relative z-30 mt-6 flex flex-col gap-1 p-2 sm:flex-row">
         <label class="flex flex-1 items-center gap-3 px-3">

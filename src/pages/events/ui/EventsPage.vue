@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { getArtist } from "@entities/artist";
 import { useCurrentCity } from "@entities/city";
 import { byDateTime, type EventItem, useEventCatalog, isUpcoming, minPrice } from "@entities/event";
 import { useVenueCatalog } from "@entities/venue";
@@ -57,9 +56,9 @@ const periods = [
 type EventPeriodId = (typeof periods)[number]["id"];
 const period = ref<EventPeriodId | "">("");
 
-// поиск по названию события, заведению и артистам лайнапа
+// Поиск по названию события или заведения.
 const matchesSearchQuery = (e: EventItem, normalizedSearchQuery: string) =>
-  [e.title, getVenue(e.venue)?.name ?? "", ...e.artists.map((a) => getArtist(a)?.name ?? "")].some((s) => s.toLowerCase().includes(normalizedSearchQuery));
+  [e.title, getVenue(e.venue)?.name ?? ""].some((s) => s.toLowerCase().includes(normalizedSearchQuery));
 
 const isInSelectedPeriod = (date: string) => {
   const today = todayISO();
@@ -111,7 +110,6 @@ useHead({ title: "Афиша - Joined" });
     <section class="container-x pt-10 pb-8 sm:pt-16 sm:pb-10">
       <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
         <h1 class="h-display text-6xl sm:text-7xl">Афиша</h1>
-        <!-- <p class="text-xs tracking-widest text-muted uppercase sm:pb-2">Концерты и вечеринки твоего города</p> -->
       </div>
 
       <!-- Строка поиска, как на странице мест: стеклянная плашка, поле + город -->
@@ -123,7 +121,7 @@ useHead({ title: "Афиша - Joined" });
             type="search"
             placeholder="Название события или места"
             class="w-full bg-transparent py-2.5 text-sm placeholder:text-white/50"
-            aria-label="Поиск по афише"
+            aria-label="Поиск по названию события или заведения"
           />
         </label>
         <CitySelect class="[&>button]:h-full [&>button]:w-full" />
