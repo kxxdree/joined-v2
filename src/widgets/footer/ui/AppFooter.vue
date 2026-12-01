@@ -5,6 +5,7 @@ const links = [
   { to: "/", label: "Главная" },
   { to: "/venues", label: "Места" },
   { to: "/events", label: "Афиша" },
+  { to: '/collectives', label: 'Объединения' },
   { to: "/about", label: "О нас" },
   { to: "mailto:hello@joined.ru?subject=Подключить заведение", label: "Для заведений" },
 ];

@@ -14,6 +14,8 @@ export interface EventItem {
   id: string
   title: string
   venue: string
+  /** Объединения, участвующие в событии; место проведения хранится отдельно. */
+  collectives?: string[]
   artists: string[]
   genres: GenreId[]
   date: string
