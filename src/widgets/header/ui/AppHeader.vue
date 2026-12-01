@@ -11,6 +11,7 @@ const links = [
   { to: '/', label: 'Главная' },
   { to: '/venues', label: 'Места' },
   { to: '/events', label: 'Афиша' },
+  { to: '/collectives', label: 'Объединения' },
   // { to: '/artists', label: 'Артисты' }, // раздел артистов временно скрыт
 ]
 
