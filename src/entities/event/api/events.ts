@@ -43,6 +43,19 @@ export const events: EventItem[] = [
   { id: 'p1', title: 'Orange Sunset - летний open-air', venue: 'garage-hall', artists: ['orange-sunset'], genres: ['indie'], date: day(-21), time: '19:00', description: 'Летний концерт во дворе площадки.', photo: ph('openair', 417), tickets: [standardTicket(1800, 0)] },
   { id: 'p2', title: 'Blue Note Trio: Monk Tribute', venue: 'red-velvet', artists: ['blue-note-trio'], genres: ['jazz'], date: day(-12), time: '21:00', description: 'Вечер музыки Телониуса Монка.', photo: ph('jazz,club', 418), tickets: [standardTicket(800, 0)] },
   { id: 'p3', title: 'KINETIC b2b Residents', venue: 'bass-cave', artists: ['kinetic'], genres: ['electronic'], date: day(-8), time: '23:00', description: 'Ночь резидентов.', photo: ph('dj,crowd', 419), tickets: [standardTicket(1000, 0)] },
+  // Выступления вымышленных DJ-объединений на существующих демоплощадках.
+  ...[
+    { slug: 'signal', name: 'Сигнал', venue: 'neon-lounge', genres: ['electronic'] as EventItem['genres'] },
+    { slug: 'signal', name: 'Сигнал', venue: 'garage-hall', genres: ['electronic'] as EventItem['genres'] },
+    { slug: 'volna', name: 'Волна', venue: 'red-velvet', genres: ['electronic', 'pop'] as EventItem['genres'] },
+    { slug: 'ritm', name: 'Ритм', venue: 'garage-hall', genres: ['hiphop', 'electronic'] as EventItem['genres'] },
+    { slug: 'teply-zvuk', name: 'Тёплый звук', venue: 'fonarik', genres: ['jazz', 'electronic'] as EventItem['genres'] },
+  ].map((show, index): EventItem => ({
+    id: `collective-${show.slug}-${index}`, title: `${show.name}: ночь вместе`, venue: show.venue,
+    collectives: [show.slug], artists: [], genres: show.genres, date: day(2 + index * 3), time: '22:00',
+    description: `DJ-сеты объединения «${show.name}»: резиденты, совместные выступления и музыка до утра.`,
+    photo: ph('dj', index), tickets: [standardTicket(800 + index * 200)],
+  })),
   ...moscowFiller(),
 ]
 

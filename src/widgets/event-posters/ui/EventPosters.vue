@@ -4,7 +4,7 @@ import { byDateTime, EventTextPoster, type EventItem } from '@entities/event'
 import { addDays, formatDate, todayISO } from '@shared/lib'
 import { UiEmpty, UiIcon, UiPills } from '@shared/ui'
 
-const props = defineProps<{ events: EventItem[] }>()
+const props = withDefaults(defineProps<{ events: EventItem[]; emptyText?: string }>(), { emptyText: 'В эти даты заведение работает в обычном режиме' })
 const emit = defineEmits<{ open: [id: string] }>()
 
 const periods = [
@@ -88,7 +88,7 @@ const openEvent = (mouse: MouseEvent, id: string) => {
         <span v-if="event.posters && event.posters.length > 1" class="pointer-events-none absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-1.5 text-xs font-semibold backdrop-blur-md" aria-hidden="true"><UiIcon name="image" :size="14" />{{ (photoIndexes[event.id] ?? 0) + 1 }} / {{ event.posters.length }}</span>
       </div>
     </div>
-    <UiEmpty v-else icon="calendar" title="Мероприятий пока нет" text="В эти даты заведение работает в обычном режиме" />
+    <UiEmpty v-else icon="calendar" title="Мероприятий пока нет" :text="emptyText" />
   </div>
 </template>
 
