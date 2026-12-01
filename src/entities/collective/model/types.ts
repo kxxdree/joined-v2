@@ -1,5 +1,10 @@
 import type { GenreId } from '@shared/config'
 
+export interface CollectiveMember {
+  name: string
+  instagram?: string
+}
+
 export interface Collective {
   slug: string
   name: string
@@ -7,7 +12,7 @@ export interface Collective {
   genres: GenreId[]
   short: string
   description: string
-  members: string[]
+  members: CollectiveMember[]
   photo: string
   gallery: string[]
   contacts: { email?: string; telegram?: string; vk?: string }

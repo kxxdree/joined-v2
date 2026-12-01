@@ -24,7 +24,7 @@ const filteredCollectives = computed(() =>
   collectives.filter(
     (collective) =>
       collective.city === cityId.value &&
-      `${collective.name} ${collective.short} ${collective.members.join(" ")}`
+      `${collective.name} ${collective.short} ${collective.members.map((member) => member.name).join(" ")}`
         .toLocaleLowerCase("ru")
         .includes(search.value.trim().toLocaleLowerCase("ru")) &&
       (!selectedGenres.value.length || collective.genres.some((genre) => selectedGenres.value.includes(genre))),

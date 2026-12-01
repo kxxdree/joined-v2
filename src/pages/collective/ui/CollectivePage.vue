@@ -90,7 +90,24 @@ useHead(() => ({ title: `${collective.value?.name ?? 'Объединение'} -
       </div>
       <div v-else-if="tab === 'about'" class="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
         <div class="card p-6 sm:p-8"><h2 class="mb-4 text-2xl font-medium">Об объединении</h2><p class="leading-relaxed text-soft">{{ collective.description }}</p></div>
-        <div class="card p-6 sm:p-8"><h2 class="mb-4 text-2xl font-medium">Участники</h2><ul><li v-for="member in collective.members" :key="member" class="border-b border-line py-3 last:border-0">{{ member }}</li></ul></div>
+        <div class="card p-6 sm:p-8">
+          <h2 class="mb-4 text-2xl font-medium">Участники</h2>
+          <ul>
+            <li v-for="member in collective.members" :key="member.name" class="flex min-h-14 items-center justify-between gap-4 border-b border-line py-1.5 last:border-0">
+              <span class="min-w-0 break-words">{{ member.name }}</span>
+              <a
+                v-if="member.instagram"
+                :href="member.instagram"
+                target="_blank"
+                rel="noopener noreferrer"
+                :aria-label="`Instagram участника ${member.name} (откроется в новой вкладке)`"
+                class="flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-2 text-sm text-muted transition-colors hover:text-sand motion-reduce:transition-none"
+              >
+                <UiIcon name="instagram" :size="18" />
+              </a>
+            </li>
+          </ul>
+        </div>
       </div>
       <UiPhotoGallery v-else-if="tab === 'gallery'" :photos="collective.gallery" title="Люди, музыка и события" />
       <div v-else-if="tab === 'contacts'" class="card p-6 sm:p-8">
