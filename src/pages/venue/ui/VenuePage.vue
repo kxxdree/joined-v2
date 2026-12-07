@@ -137,7 +137,7 @@ useHead(() => ({ title: venue.value ? `${venue.value.name} - Joined` : "Заве
           ref="tabTrack"
           role="tablist"
           aria-label="Разделы заведения"
-          class="relative flex gap-1 overflow-x-auto overscroll-x-contain p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          class="relative flex gap-1 overflow-x-auto overscroll-x-contain p-1.5 scrollbar-none [&::-webkit-scrollbar]:hidden"
         >
           <button
             v-for="(t, index) in tabs"
