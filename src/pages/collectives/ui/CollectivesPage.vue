@@ -4,7 +4,7 @@ import { collectives, CollectiveCard } from "@entities/collective";
 import { CitySelect } from "@features/select-city";
 import { genres, type GenreId } from "@shared/config";
 import { plural } from "@shared/lib";
-import { UiEmpty, UiIcon, UiPills } from "@shared/ui";
+import { UiEmpty, UiFilterOptions, UiIcon } from "@shared/ui";
 
 const route = useRoute();
 const { cityId } = useCurrentCity();
@@ -57,10 +57,15 @@ useHead({
         </label>
         <CitySelect class="[&>button]:h-full [&>button]:w-full" />
       </div>
-      <dl class="mt-5 grid gap-y-3 sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:gap-x-6">
-        <dt class="text-[0.65rem] tracking-widest text-soft uppercase sm:pt-1.5">Жанр</dt>
-        <dd><UiPills v-model="selectedGenres" :options="genres" multiple variant="text" /></dd>
-      </dl>
+      <UiFilterOptions
+        v-model="selectedGenres"
+        :options="genres"
+        multiple
+        label="Жанр"
+        title="Жанр музыки"
+        all-label="Все жанры"
+        :action-label="`Показать ${filteredCollectives.length} ${plural(filteredCollectives.length, ['объединение', 'объединения', 'объединений'])}`"
+      />
     </section>
     <section class="container-x" aria-label="Список объединений">
       <p class="mb-6 text-sm text-muted" role="status">

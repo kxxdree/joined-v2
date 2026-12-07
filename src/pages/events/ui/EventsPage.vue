@@ -3,9 +3,9 @@ import { useCurrentCity } from "@entities/city";
 import { byDateTime, type EventItem, useEventCatalog, isUpcoming, minPrice } from "@entities/event";
 import { useVenueCatalog } from "@entities/venue";
 import { CitySelect } from "@features/select-city";
-import { type GenreId, genres } from "@shared/config";
+import { type GenreId, genreName, genres } from "@shared/config";
 import { addDays, dayNumber, formatPrice, formatWeekdayLong, isWeekend, monthShort, plural, todayISO } from "@shared/lib";
-import { UiEmpty, UiIcon, UiPills } from "@shared/ui";
+import { UiEmpty, UiIcon, UiModal, UiPills } from "@shared/ui";
 import { EventStories } from "@widgets/event-stories";
 
 const { getVenue } = useVenueCatalog();
@@ -13,9 +13,7 @@ const { events, getEvent } = useEventCatalog();
 const route = useRoute();
 const { cityId, city } = useCurrentCity();
 // Общие события заведений: один список для афиши и просмотра фотографий.
-const cityEvents = computed(() => events.value
-  .filter((e) => isUpcoming(e) && getVenue(e.venue)?.city === cityId.value)
-  .sort(byDateTime));
+const cityEvents = computed(() => events.value.filter((e) => isUpcoming(e) && getVenue(e.venue)?.city === cityId.value).sort(byDateTime));
 
 const storyId = computed<string | null>({
   get: () => {
@@ -28,10 +26,14 @@ const storyId = computed<string | null>({
 });
 
 // Прямая ссылка на выступление открывает его даже при другом сохранённом городе.
-watch(storyId, (id) => {
-  const venue = id ? getVenue(getEvent(id)!.venue) : undefined;
-  if (venue) cityId.value = venue.city;
-}, { immediate: true });
+watch(
+  storyId,
+  (id) => {
+    const venue = id ? getVenue(getEvent(id)!.venue) : undefined;
+    if (venue) cityId.value = venue.city;
+  },
+  { immediate: true },
+);
 
 watch(cityId, (id) => {
   if (storyId.value && getVenue(getEvent(storyId.value)!.venue)?.city !== id) storyId.value = null;
@@ -55,6 +57,53 @@ const periods = [
 ] as const;
 type EventPeriodId = (typeof periods)[number]["id"];
 const period = ref<EventPeriodId | "">("");
+const filterSheetOpen = ref(false);
+const activeFilter = ref<"date" | "genre">("genre");
+const dateTrigger = ref<HTMLButtonElement>();
+const genreTrigger = ref<HTMLButtonElement>();
+const filterSheetContent = ref<HTMLElement>();
+const selectedPeriodName = computed(() => periods.find((option) => option.id === period.value)?.name ?? "Любая дата");
+const openFilterSheet = (filter: "date" | "genre") => {
+  activeFilter.value = filter;
+  filterSheetOpen.value = true;
+};
+const hasFilters = computed(() => !!(genre.value || period.value || searchQuery.value.trim()));
+const resetFilters = () => {
+  genre.value = "";
+  period.value = "";
+  searchQuery.value = "";
+};
+
+// В нижней панели удерживаем клавиатурный фокус и возвращаем его на кнопку фильтра.
+const onFilterSheetKeydown = (event: KeyboardEvent) => {
+  if (event.key !== "Tab") return;
+  const dialog = filterSheetContent.value?.closest('[role="dialog"]');
+  const buttons = dialog?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)");
+  if (!buttons?.length) return;
+  const first = buttons[0]!;
+  const last = buttons[buttons.length - 1]!;
+  if (event.shiftKey && (document.activeElement === first || !dialog?.contains(document.activeElement))) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (document.activeElement === last || !dialog?.contains(document.activeElement))) {
+    event.preventDefault();
+    first.focus();
+  }
+};
+watch(filterSheetOpen, async (open) => {
+  if (!import.meta.client) return;
+  if (open) {
+    window.addEventListener("keydown", onFilterSheetKeydown);
+    await nextTick();
+    if (filterSheetOpen.value) filterSheetContent.value?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
+  } else {
+    window.removeEventListener("keydown", onFilterSheetKeydown);
+    (activeFilter.value === "date" ? dateTrigger.value : genreTrigger.value)?.focus({ preventScroll: true });
+  }
+});
+onBeforeUnmount(() => {
+  if (import.meta.client) window.removeEventListener("keydown", onFilterSheetKeydown);
+});
 
 // Поиск по названию события или заведения.
 const matchesSearchQuery = (e: EventItem, normalizedSearchQuery: string) =>
@@ -88,6 +137,7 @@ const eventsByDate = computed(() => {
   for (const e of filteredEvents) eventsByDateMap.set(e.date, [...(eventsByDateMap.get(e.date) ?? []), e]);
   return [...eventsByDateMap.entries()];
 });
+const eventCount = computed(() => eventsByDate.value.reduce((count, [, events]) => count + events.length, 0));
 
 // Длинная афиша: дни подгружаются порциями, а длинный день свёрнут до первых событий
 const DAYS_STEP = 7;
@@ -106,7 +156,7 @@ useHead({ title: "Афиша - Joined" });
 
 <template>
   <div>
-    <!-- Шапка в стиле самой афиши: компактный заголовок, поиск линией, текстовые фильтры с подписями -->
+    <!-- Поиск, быстрый выбор даты и жанры. -->
     <section class="container-x pt-10 pb-8 sm:pt-16 sm:pb-10">
       <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
         <h1 class="h-display text-6xl sm:text-7xl">Афиша</h1>
@@ -127,12 +177,59 @@ useHead({ title: "Афиша - Joined" });
         <CitySelect class="[&>button]:h-full [&>button]:w-full" />
       </div>
 
-      <dl class="mt-5 grid gap-y-3 sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:gap-x-6">
-        <dt class="text-[0.65rem] tracking-widest text-soft uppercase sm:pt-1.5">Жанр</dt>
-        <dd><UiPills v-model="genre" :options="genres" variant="text" /></dd>
-        <dt class="text-[0.65rem] tracking-widest text-soft uppercase max-sm:mt-2 sm:pt-1.5">Дата</dt>
-        <dd><UiPills v-model="period" :options="periods" all-label="Любая" variant="text" /></dd>
-      </dl>
+      <div class="event-filters search-bar mt-4 p-4 sm:p-5">
+        <div class="hidden min-w-0 gap-2 sm:grid sm:grid-cols-[3.5rem_minmax(0,1fr)] sm:items-start sm:gap-4">
+          <span id="event-date-label" class="filter-label sm:pt-4">Дата</span>
+          <UiPills v-model="period" :options="periods" all-label="Любая дата" aria-labelledby="event-date-label" />
+        </div>
+        <div class="mt-4 hidden grid-cols-[3.5rem_minmax(0,1fr)] items-start gap-4 border-t border-line pt-4 sm:grid">
+          <span id="event-genre-label" class="filter-label pt-4">Жанр</span>
+          <UiPills v-model="genre" :options="genres" all-label="Все жанры" aria-labelledby="event-genre-label" />
+        </div>
+        <button
+          ref="dateTrigger"
+          type="button"
+          class="pill min-h-11 w-full text-left sm:hidden"
+          :class="{ 'pill-active': period }"
+          aria-haspopup="dialog"
+          :aria-expanded="filterSheetOpen && activeFilter === 'date'"
+          @click="openFilterSheet('date')"
+        >
+          <UiIcon name="calendar" :size="17" class="shrink-0" />
+          <span class="min-w-0 flex-1">Дата <span class="mx-1 opacity-60">·</span> {{ selectedPeriodName }}</span>
+          <UiIcon name="chevron-down" :size="16" class="shrink-0 opacity-60" />
+        </button>
+        <button
+          ref="genreTrigger"
+          type="button"
+          class="pill mt-2 min-h-11 w-full text-left sm:hidden"
+          :class="{ 'pill-active': genre }"
+          aria-haspopup="dialog"
+          :aria-expanded="filterSheetOpen && activeFilter === 'genre'"
+          @click="openFilterSheet('genre')"
+        >
+          <UiIcon name="filter" :size="17" class="shrink-0" />
+          <span class="min-w-0 flex-1">Жанр <span class="mx-1 opacity-60">·</span> {{ genre ? genreName(genre) : "Все" }}</span>
+          <UiIcon name="chevron-down" :size="16" class="shrink-0 opacity-60" />
+        </button>
+      </div>
+
+      <UiModal v-model="filterSheetOpen" :title="activeFilter === 'date' ? 'Дата события' : 'Жанр музыки'">
+        <div ref="filterSheetContent" class="event-filters">
+          <UiPills
+            v-if="activeFilter === 'date'"
+            v-model="period"
+            :options="periods"
+            all-label="Любая дата"
+            class="filter-sheet-options"
+            aria-label="Дата события"
+          />
+          <UiPills v-else v-model="genre" :options="genres" all-label="Все жанры" class="filter-sheet-options" aria-label="Жанр музыки" />
+          <button type="button" class="btn-primary mt-6 min-h-12 w-full" @click="filterSheetOpen = false">
+            Показать {{ eventCount }} {{ plural(eventCount, ["событие", "события", "событий"]) }}
+          </button>
+        </div>
+      </UiModal>
     </section>
 
     <section class="container-x">
@@ -142,13 +239,22 @@ useHead({ title: "Афиша - Joined" });
           <span class="text-soft">Афиша<br />{{ city.name }}</span>
         </div>
 
-        <div v-for="[date, dayEvents] in visibleEventDays" :key="date" class="grid gap-4 border-t border-line py-5 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:gap-8">
-          <h2 class="h-display text-[13vw] leading-[0.85] uppercase max-sm:whitespace-nowrap sm:text-8xl md:text-7xl lg:text-9xl" :class="isWeekend(date) ? 'text-sand' : ''">
+        <div
+          v-for="[date, dayEvents] in visibleEventDays"
+          :key="date"
+          class="grid gap-4 border-t border-line py-5 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:gap-8"
+        >
+          <h2
+            class="h-display text-[13vw] leading-[0.85] uppercase max-sm:whitespace-nowrap sm:text-8xl md:text-7xl lg:text-9xl"
+            :class="isWeekend(date) ? 'text-sand' : ''"
+          >
             {{ monthShort(date) }} {{ dayNumber(date) }}
           </h2>
 
           <div class="space-y-4 md:pt-2">
-            <p class="text-xs tracking-widest uppercase" :class="isWeekend(date) ? 'text-accent-text' : 'text-muted'">{{ formatWeekdayLong(date) }}</p>
+            <p class="text-xs tracking-widest uppercase" :class="isWeekend(date) ? 'text-accent-text' : 'text-muted'">
+              {{ formatWeekdayLong(date) }}
+            </p>
             <a
               v-for="eventItem in expandedDates.has(date) ? dayEvents : dayEvents.slice(0, PER_DAY)"
               :key="eventItem.id"
@@ -158,11 +264,17 @@ useHead({ title: "Афиша - Joined" });
             >
               <div class="min-w-0">
                 <p class="font-medium uppercase transition-colors group-hover:text-sand">{{ eventItem.title }}</p>
-                <p class="mt-0.5 text-xs tracking-wider text-muted uppercase">{{ getVenue(eventItem.venue)?.name }} · {{ eventItem.time }}</p>
+                <p class="mt-0.5 text-xs tracking-wider text-muted uppercase">
+                  {{ getVenue(eventItem.venue)?.name }} · {{ eventItem.time }}
+                </p>
               </div>
               <span class="shrink-0 text-sm tabular-nums">от {{ formatPrice(minPrice(eventItem)) }}</span>
             </a>
-            <button v-if="!expandedDates.has(date) && dayEvents.length > PER_DAY" class="text-xs tracking-widest text-accent-text uppercase transition-colors hover:text-sand" @click="expandDate(date)">
+            <button
+              v-if="!expandedDates.has(date) && dayEvents.length > PER_DAY"
+              class="text-xs tracking-widest text-accent-text uppercase transition-colors hover:text-sand"
+              @click="expandDate(date)"
+            >
               Ещё {{ dayEvents.length - PER_DAY }} {{ plural(dayEvents.length - PER_DAY, ["событие", "события", "событий"]) }}
             </button>
           </div>
@@ -173,16 +285,7 @@ useHead({ title: "Афиша - Joined" });
         </div>
       </div>
       <UiEmpty v-else icon="calendar" title="Событий не найдено" text="">
-        <button
-          class="btn-dark"
-          @click="
-            searchQuery = '';
-            genre = '';
-            period = '';
-          "
-        >
-          Сбросить фильтры
-        </button>
+        <button type="button" class="btn-dark" @click="resetFilters">Сбросить фильтры</button>
       </UiEmpty>
     </section>
 
@@ -191,6 +294,49 @@ useHead({ title: "Афиша - Joined" });
 </template>
 
 <style scoped>
+.event-filters.search-bar:focus-within {
+  box-shadow: none;
+}
+
+.filter-label {
+  color: var(--color-muted);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.event-filters :deep(.pill) {
+  min-height: 2.75rem;
+  white-space: nowrap;
+}
+
+.event-filters :deep(.pill-active) {
+  background: var(--color-accent);
+  color: white;
+}
+
+.event-filters :deep(.pill-active:hover) {
+  background: var(--color-accent-hover);
+}
+
+.event-filters :deep(.pill:focus-visible) {
+  outline-offset: -3px;
+}
+
+.event-filters :deep(.filter-sheet-options) {
+  margin-inline: 0;
+  flex-wrap: wrap;
+  overflow: visible;
+  padding-inline: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-filters :deep(.pill) {
+    transition: none;
+  }
+}
+
 .events-poster {
   --lg-tint: rgb(22 19 22 / 0.2);
   --lg-blur: 8px;
