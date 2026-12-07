@@ -1,6 +1,11 @@
 <script setup lang="ts">
-import { UiLogo } from '@shared/ui'
-import { businessLanding } from '../model/landing'
+import { getVenue } from '@entities/venue'
+import { UiIcon, UiLogo } from '@shared/ui'
+import { businessFeatures, businessLanding, galleryMedia, menuMedia, posterMedia, sampleEvents, venueMedia } from '../model/landing'
+import BusinessFeatureSection from './BusinessFeatureSection.vue'
+import BusinessMediaTile from './BusinessMediaTile.vue'
+
+const exampleVenue = getVenue(businessLanding.exampleVenue)
 </script>
 
 <template>
@@ -13,42 +18,89 @@ import { businessLanding } from '../model/landing'
       </div>
     </section>
 
-    <section class="business-about" aria-labelledby="business-about-title">
-      <div class="business-about-heading">
-        <h2 id="business-about-title">Для<br />заведений</h2>
-        <p class="business-caption">Joined Business<br />Ваше место на Joined</p>
+    <BusinessFeatureSection :feature="businessFeatures.gallery" class="business-inset">
+      <div class="business-gallery">
+        <BusinessMediaTile v-for="media in galleryMedia" :key="media.alt" :media="media" />
       </div>
+    </BusinessFeatureSection>
 
-      <div class="business-about-copy">
-        <div class="business-copy-row">
-          <span class="business-number" aria-hidden="true">01 —</span>
-          <div>
-            <p>Места, в которые хочется возвращаться.</p>
-            <p>Joined объединяет заведения, живую музыку и людей. Здесь гости находят своё место, а заведения — свою аудиторию.</p>
-            <p>Joined Business — отдельное пространство для владельцев заведений на платформе.</p>
+    <div class="business-inset">
+      <BusinessFeatureSection :feature="businessFeatures.schedule">
+        <div class="business-showcase business-showcase--schedule">
+          <BusinessMediaTile :media="posterMedia" class="business-poster" />
+          <div class="business-tile business-agenda">
+            <p class="business-tile-title">Мероприятия</p>
+            <div v-for="event in sampleEvents" :key="event.day" class="business-event">
+              <div class="business-event-date"><strong>{{ event.day }}</strong><span>декабря</span></div>
+              <div><p>{{ event.title }}</p><p class="business-tile-note">{{ event.time }}</p></div>
+            </div>
+            <p class="business-tile-note">Пример программы</p>
           </div>
         </div>
-        <div class="business-copy-row">
-          <span class="business-number" aria-hidden="true">02 —</span>
-          <div>
-            <p>Ваше заведение. Ваша история.</p>
-            <p>В будущем здесь можно будет зарегистрировать заведение, управлять его страницей и взаимодействовать с Joined.</p>
-            <p>Начинаем с места для вашего бизнеса.</p>
+      </BusinessFeatureSection>
+
+      <BusinessFeatureSection :feature="businessFeatures.menu">
+        <div class="business-showcase business-showcase--menu">
+          <div class="business-tile business-menu">
+            <p class="business-tile-title">Меню</p>
+            <div class="business-menu-sections">
+              <span class="pill">Бар</span>
+              <span class="pill">Кухня</span>
+            </div>
+          </div>
+          <div class="business-menu-frame">
+            <BusinessMediaTile :media="menuMedia" class="business-menu-sheet" />
           </div>
         </div>
-      </div>
-    </section>
+      </BusinessFeatureSection>
 
-    <section class="business-registration business-media" aria-label="Регистрация заведения">
+      <BusinessFeatureSection :feature="businessFeatures.booking">
+        <div class="business-showcase business-showcase--booking">
+          <div class="business-tile business-booking">
+            <p class="business-tile-title">Условия бронирования</p>
+            <dl v-if="exampleVenue">
+              <div><dt>Количество гостей</dt><dd>{{ exampleVenue.booking.minGuests }}–{{ exampleVenue.booking.maxGuests }}</dd></div>
+              <div><dt>Депозит на гостя</dt><dd>{{ exampleVenue.booking.deposit }} ₽</dd></div>
+            </dl>
+          </div>
+          <div class="business-tile business-request">
+            <p class="business-tile-title">Заявка на бронь</p>
+            <p>Имя и телефон гостя для уточнения деталей визита.</p>
+          </div>
+        </div>
+      </BusinessFeatureSection>
+
+      <BusinessFeatureSection :feature="businessFeatures.about">
+        <div class="business-showcase business-showcase--visit">
+          <BusinessMediaTile :media="venueMedia" class="business-visit-photo" />
+          <div class="business-tile business-address">
+            <p class="business-tile-title"><UiIcon name="pin" :size="20" /> Как добраться</p>
+            <p v-if="exampleVenue">{{ exampleVenue.address }}</p>
+            <p v-if="exampleVenue" class="business-tile-note">{{ exampleVenue.directions }}</p>
+          </div>
+          <div class="business-tile business-hours">
+            <p class="business-tile-title">График работы</p>
+            <dl v-if="exampleVenue">
+              <div v-for="hours in exampleVenue.hours.slice(4, 7)" :key="hours.day">
+                <dt>{{ hours.day }}</dt><dd>{{ hours.time }}</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </BusinessFeatureSection>
+    </div>
+
+    <section class="business-registration business-media" aria-labelledby="business-registration-title">
       <img v-if="businessLanding.registrationImage" :src="businessLanding.registrationImage" class="business-image" alt="" loading="lazy" decoding="async" />
       <div class="business-registration-content">
+        <h2 id="business-registration-title">Добавьте своё заведение в Joined</h2>
         <NuxtLink v-if="businessLanding.registrationTo" :to="businessLanding.registrationTo" class="btn-primary business-cta">
           Регистрация
         </NuxtLink>
         <button v-else type="button" class="btn-primary business-cta" disabled aria-describedby="business-registration-status">
           Регистрация
         </button>
-        <p v-if="!businessLanding.registrationTo" id="business-registration-status" class="sr-only">Регистрация заведений скоро появится.</p>
+        <p v-if="!businessLanding.registrationTo" id="business-registration-status" class="business-registration-status">Отдельная регистрация заведений пока недоступна.</p>
       </div>
     </section>
 
@@ -90,6 +142,139 @@ import { businessLanding } from '../model/landing'
   aspect-ratio: 1.8;
 }
 
+.business-hero::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: rgb(0 0 0 / 46%);
+  content: '';
+}
+
+.business-inset {
+  width: min(100% - clamp(32px, 12vw, 200px), 1360px);
+  margin-inline: auto;
+  --tile-radius: clamp(12px, 1.55vw, 24px);
+  --tile-gap: clamp(8px, 1.35vw, 20px);
+}
+
+.business-gallery {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr 0.9fr;
+  grid-auto-rows: clamp(135px, 32vw, 470px);
+  gap: var(--tile-gap);
+}
+
+
+.business-showcase {
+  display: grid;
+  gap: var(--tile-gap);
+}
+
+.business-showcase--schedule { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+.business-showcase--menu { grid-template-columns: minmax(0, 0.68fr) minmax(0, 1.32fr); }
+.business-showcase--booking { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); }
+.business-showcase--visit { grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr); }
+
+.business-poster,
+.business-visit-photo {
+  min-height: 260px;
+}
+
+.business-tile,
+.business-menu-frame {
+  min-width: 0;
+  padding: clamp(18px, 3.2vw, 48px);
+  border-radius: var(--tile-radius);
+  background: #1d1b1b;
+}
+
+.business-tile-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(1.05rem, 2vw, 1.9rem);
+  font-weight: 720;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+.business-tile-note {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.business-agenda,
+.business-menu,
+.business-booking,
+.business-request,
+.business-hours,
+.business-address {
+  display: grid;
+  align-content: center;
+  gap: clamp(14px, 2vw, 28px);
+}
+
+.business-event {
+  display: grid;
+  grid-template-columns: minmax(4rem, 0.35fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-line);
+}
+
+.business-event-date {
+  display: grid;
+  font-size: 0.75rem;
+}
+
+.business-event-date strong {
+  color: var(--color-sand);
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 4vw, 3.8rem);
+  line-height: 1;
+}
+
+.business-menu-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.business-menu-frame {
+  display: grid;
+  place-items: center;
+  background: #353332;
+}
+
+.business-menu-sheet {
+  width: min(45%, 230px);
+  min-width: 105px;
+  aspect-ratio: 2 / 3;
+}
+
+.business-poster {
+  background: #1d1b1b;
+}
+
+.business-poster :deep(img) {
+  object-fit: contain;
+}
+
+.business-tile dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding-block: 10px;
+  border-top: 1px solid var(--color-line);
+  font-size: 0.875rem;
+}
+
+.business-tile dd { font-variant-numeric: tabular-nums; }
+.business-request { background: #2b2522; }
+.business-visit-photo { grid-row: span 2; }
+
 .business-identity {
   display: grid;
   justify-items: center;
@@ -126,79 +311,40 @@ import { businessLanding } from '../model/landing'
   text-transform: uppercase;
 }
 
-.business-about {
-  display: grid;
-  grid-template-columns: 0.85fr 1.15fr;
-  gap: 8%;
-  min-height: min(55vw, 990px);
-  padding: 8% 8% 7%;
-}
-
-.business-about-heading {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 48px;
-}
-
-.business-about-heading h2 {
-  font-family: var(--font-display);
-  font-size: clamp(23px, 3.1vw, 56px);
-  font-weight: 900;
-  line-height: 0.98;
-  letter-spacing: -0.055em;
-  text-transform: uppercase;
-}
-
-.business-caption {
-  font-size: clamp(11px, 0.85vw, 15px);
-  line-height: 1.5;
-  color: var(--color-muted);
-}
-
-.business-about-copy {
-  display: grid;
-  align-content: space-between;
-  gap: clamp(28px, 4vw, 72px);
-}
-
-.business-copy-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: clamp(14px, 2vw, 36px);
-  font-size: clamp(13px, 1.05vw, 19px);
-  line-height: 1.55;
-}
-
-.business-number {
-  padding-top: 0.15em;
-  color: var(--color-muted);
-  font-size: 0.7em;
-  white-space: nowrap;
-}
-
-.business-copy-row p + p {
-  margin-top: 1em;
-}
-
 .business-registration {
-  min-height: 240px;
-  aspect-ratio: 2 / 1;
-  background: #a7a29c;
+  min-height: clamp(240px, 29vw, 450px);
+  background: #242222;
 }
 
 .business-registration-content {
   display: grid;
   justify-items: center;
-  gap: clamp(24px, 3vw, 54px);
+  gap: 12px;
   padding: 40px 24px;
+  text-align: center;
+}
+
+.business-registration-content h2 {
+  max-width: 20ch;
+  margin-bottom: clamp(8px, 1.5vw, 20px);
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 3.2vw, 3.6rem);
+  font-weight: 750;
+  line-height: 1.08;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+.business-registration-status {
+  color: var(--color-soft);
+  font-size: 0.875rem;
 }
 
 .business-cta {
   min-height: 48px;
   padding: 14px 32px;
   font-size: clamp(14px, 1.15vw, 20px);
+  color: var(--color-ink);
 }
 
 .business-cta:disabled {
@@ -209,7 +355,8 @@ import { businessLanding } from '../model/landing'
 .business-footer {
   display: grid;
   place-items: center;
-  aspect-ratio: 2 / 1;
+  min-height: clamp(200px, 28vw, 410px);
+  border-top: 1px solid var(--color-line);
 }
 
 .business-footer .business-wordmark {
@@ -217,24 +364,20 @@ import { businessLanding } from '../model/landing'
 }
 
 @media (max-width: 767px) {
-  .business-about {
-    grid-template-columns: 1fr;
-    gap: 36px;
-    padding: 36px 8% 40px;
-  }
-
-  .business-about-heading {
-    flex-direction: row;
-    align-items: flex-end;
-    gap: 20px;
-  }
-
-  .business-caption {
-    text-align: right;
-  }
-
   .business-hero {
     min-height: 220px;
   }
+}
+
+@media (width < 44rem) {
+  .business-showcase--schedule,
+  .business-showcase--booking,
+  .business-showcase--visit {
+    grid-template-columns: 1fr;
+  }
+
+  .business-visit-photo { grid-row: auto; }
+  .business-poster,
+  .business-visit-photo { min-height: 190px; }
 }
 </style>
