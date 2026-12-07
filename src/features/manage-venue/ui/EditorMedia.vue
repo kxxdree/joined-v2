@@ -264,13 +264,14 @@ const dropFiles = (event: DragEvent) => {
       <div class="media-cover-actions">
         <button
           type="button"
-          class="media-action"
+          class="media-action size-11 p-0!"
+          aria-label="Заменить обложку"
+          title="Заменить обложку"
           :disabled="isUploading"
           :aria-describedby="helpId"
           @click="input?.click()"
         >
-          <UiIcon name="refresh" :size="16" />
-          Заменить
+          <UiIcon name="refresh" :size="17" />
         </button>
         <button type="button" class="media-overlay-button" aria-label="Удалить обложку" :disabled="isUploading" @click="removeImage(0, $event)">
           <UiIcon name="trash" :size="17" />
@@ -459,7 +460,7 @@ button.media-action:hover:not(:disabled) {
   width: 100%;
   overflow: hidden;
   background: #151416;
-  cursor: zoom-in;
+  cursor: pointer;
 }
 
 .media-photo:focus-visible {
