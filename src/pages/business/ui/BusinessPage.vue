@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { getVenue } from '@entities/venue'
 import { UiIcon, UiLogo } from '@shared/ui'
-import { businessFeatures, businessLanding, galleryMedia, menuMedia, posterMedia, sampleEvents, venueMedia } from '../model/landing'
+import { businessFeatures, businessLanding, galleryMedia, menuExamples, posterMedia, sampleEvents, venueMedia } from '../model/landing'
 import BusinessFeatureSection from './BusinessFeatureSection.vue'
 import BusinessMediaTile from './BusinessMediaTile.vue'
 
@@ -14,7 +14,7 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
       <img v-if="businessLanding.heroImage" :src="businessLanding.heroImage" class="business-image" alt="" fetchpriority="high" />
       <div class="business-identity">
         <UiLogo class="business-wordmark" />
-        <h1 id="business-title" class="business-title">Заведениям</h1>
+        <h1 id="business-title" class="business-title">Для бизнеса</h1>
       </div>
     </section>
 
@@ -40,17 +40,11 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
       </BusinessFeatureSection>
 
       <BusinessFeatureSection :feature="businessFeatures.menu">
-        <div class="business-showcase business-showcase--menu">
-          <div class="business-tile business-menu">
-            <p class="business-tile-title">Меню</p>
-            <div class="business-menu-sections">
-              <span class="pill">Бар</span>
-              <span class="pill">Кухня</span>
-            </div>
-          </div>
-          <div class="business-menu-frame">
-            <BusinessMediaTile :media="menuMedia" class="business-menu-sheet" />
-          </div>
+        <div class="business-menu-spread">
+          <figure v-for="example in menuExamples" :key="example.src" class="business-menu-example">
+            <img :src="example.src" :width="example.width" :height="example.height" alt="" loading="lazy" decoding="async" />
+            <figcaption>{{ example.label }}</figcaption>
+          </figure>
         </div>
       </BusinessFeatureSection>
 
@@ -171,7 +165,6 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
 }
 
 .business-showcase--schedule { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
-.business-showcase--menu { grid-template-columns: minmax(0, 0.68fr) minmax(0, 1.32fr); }
 .business-showcase--booking { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); }
 .business-showcase--visit { grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr); }
 
@@ -180,8 +173,7 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
   min-height: 260px;
 }
 
-.business-tile,
-.business-menu-frame {
+.business-tile {
   min-width: 0;
   padding: clamp(18px, 3.2vw, 48px);
   border-radius: var(--tile-radius);
@@ -204,7 +196,6 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
 }
 
 .business-agenda,
-.business-menu,
 .business-booking,
 .business-request,
 .business-hours,
@@ -235,22 +226,45 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
   line-height: 1;
 }
 
-.business-menu-sections {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.business-menu-frame {
+.business-menu-spread {
   display: grid;
-  place-items: center;
-  background: #353332;
+  grid-template-columns: minmax(0, 21rem) minmax(0, 24rem);
+  justify-content: center;
+  align-items: start;
+  gap: clamp(20px, 5vw, 72px);
+  padding: clamp(20px, 5vw, 72px);
+  border-radius: var(--tile-radius);
+  background: #211e1d;
 }
 
-.business-menu-sheet {
-  width: min(45%, 230px);
-  min-width: 105px;
-  aspect-ratio: 2 / 3;
+.business-menu-example:nth-child(2) {
+  margin-top: clamp(24px, 4vw, 60px);
+}
+
+.business-menu-example img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: clamp(4px, 0.6vw, 9px);
+  box-shadow: 0 16px 36px rgb(0 0 0 / 28%);
+}
+
+.business-menu-example figcaption {
+  margin-top: 12px;
+  color: var(--color-soft);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+@media (width < 32rem) {
+  .business-menu-spread {
+    grid-template-columns: minmax(0, 17rem);
+    gap: 28px;
+  }
+
+  .business-menu-example:nth-child(2) {
+    margin-top: 0;
+  }
 }
 
 .business-poster {

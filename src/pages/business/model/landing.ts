@@ -32,7 +32,10 @@ export const galleryMedia: BusinessMedia[] = [
 ]
 
 export const posterMedia: BusinessMedia = { src: '/posters/lineup-1.jpg', alt: 'Пример афиши мероприятия' }
-export const menuMedia: BusinessMedia = { src: '/menu/bar.jpg', alt: 'Пример барного меню' }
+export const menuExamples = [
+  { src: '/menu/bar.jpg', label: 'Барная карта', width: 736, height: 1104 },
+  { src: '/menu/kitchen.jpg', label: 'Меню кухни', width: 736, height: 1039 },
+]
 export const venueMedia: BusinessMedia = { src: ph('bar,lounge', 101, 1000, 750), alt: 'Зал бара' }
 
 export const businessFeatures = {
