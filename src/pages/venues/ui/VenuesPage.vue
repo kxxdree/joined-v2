@@ -6,7 +6,7 @@ import { applyVenueFilters, countExtra, emptyFilters, VenueFilters, type VenueFi
 import { CitySelect } from "@features/select-city";
 import { type GenreId, genres } from "@shared/config";
 import { plural } from "@shared/lib";
-import { UiEmpty, UiIcon, UiModal, UiPills, UiSelect } from "@shared/ui";
+import { UiEmpty, UiFilterOptions, UiIcon, UiModal, UiSelect } from "@shared/ui";
 
 const { venues } = useVenueCatalog();
 const route = useRoute();
@@ -87,7 +87,7 @@ useHead({ title: "Бары и площадки - Joined" });
 
 <template>
   <div>
-    <!-- Шапка как на афише: компактный заголовок, стеклянная строка поиска, текстовые фильтры с подписью -->
+    <!-- Поиск и жанры в том же оформлении, что на афише. -->
     <section class="container-x pt-10 pb-8 sm:pt-16 sm:pb-10">
       <h1 class="h-display text-6xl sm:text-7xl">Места</h1>
 
@@ -104,16 +104,21 @@ useHead({ title: "Бары и площадки - Joined" });
         </label>
         <div class="flex gap-1">
           <CitySelect class="flex-1 [&>button]:h-full [&>button]:w-full" />
-          <button class="pill" :class="{ 'pill-active': panelOpen }" :aria-expanded="panelOpen" @click="toggleFilters">
+          <button type="button" class="venue-extra-filters pill" :class="{ 'pill-active': panelOpen || extraCount > 0 }" :aria-expanded="panelOpen || sheetOpen" @click="toggleFilters">
             <UiIcon name="filter" :size="16" /> Фильтры
             <span v-if="extraCount" class="grid size-5 place-items-center rounded-md bg-accent text-[11px] text-white">{{ extraCount }}</span>
           </button>
         </div>
       </div>
-      <dl class="mt-5 grid gap-y-3 sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:gap-x-6">
-        <dt class="text-[0.65rem] tracking-widest text-soft uppercase sm:pt-1.5">Жанр</dt>
-        <dd><UiPills v-model="filters.genres" :options="genres" multiple variant="text" /></dd>
-      </dl>
+      <UiFilterOptions
+        v-model="filters.genres"
+        :options="genres"
+        multiple
+        label="Жанр"
+        title="Жанр музыки"
+        all-label="Все жанры"
+        :action-label="`Показать ${filteredVenues.length} ${plural(filteredVenues.length, ['место', 'места', 'мест'])}`"
+      />
     </section>
 
     <section class="container-x">
@@ -150,7 +155,7 @@ useHead({ title: "Бары и площадки - Joined" });
           <UiSelect v-model="sort" :options="sortOptions" :all-label="false" label="Сортировка заведений" class="venues-sort w-full sm:w-60" />
         </div>
         <div id="venues-results" class="grid gap-x-6 gap-y-10 md:grid-cols-2 lg:gap-x-8 lg:gap-y-14">
-          <VenueCard v-for="venue in visibleVenues" :key="venue.slug" :venue="venue" variant="guide">
+          <VenueCard v-for="venue in visibleVenues" :key="venue.slug" :venue="venue" variant="guide" bordered>
             <template #actions><FavoriteButton kind="venues" :id="venue.slug" /></template>
           </VenueCard>
         </div>
@@ -169,6 +174,14 @@ useHead({ title: "Бары и площадки - Joined" });
 </template>
 
 <style scoped>
+.venue-extra-filters.pill-active {
+  background: var(--color-soft);
+  color: var(--color-ink);
+}
+.venue-extra-filters.pill-active:hover {
+  background: white;
+}
+
 .venues-sort :deep(> button) {
   height: 2.5rem;
   font-size: 0.875rem;
