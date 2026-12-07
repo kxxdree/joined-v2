@@ -207,10 +207,6 @@ onBeforeUnmount(() => { if (import.meta.client) unlock() })
           </aside>
         </article>
 
-        <nav class="flex w-full items-center justify-between gap-3 sm:hidden" aria-label="Навигация по афишам">
-          <button type="button" class="btn-icon size-11 bg-[#222225] hover:bg-[#303033] disabled:opacity-30" :disabled="eventIndex === 0" aria-label="Предыдущая афиша" @click="goEvent(-1)"><UiIcon name="chevron-left" :size="22" /></button>
-          <button type="button" class="btn-icon size-11 bg-[#222225] hover:bg-[#303033] disabled:opacity-30" :disabled="eventIndex === orderedEvents.length - 1" aria-label="Следующая афиша" @click="goEvent(1)"><UiIcon name="chevron-right" :size="22" /></button>
-        </nav>
       </div>
     </Transition>
   </Teleport>
