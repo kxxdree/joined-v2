@@ -19,11 +19,11 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
           <NuxtLink
             :to="businessLanding.registrationTo ?? '#business-registration'"
             :external="!businessLanding.registrationTo"
-            class="btn-primary business-hero-register"
+            class="business-hero-register"
           >
             Регистрация
           </NuxtLink>
-          <NuxtLink to="/login" class="btn-dark business-hero-login">Войти</NuxtLink>
+          <NuxtLink to="/login" class="business-hero-login">Войти</NuxtLink>
         </nav>
       </div>
     </section>
@@ -124,8 +124,6 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
 .business-page {
   --business-black: #080808;
   width: 100%;
-  max-width: 1800px;
-  margin-inline: auto;
   overflow: clip;
   background: var(--business-black);
   color: var(--color-soft);
@@ -154,30 +152,30 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
 }
 
 .business-hero-actions {
+  position: absolute;
+  top: max(24px, env(safe-area-inset-top));
+  right: max(clamp(24px, 3vw, 56px), env(safe-area-inset-right));
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
   gap: clamp(12px, 1.25vw, 18px);
   width: max-content;
   max-width: calc(100vw - 32px);
-  margin-top: 10px;
 }
 
 .business-hero-actions a {
+  display: inline-flex;
+  align-items: center;
   min-height: clamp(48px, 4vw, 56px);
-  padding-inline: clamp(19px, 2.4vw, 34px);
-  color: var(--color-ink);
+  padding-inline: 8px;
+  color: var(--color-soft);
   font-size: 1rem;
-  font-weight: 700;
-  box-shadow: 0 4px 16px rgb(0 0 0 / 28%);
+  font-weight: 600;
+  text-shadow: 0 1px 5px rgb(0 0 0 / 65%);
 }
 
-.business-hero-login {
-  background: var(--color-soft);
-}
-
-.business-hero-login:hover {
-  background: white;
+.business-hero-actions a:hover {
+  color: white;
 }
 
 .business-hero::after {
@@ -429,27 +427,14 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
   }
 
   .business-hero-actions {
-    position: absolute;
     top: max(12px, env(safe-area-inset-top));
     right: max(16px, env(safe-area-inset-right));
     gap: 6px;
-    margin: 0;
   }
 
   .business-hero-actions a {
     min-height: 44px;
-    padding-inline: 8px;
-    background: transparent;
-    color: var(--color-soft);
     font-size: 0.875rem;
-    font-weight: 600;
-    box-shadow: none;
-    text-shadow: 0 1px 5px rgb(0 0 0 / 65%);
-  }
-
-  .business-hero-actions a:hover {
-    background: transparent;
-    color: white;
   }
 }
 
