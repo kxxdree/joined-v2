@@ -15,7 +15,8 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
       <div class="business-identity">
         <UiLogo class="business-wordmark" />
         <h1 id="business-title" class="business-title">Для бизнеса</h1>
-        <nav class="business-hero-actions" aria-label="Вход и регистрация">
+        <nav class="business-hero-actions" aria-label="Навигация">
+          <NuxtLink to="/">Главная</NuxtLink>
           <NuxtLink
             :to="businessLanding.registrationTo ?? '#business-registration'"
             :external="!businessLanding.registrationTo"

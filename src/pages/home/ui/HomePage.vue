@@ -44,7 +44,8 @@ useHead({ title: "Joined" });
 
     <footer class="mx-auto flex w-full max-w-[100rem] flex-wrap justify-between gap-x-8 gap-y-4 px-[clamp(1.5rem,4.5vw,5rem)] py-6 text-xs text-white/55 [&_a]:transition-colors [&_a]:duration-180 [&_a:hover]:text-sand">
       <span>© {{ new Date().getFullYear() }} Joined</span>
-      <nav class="flex flex-wrap items-center gap-x-5 gap-y-2" aria-label="Правовая информация">
+      <nav class="flex flex-wrap items-center gap-x-5 gap-y-2" aria-label="Ссылки внизу страницы">
+        <NuxtLink to="/business">Бизнесу</NuxtLink>
         <NuxtLink to="/rules">Условия сервиса</NuxtLink>
         <NuxtLink to="/rules#privacy">Конфиденциальность</NuxtLink>
         <span>18+</span>
