@@ -12,19 +12,19 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
   <main class="business-page" aria-labelledby="business-title">
     <section class="business-hero business-media">
       <img v-if="businessLanding.heroImage" :src="businessLanding.heroImage" class="business-image" alt="" fetchpriority="high" />
+      <nav class="business-hero-actions" aria-label="Навигация">
+        <NuxtLink to="/">Главная</NuxtLink>
+        <NuxtLink
+          :to="businessLanding.registrationTo"
+          class="business-hero-register"
+        >
+          Регистрация
+        </NuxtLink>
+        <NuxtLink to="/business/login" class="business-hero-login">Войти</NuxtLink>
+      </nav>
       <div class="business-identity">
         <UiLogo class="business-wordmark" />
         <h1 id="business-title" class="business-title">Для бизнеса</h1>
-        <nav class="business-hero-actions" aria-label="Навигация">
-          <NuxtLink to="/">Главная</NuxtLink>
-          <NuxtLink
-            :to="businessLanding.registrationTo"
-            class="business-hero-register"
-          >
-            Регистрация
-          </NuxtLink>
-          <NuxtLink to="/business/login" class="business-hero-login">Войти</NuxtLink>
-        </nav>
       </div>
     </section>
 
@@ -143,20 +143,20 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
 }
 
 .business-hero {
+  grid-template-rows: 1fr auto 1fr;
   width: 100%;
-  aspect-ratio: 1.8;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-inline: max(clamp(16px, 3vw, 56px), env(safe-area-inset-left), env(safe-area-inset-right));
 }
 
 .business-hero-actions {
-  position: absolute;
-  top: max(24px, env(safe-area-inset-top));
-  right: max(clamp(24px, 3vw, 56px), env(safe-area-inset-right));
+  place-self: start end;
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
   flex-wrap: wrap;
   gap: clamp(12px, 1.25vw, 18px);
-  width: max-content;
-  max-width: calc(100vw - 32px);
+  margin-top: max(24px, env(safe-area-inset-top));
 }
 
 .business-hero-actions a {
@@ -328,6 +328,7 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
 .business-visit-photo { grid-row: span 2; }
 
 .business-identity {
+  grid-row: 2;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
@@ -407,20 +408,22 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
 }
 
 @media (max-width: 767px) {
-  .business-hero {
-    min-height: 220px;
-    padding-top: 40px;
-  }
-
   .business-hero-actions {
-    top: max(12px, env(safe-area-inset-top));
-    right: max(16px, env(safe-area-inset-right));
+    margin-top: max(12px, env(safe-area-inset-top));
     gap: 6px;
   }
 
   .business-hero-actions a {
     min-height: 44px;
     font-size: 0.875rem;
+  }
+
+  .business-identity {
+    width: 100%;
+  }
+
+  .business-identity .business-wordmark :deep(span) {
+    font-size: clamp(32px, 15vw, 76px);
   }
 }
 
