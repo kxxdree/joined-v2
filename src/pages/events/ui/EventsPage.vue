@@ -177,7 +177,7 @@ useHead({ title: "Афиша - Joined" });
         <CitySelect class="[&>button]:h-full [&>button]:w-full" />
       </div>
 
-      <div class="event-filters search-bar mt-4 p-4 sm:p-5">
+      <div class="event-filters glass mt-4 rounded-xl p-4 sm:p-5">
         <div class="hidden min-w-0 gap-2 sm:grid sm:grid-cols-[3.5rem_minmax(0,1fr)] sm:items-start sm:gap-4">
           <span id="event-date-label" class="filter-label sm:pt-4">Дата</span>
           <UiPills v-model="period" :options="periods" all-label="Любая дата" aria-labelledby="event-date-label" />
@@ -294,10 +294,6 @@ useHead({ title: "Афиша - Joined" });
 </template>
 
 <style scoped>
-.event-filters.search-bar:focus-within {
-  box-shadow: none;
-}
-
 .filter-label {
   color: var(--color-muted);
   font-size: 0.625rem;
@@ -337,6 +333,7 @@ useHead({ title: "Афиша - Joined" });
   }
 }
 
+.event-filters.glass,
 .events-poster {
   --lg-tint: rgb(22 19 22 / 0.2);
   --lg-blur: 8px;

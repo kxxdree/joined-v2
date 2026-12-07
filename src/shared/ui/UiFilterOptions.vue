@@ -57,7 +57,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="filter-options search-bar mt-4 p-4 sm:p-5">
+  <div class="filter-options glass mt-4 rounded-xl p-4 sm:p-5">
     <div class="hidden min-w-0 items-start gap-4 sm:grid sm:grid-cols-[3.5rem_minmax(0,1fr)]">
       <span :id="labelId" class="filter-label pt-4">{{ label }}</span>
       <UiPills v-model="model" :options="options" :multiple="multiple" :all-label="allLabel" :aria-labelledby="labelId" />
@@ -85,8 +85,9 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.filter-options.search-bar:focus-within {
-  box-shadow: none;
+.filter-options.glass {
+  --lg-tint: rgb(22 19 22 / 0.2);
+  --lg-blur: 8px;
 }
 .filter-label {
   color: var(--color-muted);
