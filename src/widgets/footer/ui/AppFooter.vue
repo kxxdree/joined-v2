@@ -22,7 +22,7 @@ const socials = [
 
 <template>
   <footer class="relative mt-24 px-3 pb-3 sm:mt-32 sm:px-6 sm:pb-6">
-    <div class="relative isolate mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-[#1a1718] [container-type:inline-size] sm:rounded-[2.5rem]">
+    <div class="relative isolate mx-auto max-w-7xl overflow-hidden rounded-4xl bg-[#1a1718] @container sm:rounded-[2.5rem]">
       <div class="pointer-events-none absolute inset-0 -z-1 bg-[radial-gradient(ellipse_at_85%_120%,rgb(255_196_163/0.95)_0%,rgb(255_109_41/0.55)_30%,rgb(255_109_41/0.08)_55%,transparent_75%)]" aria-hidden="true" />
 
       <div class="flex flex-col justify-between gap-9 px-6 pt-8 sm:flex-row sm:gap-12 sm:px-10 sm:pt-10 lg:px-12 lg:pt-12">
