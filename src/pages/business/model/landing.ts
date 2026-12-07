@@ -16,12 +16,12 @@ export interface BusinessFeature {
 export const businessLanding: {
   heroImage: string
   registrationImage: string | null
-  registrationTo: string | null
+  registrationTo: string
   exampleVenue: string
 } = {
   heroImage,
   registrationImage: null,
-  registrationTo: null,
+  registrationTo: '/business/register',
   exampleVenue: 'red-velvet',
 }
 

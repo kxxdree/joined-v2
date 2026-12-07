@@ -18,13 +18,12 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
         <nav class="business-hero-actions" aria-label="Навигация">
           <NuxtLink to="/">Главная</NuxtLink>
           <NuxtLink
-            :to="businessLanding.registrationTo ?? '#business-registration'"
-            :external="!businessLanding.registrationTo"
+            :to="businessLanding.registrationTo"
             class="business-hero-register"
           >
             Регистрация
           </NuxtLink>
-          <NuxtLink to="/login" class="business-hero-login">Войти</NuxtLink>
+          <NuxtLink to="/business/login" class="business-hero-login">Войти</NuxtLink>
         </nav>
       </div>
     </section>
@@ -99,13 +98,9 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
       <img v-if="businessLanding.registrationImage" :src="businessLanding.registrationImage" class="business-image" alt="" loading="lazy" decoding="async" />
       <div class="business-registration-content">
         <h2 id="business-registration-title">Добавьте своё заведение в Joined</h2>
-        <NuxtLink v-if="businessLanding.registrationTo" :to="businessLanding.registrationTo" class="btn-primary business-cta">
+        <NuxtLink :to="businessLanding.registrationTo" class="btn-primary business-cta">
           Регистрация
         </NuxtLink>
-        <button v-else type="button" class="btn-primary business-cta" disabled aria-describedby="business-registration-status">
-          Регистрация
-        </button>
-        <p v-if="!businessLanding.registrationTo" id="business-registration-status" class="business-registration-status">Отдельная регистрация заведений пока недоступна.</p>
       </div>
     </section>
 
@@ -393,21 +388,11 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
   text-wrap: balance;
 }
 
-.business-registration-status {
-  color: var(--color-soft);
-  font-size: 0.875rem;
-}
-
 .business-cta {
   min-height: 48px;
   padding: 14px 32px;
   font-size: clamp(14px, 1.15vw, 20px);
   color: var(--color-ink);
-}
-
-.business-cta:disabled {
-  /* Сохраняем заметность основного CTA до подключения регистрации. */
-  opacity: 1;
 }
 
 .business-footer {
