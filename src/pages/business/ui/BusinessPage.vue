@@ -15,6 +15,16 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
       <div class="business-identity">
         <UiLogo class="business-wordmark" />
         <h1 id="business-title" class="business-title">Для бизнеса</h1>
+        <nav class="business-hero-actions" aria-label="Вход и регистрация">
+          <NuxtLink
+            :to="businessLanding.registrationTo ?? '#business-registration'"
+            :external="!businessLanding.registrationTo"
+            class="btn-primary business-hero-register"
+          >
+            Регистрация
+          </NuxtLink>
+          <NuxtLink to="/login" class="btn-dark business-hero-login">Войти</NuxtLink>
+        </nav>
       </div>
     </section>
 
@@ -84,7 +94,7 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
       </BusinessFeatureSection>
     </div>
 
-    <section class="business-registration business-media" aria-labelledby="business-registration-title">
+    <section id="business-registration" class="business-registration business-media" aria-labelledby="business-registration-title" tabindex="-1">
       <img v-if="businessLanding.registrationImage" :src="businessLanding.registrationImage" class="business-image" alt="" loading="lazy" decoding="async" />
       <div class="business-registration-content">
         <h2 id="business-registration-title">Добавьте своё заведение в Joined</h2>
@@ -105,6 +115,12 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
 </template>
 
 <style scoped>
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:has(.business-page)) {
+    scroll-behavior: smooth;
+  }
+}
+
 .business-page {
   --business-black: #080808;
   width: 100%;
@@ -133,7 +149,35 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
 }
 
 .business-hero {
+  width: 100%;
   aspect-ratio: 1.8;
+}
+
+.business-hero-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(12px, 1.25vw, 18px);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin-top: 10px;
+}
+
+.business-hero-actions a {
+  min-height: clamp(48px, 4vw, 56px);
+  padding-inline: clamp(19px, 2.4vw, 34px);
+  color: var(--color-ink);
+  font-size: 1rem;
+  font-weight: 700;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 28%);
+}
+
+.business-hero-login {
+  background: var(--color-soft);
+}
+
+.business-hero-login:hover {
+  background: white;
 }
 
 .business-hero::after {
@@ -291,6 +335,7 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
 
 .business-identity {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: clamp(10px, 1.5vw, 24px);
   width: 61%;
@@ -380,6 +425,31 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
 @media (max-width: 767px) {
   .business-hero {
     min-height: 220px;
+    padding-top: 40px;
+  }
+
+  .business-hero-actions {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    right: max(16px, env(safe-area-inset-right));
+    gap: 6px;
+    margin: 0;
+  }
+
+  .business-hero-actions a {
+    min-height: 44px;
+    padding-inline: 8px;
+    background: transparent;
+    color: var(--color-soft);
+    font-size: 0.875rem;
+    font-weight: 600;
+    box-shadow: none;
+    text-shadow: 0 1px 5px rgb(0 0 0 / 65%);
+  }
+
+  .business-hero-actions a:hover {
+    background: transparent;
+    color: white;
   }
 }
 

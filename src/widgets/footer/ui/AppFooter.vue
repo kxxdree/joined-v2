@@ -7,7 +7,7 @@ const links = [
   { to: "/events", label: "Афиша" },
   { to: '/collectives', label: 'Объединения' },
   { to: "/about", label: "О нас" },
-  { to: "mailto:hello@joined.ru?subject=Подключить заведение", label: "Для заведений" },
+  { to: "/business", label: "Для заведений" },
 ];
 const legal = [
   { to: "/rules", label: "Условия сервиса" },
