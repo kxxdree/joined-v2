@@ -155,7 +155,7 @@ useHead({ title: "Бары и площадки - Joined" });
           <UiSelect v-model="sort" :options="sortOptions" :all-label="false" label="Сортировка заведений" class="venues-sort w-full sm:w-60" />
         </div>
         <div id="venues-results" class="grid gap-x-6 gap-y-10 md:grid-cols-2 lg:gap-x-8 lg:gap-y-14">
-          <VenueCard v-for="venue in visibleVenues" :key="venue.slug" :venue="venue" variant="guide">
+          <VenueCard v-for="venue in visibleVenues" :key="venue.slug" :venue="venue" variant="guide" bordered>
             <template #actions><FavoriteButton kind="venues" :id="venue.slug" /></template>
           </VenueCard>
         </div>
