@@ -7,7 +7,7 @@ const links = [
   { to: "/events", label: "Афиша" },
   { to: '/collectives', label: 'Объединения' },
   { to: "/about", label: "О нас" },
-  { to: "/business", label: "Для заведений" },
+  { to: "/business", label: "Бизнесу" },
 ];
 const legal = [
   { to: "/rules", label: "Условия сервиса" },

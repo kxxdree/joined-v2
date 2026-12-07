@@ -23,7 +23,7 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
         <NuxtLink to="/business/login" class="business-hero-login">Войти</NuxtLink>
       </nav>
       <div class="business-identity">
-        <UiLogo class="business-wordmark" />
+        <span class="business-wordmark">JOINED</span>
         <h1 id="business-title" class="business-title">Для бизнеса</h1>
       </div>
     </section>
@@ -337,6 +337,7 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
 }
 
 .business-wordmark {
+  display: inline-flex;
   width: 100%;
   justify-content: center;
   gap: 3%;
@@ -347,6 +348,7 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
   display: none;
 }
 
+.business-identity .business-wordmark,
 .business-wordmark :deep(span) {
   font-family: var(--font-display);
   font-size: clamp(30px, 7.6vw, 137px);
@@ -422,7 +424,7 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
     width: 100%;
   }
 
-  .business-identity .business-wordmark :deep(span) {
+  .business-identity .business-wordmark {
     font-size: clamp(32px, 15vw, 76px);
   }
 }
