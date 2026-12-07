@@ -100,11 +100,11 @@ onBeforeUnmount(() => {
   white-space: nowrap;
 }
 .filter-options :deep(.pill-active) {
-  background: var(--color-accent);
-  color: white;
+  background: var(--color-soft);
+  color: var(--color-ink);
 }
 .filter-options :deep(.pill-active:hover) {
-  background: var(--color-accent-hover);
+  background: white;
 }
 .filter-options :deep(.pill:focus-visible) {
   outline-offset: -3px;

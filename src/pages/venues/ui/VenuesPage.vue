@@ -175,11 +175,11 @@ useHead({ title: "Бары и площадки - Joined" });
 
 <style scoped>
 .venue-extra-filters.pill-active {
-  background: var(--color-accent);
-  color: white;
+  background: var(--color-soft);
+  color: var(--color-ink);
 }
 .venue-extra-filters.pill-active:hover {
-  background: var(--color-accent-hover);
+  background: white;
 }
 
 .venues-sort :deep(> button) {

@@ -312,12 +312,12 @@ useHead({ title: "Афиша - Joined" });
 }
 
 .event-filters :deep(.pill-active) {
-  background: var(--color-accent);
-  color: white;
+  background: var(--color-soft);
+  color: var(--color-ink);
 }
 
 .event-filters :deep(.pill-active:hover) {
-  background: var(--color-accent-hover);
+  background: white;
 }
 
 .event-filters :deep(.pill:focus-visible) {

@@ -31,11 +31,11 @@ const model = defineModel<VenueFilterState>({ required: true })
   min-height: 2.75rem;
 }
 .venue-filter-options :deep(.pill-active) {
-  background: var(--color-accent);
-  color: white;
+  background: var(--color-soft);
+  color: var(--color-ink);
 }
 .venue-filter-options :deep(.pill-active:hover) {
-  background: var(--color-accent-hover);
+  background: white;
 }
 @media (prefers-reduced-motion: reduce) {
   .venue-filter-options :deep(.pill) {
