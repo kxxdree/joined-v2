@@ -1,11 +1,11 @@
-import { canManageVenue, type Role, useSession } from '@entities/session'
+import { canManageVenue, type Role, useSession, userProfilePath } from '@entities/session'
 import { useVenueCatalog, venueDashboardPath } from '@entities/venue'
 
 /**
  * Защита маршрутов. На странице: definePageMeta({ middleware: 'auth', roles: ['admin'] })
  */
 export default defineNuxtRouteMiddleware((to) => {
-  const { user } = useSession()
+  const { user, profileId } = useSession()
   const legacyVenue = to.name === 'partner-slug'
   const legacyDashboard = legacyVenue || to.name === 'partner'
   const businessDashboard = to.name === 'business-dashboard'
@@ -18,6 +18,15 @@ export default defineNuxtRouteMiddleware((to) => {
   const roles = to.meta.roles as Role[] | undefined
   if (roles?.length && !roles.includes(user.value.role)) {
     return abortNavigation(createError({ statusCode: 403, message: 'Недостаточно прав для просмотра этой страницы' }))
+  }
+
+  if (to.name === 'profile') {
+    if (!to.params.id && profileId.value) {
+      return navigateTo({ path: userProfilePath(profileId.value), query: to.query, hash: to.hash }, { replace: true })
+    }
+    if (to.params.id !== profileId.value) {
+      return abortNavigation(createError({ statusCode: 403, message: 'Доступен только ваш профиль' }))
+    }
   }
 
   if (legacyVenue && !canManageVenue(user.value, String(to.params.slug))) {

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { isVenueManager, useSession } from '@entities/session'
+import { isVenueManager, useSession, userProfilePath } from '@entities/session'
 import { useVenueCatalog, venueDashboardPath } from '@entities/venue'
 import { UiIcon } from '@shared/ui'
 
 const props = defineProps<{ accountOnly?: boolean }>()
 
-const { user, logout } = useSession()
+const { user, logout, profileId } = useSession()
 const { getVenue } = useVenueCatalog()
 const route = useRoute()
 const open = ref(false)
@@ -21,7 +21,7 @@ const links = [
 const navigationLinks = computed(() => props.accountOnly ? [] : links)
 const hasBusinessProfile = computed(() => !!user.value && isVenueManager(user.value.role))
 const profilePath = computed(() => {
-  if (!hasBusinessProfile.value) return '/profile'
+  if (!hasBusinessProfile.value) return userProfilePath(profileId.value)
   const assignment = user.value?.venueSlug
   return venueDashboardPath(assignment ? getVenue(assignment)?.slug ?? assignment : undefined)
 })

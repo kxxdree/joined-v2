@@ -29,7 +29,7 @@ watch([isReady, requestedSlug, assignment], ([ready, requested, assigned]) => {
   if (activeSlug && requested !== activeSlug) return replaceSlug(activeSlug)
 }, { immediate: true })
 
-useHead({ title: 'Кабинет заведения — Joined' })
+useHead({ title: 'Кабинет заведения - Joined' })
 </script>
 
 <template>

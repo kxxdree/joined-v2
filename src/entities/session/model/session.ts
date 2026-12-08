@@ -1,9 +1,11 @@
 import { usePersisted } from '@shared/lib'
 import { isVenueManager } from './access'
+import { demoProfileId } from './profile'
 
 export type Role = 'user' | 'venue' | 'artist' | 'admin'
 
 export interface User {
+  id?: string
   name: string
   email: string
   phone?: string
@@ -23,10 +25,12 @@ export const useSession = () => {
   const user = usePersisted<User | null>('joined_user', () => null, 60 * 60 * 24 * 30)
   const router = useRouter()
   const isLoggedIn = computed(() => !!user.value)
+  const profileId = computed(() => user.value ? user.value.id || demoProfileId(user.value.email) : undefined)
 
   const login = (payload: { email: string; name?: string; role?: Role; venueSlug?: string }) => {
     const role = payload.role ?? 'user'
     user.value = {
+      id: demoProfileId(payload.email),
       email: payload.email,
       name: payload.name || payload.email.split('@')[0] || 'Гость',
       role,
@@ -47,5 +51,5 @@ export const useSession = () => {
     return false
   }
 
-  return { user, isLoggedIn, login, logout, requireAuth }
+  return { user, isLoggedIn, profileId, login, logout, requireAuth }
 }

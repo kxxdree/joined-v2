@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ProfilePage } from '@pages/profile'
 
-definePageMeta({ middleware: 'auth' })
+definePageMeta({ name: 'profile', middleware: 'auth' })
 </script>
 
 <template>

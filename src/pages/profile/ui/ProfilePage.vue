@@ -7,7 +7,7 @@ import { isEmail, isRussianPhone } from "@shared/lib";
 import { UiEmpty, UiRussianPhoneInput } from "@shared/ui";
 
 const { getVenue } = useVenueCatalog();
-const { user } = useSession();
+const { user, profileId } = useSession();
 const { favs } = useFavorites();
 const favoriteVenues = computed(() => favs.value.venues.map(getVenue).filter((venue): venue is Venue => !!venue));
 
@@ -38,7 +38,7 @@ const save = async () => {
     formElement.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
     return;
   }
-  user.value = { ...user.value, name: form.name.trim(), phone: form.phone, email: form.email.trim() };
+  user.value = { ...user.value, id: profileId.value, name: form.name.trim(), phone: form.phone, email: form.email.trim() };
   reset();
   await nextTick();
   saved.value = true;
