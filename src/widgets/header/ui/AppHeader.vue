@@ -94,7 +94,7 @@ watch(open, (v) => {
             :key="l.to"
             :to="l.to"
             class="flex items-center rounded-lg px-4 py-3.5 text-xl font-medium tracking-tight transition-colors"
-            :class="isActive(l.to) ? 'bg-white text-ink' : 'text-white/75 hover:bg-white/10'"
+            :class="isActive(l.to) ? 'bg-soft text-ink' : 'text-white/75 hover:bg-white/10'"
           >
             {{ l.label }}
           </NuxtLink>
