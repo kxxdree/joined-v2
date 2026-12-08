@@ -13,6 +13,7 @@ import VenueDetailsEditor from "./VenueDetailsEditor.vue";
 import VenueEventsEditor from "./VenueEventsEditor.vue";
 
 const props = defineProps<{ slug: string }>();
+const emit = defineEmits<{ slugChanged: [slug: string] }>();
 
 const { getVenue } = useVenueCatalog();
 const { events } = useEventCatalog();
@@ -101,12 +102,14 @@ const saveChanges = async () => {
     return;
   }
   try {
+    const slugChanged = content.venue.slug !== savedVenueSlug.value;
     save(content, props.slug);
     savedSnapshot.value = JSON.stringify(content);
     savedVenueName.value = content.venue.name;
     savedVenueSlug.value = content.venue.slug;
     formContent.value = content;
     push("Изменения сохранены. Страница заведения обновлена.");
+    if (slugChanged) emit("slugChanged", content.venue.slug);
   } catch {
     saveError.value =
       "Не удалось сохранить изменения. Возможно, закончилось место в браузере. Уменьшите количество загруженных фото. Ваши правки остаются в форме.";

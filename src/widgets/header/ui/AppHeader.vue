@@ -1,40 +1,81 @@
 <script setup lang="ts">
-import { useSession } from '@entities/session'
+import { isVenueManager, useSession, userProfilePath } from '@entities/session'
+import { useVenueCatalog, venueDashboardPath } from '@entities/venue'
+import { lockBodyScroll } from '@shared/lib'
 import { UiIcon } from '@shared/ui'
 
-const props = defineProps<{ accountOnly?: boolean }>()
-
-const { user, logout } = useSession()
+const { user, logout, profileId } = useSession()
+const { getVenue } = useVenueCatalog()
 const route = useRoute()
 const open = ref(false)
 const scrolled = ref(false)
+const menuId = useId()
+const menuButton = ref<HTMLButtonElement>()
+const menu = ref<HTMLElement>()
+let desktop: MediaQueryList | undefined
+let unlockScroll: (() => void) | undefined
 
 const links = [
   { to: '/', label: 'Главная' },
   { to: '/venues', label: 'Места' },
   { to: '/events', label: 'Афиша' },
   { to: '/collectives', label: 'Объединения' },
-  // { to: '/artists', label: 'Артисты' }, // раздел артистов временно скрыт
 ]
-const navigationLinks = computed(() => props.accountOnly ? [] : links)
+const hasBusinessProfile = computed(() => !!user.value && isVenueManager(user.value.role))
+const profilePath = computed(() => {
+  if (!hasBusinessProfile.value) return userProfilePath(profileId.value)
+  const assignment = user.value?.venueSlug
+  return venueDashboardPath(assignment ? getVenue(assignment)?.slug ?? assignment : undefined)
+})
 
-const isActive = (to: string) => (to === '/' ? route.path === '/' : route.path.startsWith(to))
+const isActive = (to: string) => route.path === to || route.path.startsWith(`${to}/`)
+
+const onBreakpointChange = (event: MediaQueryListEvent) => {
+  if (event.matches) open.value = false
+}
+const onMenuKeydown = (event: KeyboardEvent) => {
+  if (!open.value) return
+  if (event.key === 'Escape') {
+    open.value = false
+    menuButton.value?.focus()
+    return
+  }
+  if (event.key !== 'Tab') return
+  const items = menu.value?.querySelectorAll<HTMLElement>('a[href], button:not(:disabled)')
+  const last = items?.[items.length - 1]
+  if (event.shiftKey && document.activeElement === menuButton.value && last) {
+    event.preventDefault()
+    last.focus()
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault()
+    menuButton.value?.focus()
+  }
+}
 
 const onScroll = () => { scrolled.value = window.scrollY > 12 }
 onMounted(() => {
   onScroll()
   window.addEventListener('scroll', onScroll, { passive: true })
+  desktop = window.matchMedia('(min-width: 48rem)')
+  desktop.addEventListener('change', onBreakpointChange)
 })
-onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
+onBeforeUnmount(() => {
+  if (!import.meta.client) return
+  window.removeEventListener('scroll', onScroll)
+  desktop?.removeEventListener('change', onBreakpointChange)
+  unlockScroll?.()
+})
 
 watch(() => route.fullPath, () => { open.value = false })
-watch(open, (v) => {
-  if (import.meta.client) document.body.style.overflow = v ? 'hidden' : ''
+watch(open, (visible) => {
+  if (!import.meta.client) return
+  unlockScroll?.()
+  unlockScroll = visible ? lockBodyScroll() : undefined
 })
 </script>
 
 <template>
-  <header class="sticky top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4">
+  <header class="sticky top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4" @keydown="onMenuKeydown">
     <!-- Минималистичная шапка: название слева, ссылки простым текстом справа, без кнопок и капсулы.
          Над первым экраном без фона; при прокрутке - лёгкая тёмная размытая подложка, чтобы текст читался.
          Высота и отступы прежние (h-16 + pt-3/sm:pt-4): страницы, заезжающие под шапку, сдвинуты ровно на неё -->
@@ -47,7 +88,7 @@ watch(open, (v) => {
 
       <nav class="hidden items-center gap-7 text-base md:flex" aria-label="Основная навигация">
         <NuxtLink
-          v-for="l in navigationLinks"
+          v-for="l in links"
           :key="l.to"
           :to="l.to"
           class="transition-colors"
@@ -56,8 +97,7 @@ watch(open, (v) => {
           {{ l.label }}
         </NuxtLink>
         <template v-if="user">
-          <NuxtLink v-if="user.role === 'venue' || user.role === 'admin'" to="/business/dashboard" class="transition-colors" :class="isActive('/business/dashboard') ? 'text-white' : 'text-white/70 hover:text-white'">Профиль</NuxtLink>
-          <NuxtLink v-else to="/profile" class="transition-colors" :class="isActive('/profile') ? 'text-white' : 'text-white/70 hover:text-white'">Профиль</NuxtLink>
+          <NuxtLink :to="profilePath" class="transition-colors" :class="isActive(profilePath) ? 'text-white' : 'text-white/70 hover:text-white'">Профиль</NuxtLink>
           <button class="text-white/70 transition-colors hover:text-white" @click="logout()">Выйти</button>
         </template>
         <NuxtLink
@@ -70,7 +110,7 @@ watch(open, (v) => {
         </NuxtLink>
       </nav>
 
-      <button class="-mr-1 grid size-10 place-items-center text-white/80 transition-colors hover:text-white md:hidden" :aria-expanded="open" aria-label="Меню" @click="open = !open">
+      <button ref="menuButton" type="button" class="-mr-1 grid size-10 place-items-center text-white/80 transition-colors hover:text-white md:hidden" :aria-expanded="open" :aria-controls="open ? menuId : undefined" aria-label="Меню" @click="open = !open; menuButton?.focus()">
         <UiIcon :name="open ? 'x' : 'menu'" :size="22" />
       </button>
     </div>
@@ -87,22 +127,21 @@ watch(open, (v) => {
       leave-active-class="transition duration-200"
       leave-to-class="opacity-0 -translate-y-2"
     >
-      <div v-if="open" class="glass-strong fixed inset-x-3 top-[5.25rem] max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-[2rem] p-3 md:hidden">
+      <div v-if="open" :id="menuId" ref="menu" class="glass-strong fixed inset-x-3 top-[5.25rem] max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-[2rem] p-3 md:hidden">
         <nav class="flex flex-col">
           <NuxtLink
-            v-for="l in navigationLinks"
+            v-for="l in links"
             :key="l.to"
             :to="l.to"
             class="flex items-center rounded-lg px-4 py-3.5 text-xl font-medium tracking-tight transition-colors"
-            :class="isActive(l.to) ? 'bg-white text-ink' : 'text-white/75 hover:bg-white/10'"
+            :class="isActive(l.to) ? 'bg-soft text-ink' : 'text-white/75 hover:bg-white/10'"
           >
             {{ l.label }}
           </NuxtLink>
 
-          <div class="flex flex-col gap-2 px-1 pb-1" :class="{ 'mt-6': navigationLinks.length }">
+          <div class="mt-6 flex flex-col gap-2 px-1 pb-1">
             <template v-if="user">
-              <NuxtLink v-if="user.role === 'venue' || user.role === 'admin'" to="/business/dashboard" class="btn-dark py-4">Профиль</NuxtLink>
-              <NuxtLink v-else to="/profile" class="btn-primary py-4">Профиль</NuxtLink>
+              <NuxtLink :to="profilePath" class="py-4" :class="hasBusinessProfile ? 'btn-dark' : 'btn-primary'">Профиль</NuxtLink>
               <button class="btn-dark py-4" @click="logout()">Выйти</button>
             </template>
             <template v-else>

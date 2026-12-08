@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { UiIcon } from "@shared/ui";
 
-/** background - фото на весь экран за карточкой (уходит под шапку, как hero на главной); без него - тёплое свечение */
-defineProps<{ title: string; subtitle: string; background?: string }>();
+defineProps<{ title: string; subtitle: string; background: string }>();
 
-const route = useRoute();
 const modes = [
   { to: "/login", label: "Вход" },
   { to: "/register", label: "Регистрация" },
@@ -12,20 +10,11 @@ const modes = [
 </script>
 
 <template>
-  <!-- Карточка из матового стекла по центру, как онбординг-окно: за ней тёплое свечение, чтобы стеклу было что размывать -->
-  <section
-    class="relative isolate grid grid-cols-1 place-items-center overflow-hidden px-4 py-10"
-    :class="background ? '-mt-19 min-h-dvh pt-29 sm:-mt-20 sm:pt-30' : 'min-h-[calc(100dvh-6rem)]'"
-  >
-    <!-- фото: кадр по лицу, лёгкое затемнение под карточку и плавный переход в цвет страницы снизу -->
-    <div v-if="background" class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+  <section class="relative isolate -mt-19 grid min-h-dvh grid-cols-1 place-items-center overflow-hidden px-4 py-10 pt-29 sm:-mt-20 sm:pt-30">
+    <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
       <img :src="background" alt="" fetchpriority="high" decoding="async" class="absolute inset-0 h-full w-full object-cover object-center">
       <div class="absolute inset-0 bg-ink/40" />
       <div class="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-b from-transparent to-ink" />
-    </div>
-    <div v-else class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-      <div class="absolute top-1/2 left-1/2 size-[min(90vw,46rem)] -translate-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(255_109_41/0.55),rgb(255_196_163/0.18)_55%,transparent)]" />
-      <div class="absolute top-[30%] left-[30%] size-[min(60vw,28rem)] -translate-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(69_48_39/0.9),transparent)]" />
     </div>
 
     <div class="glass glass-clear lg-refract w-full max-w-md min-w-0 rounded-[2.5rem] p-6 sm:p-8">

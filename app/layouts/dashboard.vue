@@ -6,7 +6,7 @@ import { AppHeader } from '@widgets/header'
 
 <template>
   <div class="flex min-h-dvh flex-col">
-    <AppHeader account-only />
+    <AppHeader />
     <main class="flex-1 pb-16">
       <slot />
     </main>

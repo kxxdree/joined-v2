@@ -33,16 +33,8 @@ const tabs = [
 ] as const;
 type VenueTabId = (typeof tabs)[number]["id"];
 const tabTrack = ref<HTMLElement>();
-const tab = ref<VenueTabId>(tabs.find((t) => t.id === route.query.tab)?.id ?? "schedule");
-watch(tab, (t) => {
-  if (route.query.tab !== t) navigateTo({ query: { ...route.query, tab: t } }, { replace: true });
-});
-watch(
-  () => route.query.tab,
-  (value) => {
-    tab.value = tabs.find((t) => t.id === value)?.id ?? "schedule";
-  },
-);
+const tab = computed<VenueTabId>(() => tabs.find((t) => t.id === route.query.tab)?.id ?? "schedule");
+const selectTab = (next: VenueTabId) => navigateTo({ query: { ...route.query, tab: next } }, { replace: true });
 const onTabKeydown = async (event: KeyboardEvent, index: number) => {
   const directions: Record<string, number> = {
     ArrowRight: (index + 1) % tabs.length,
@@ -53,7 +45,7 @@ const onTabKeydown = async (event: KeyboardEvent, index: number) => {
   const next = directions[event.key];
   if (next === undefined) return;
   event.preventDefault();
-  tab.value = tabs[next]!.id;
+  await selectTab(tabs[next]!.id);
   await nextTick();
   tabTrack.value?.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.focus({ preventScroll: true });
 };
@@ -71,7 +63,7 @@ watch(
 // «Забронировать»: открыть вкладку и доскроллить до условий (отступ сверху - scroll-mt под липкие шапку и вкладки)
 const bookingBlock = ref<HTMLElement>();
 const openBooking = async () => {
-  tab.value = "booking";
+  await selectTab("booking");
   await nextTick();
   bookingBlock.value?.scrollIntoView({ behavior: "smooth", block: "start" });
 };
@@ -150,7 +142,7 @@ useHead(() => ({ title: venue.value ? `${venue.value.name} - Joined` : "Заве
             :tabindex="tab === t.id ? 0 : -1"
             class="relative flex min-h-12 shrink-0 items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold whitespace-nowrap transition-colors duration-200 focus-visible:outline-offset-[-3px] motion-reduce:transition-none sm:flex-1 sm:px-4"
             :class="tab === t.id ? 'bg-white/6 text-white' : 'text-white/55 hover:bg-white/4 hover:text-white'"
-            @click="tab = t.id"
+            @click="selectTab(t.id)"
             @keydown="onTabKeydown($event, index)"
           >
             {{ t.name }}

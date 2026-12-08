@@ -6,7 +6,7 @@ import BusinessAuthShell from './BusinessAuthShell.vue'
 <template>
   <BusinessAuthShell
     title="Вход для заведений"
-    description="Войдите, чтобы редактировать страницу своего заведения."
+    description=""
     action-to="/business/register"
     action-label="Регистрация"
   >

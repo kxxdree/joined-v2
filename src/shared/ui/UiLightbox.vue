@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { lockBodyScroll } from '../lib/bodyScrollLock'
 import UiIcon from './UiIcon.vue'
 import UiPhoto from './UiPhoto.vue'
 
@@ -14,6 +15,7 @@ const track = ref<HTMLElement>()
 const dialog = ref<HTMLElement>()
 const closeButton = ref<HTMLButtonElement>()
 let opener: HTMLElement | null = null
+let unlockScroll: (() => void) | undefined
 
 // Индекс по позиции прокрутки: листается свайпом/тачпадом, стрелками и клавиатурой
 const onScroll = () => {
@@ -51,8 +53,8 @@ const onKey = (e: KeyboardEvent) => {
 }
 
 const unlock = () => {
-  document.body.style.overflow = ''
-  document.body.style.paddingRight = ''
+  unlockScroll?.()
+  unlockScroll = undefined
   window.removeEventListener('keydown', onKey)
 }
 // Открытие: блокируем прокрутку страницы и сразу (без анимации) встаём на нужное фото
@@ -60,8 +62,7 @@ watch(() => current.value !== null, async (isOpen) => {
   if (!import.meta.client) return
   if (isOpen) {
     opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    document.body.style.paddingRight = `${window.innerWidth - document.documentElement.clientWidth}px`
-    document.body.style.overflow = 'hidden'
+    unlockScroll = lockBodyScroll()
     window.addEventListener('keydown', onKey)
     await nextTick()
     if (track.value && current.value !== null) track.value.scrollLeft = current.value * track.value.clientWidth
@@ -71,7 +72,7 @@ watch(() => current.value !== null, async (isOpen) => {
     opener?.focus({ preventScroll: true })
     opener = null
   }
-})
+}, { immediate: true })
 onBeforeUnmount(() => { if (import.meta.client && current.value !== null) unlock() })
 </script>
 
