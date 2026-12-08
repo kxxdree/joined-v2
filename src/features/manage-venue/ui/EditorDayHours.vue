@@ -31,13 +31,10 @@ watch(model, (time) => {
     <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto]">
       <span class="font-medium">{{ day }}</span>
 
-      <div class="order-3 col-span-2 min-w-0 sm:order-0 sm:col-span-1">
-        <div v-if="!closed" class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
-          <EditorTimeSelect v-model="opening" :label="`Открытие (${day})`" />
-          <span class="text-muted" aria-hidden="true">—</span>
-          <EditorTimeSelect v-model="closing" :label="`Закрытие (${day})`" />
-        </div>
-        <p v-else class="flex min-h-11 items-center text-sm text-muted">Закрыто для гостей</p>
+      <div class="order-3 col-span-2 grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:order-0 sm:col-span-1">
+        <EditorTimeSelect v-model="opening" :label="`Открытие (${day})`" :disabled="closed" />
+        <span class="text-muted" aria-hidden="true">—</span>
+        <EditorTimeSelect v-model="closing" :label="`Закрытие (${day})`" :disabled="closed" />
       </div>
 
       <label class="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-muted">
