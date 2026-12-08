@@ -3,8 +3,6 @@ import { isVenueManager, useSession, userProfilePath } from '@entities/session'
 import { useVenueCatalog, venueDashboardPath } from '@entities/venue'
 import { UiIcon } from '@shared/ui'
 
-const props = defineProps<{ accountOnly?: boolean }>()
-
 const { user, logout, profileId } = useSession()
 const { getVenue } = useVenueCatalog()
 const route = useRoute()
@@ -16,9 +14,7 @@ const links = [
   { to: '/venues', label: 'Места' },
   { to: '/events', label: 'Афиша' },
   { to: '/collectives', label: 'Объединения' },
-  // { to: '/artists', label: 'Артисты' }, // раздел артистов временно скрыт
 ]
-const navigationLinks = computed(() => props.accountOnly ? [] : links)
 const hasBusinessProfile = computed(() => !!user.value && isVenueManager(user.value.role))
 const profilePath = computed(() => {
   if (!hasBusinessProfile.value) return userProfilePath(profileId.value)
@@ -55,7 +51,7 @@ watch(open, (v) => {
 
       <nav class="hidden items-center gap-7 text-base md:flex" aria-label="Основная навигация">
         <NuxtLink
-          v-for="l in navigationLinks"
+          v-for="l in links"
           :key="l.to"
           :to="l.to"
           class="transition-colors"
@@ -97,7 +93,7 @@ watch(open, (v) => {
       <div v-if="open" class="glass-strong fixed inset-x-3 top-[5.25rem] max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-[2rem] p-3 md:hidden">
         <nav class="flex flex-col">
           <NuxtLink
-            v-for="l in navigationLinks"
+            v-for="l in links"
             :key="l.to"
             :to="l.to"
             class="flex items-center rounded-lg px-4 py-3.5 text-xl font-medium tracking-tight transition-colors"
@@ -106,7 +102,7 @@ watch(open, (v) => {
             {{ l.label }}
           </NuxtLink>
 
-          <div class="flex flex-col gap-2 px-1 pb-1" :class="{ 'mt-6': navigationLinks.length }">
+          <div class="mt-6 flex flex-col gap-2 px-1 pb-1">
             <template v-if="user">
               <NuxtLink :to="profilePath" class="py-4" :class="hasBusinessProfile ? 'btn-dark' : 'btn-primary'">Профиль</NuxtLink>
               <button class="btn-dark py-4" @click="logout()">Выйти</button>

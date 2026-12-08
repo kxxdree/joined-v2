@@ -13,18 +13,10 @@ export interface User {
   venueSlug?: string
 }
 
-export const roleNames: Record<Role, string> = {
-  user: 'Пользователь',
-  venue: 'Владелец заведения',
-  artist: 'Музыкальная группа',
-  admin: 'Администратор',
-}
-
 /** Демо-сессия: пользователь хранится в cookie, без бэкенда */
 export const useSession = () => {
   const user = usePersisted<User | null>('joined_user', () => null, 60 * 60 * 24 * 30)
   const router = useRouter()
-  const isLoggedIn = computed(() => !!user.value)
   const profileId = computed(() => user.value ? user.value.id || demoProfileId(user.value.email) : undefined)
 
   const login = (payload: { email: string; name?: string; role?: Role; venueSlug?: string }) => {
@@ -51,5 +43,5 @@ export const useSession = () => {
     return false
   }
 
-  return { user, isLoggedIn, profileId, login, logout, requireAuth }
+  return { user, profileId, login, logout, requireAuth }
 }

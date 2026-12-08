@@ -67,7 +67,6 @@ const openFilterSheet = (filter: "date" | "genre") => {
   activeFilter.value = filter;
   filterSheetOpen.value = true;
 };
-const hasFilters = computed(() => !!(genre.value || period.value || searchQuery.value.trim()));
 const resetFilters = () => {
   genre.value = "";
   period.value = "";
@@ -134,7 +133,11 @@ const eventsByDate = computed(() => {
     .filter((e) => isInSelectedPeriod(e.date))
     .filter((e) => !normalizedSearchQuery || matchesSearchQuery(e, normalizedSearchQuery));
   const eventsByDateMap = new Map<string, EventItem[]>();
-  for (const e of filteredEvents) eventsByDateMap.set(e.date, [...(eventsByDateMap.get(e.date) ?? []), e]);
+  for (const event of filteredEvents) {
+    const eventsOnDate = eventsByDateMap.get(event.date);
+    if (eventsOnDate) eventsOnDate.push(event);
+    else eventsByDateMap.set(event.date, [event]);
+  }
   return [...eventsByDateMap.entries()];
 });
 const eventCount = computed(() => eventsByDate.value.reduce((count, [, events]) => count + events.length, 0));
