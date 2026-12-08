@@ -3,6 +3,7 @@ import { useEventCatalog } from "@entities/event";
 import { canManageVenue, useSession } from "@entities/session";
 import { useVenueCatalog } from "@entities/venue";
 import { useToast } from "@shared/lib";
+import { UiIcon } from "@shared/ui";
 import { cloneContent, editorSections, validateContent, type ContentIssue, type EditorSection, type VenueContent } from "../model/content";
 import { useVenueWorkspace } from "../model/workspace";
 import EditorField from "./EditorField.vue";
@@ -29,7 +30,10 @@ const activeSection = ref<EditorSection>("overview");
 const editorBody = ref<HTMLElement>();
 const currentSection = computed(() => editorSections.find((section) => section.id === activeSection.value)!);
 
-const menuTabs = [{ id: "bar", name: "Бар" }, { id: "kitchen", name: "Кухня" }] as const;
+const menuTabs = [
+  { id: "bar", name: "Бар", icon: "glass", label: "Меню бара" },
+  { id: "kitchen", name: "Кухня", icon: "utensils", label: "Меню кухни" },
+] as const;
 const activeMenu = ref<typeof menuTabs[number]["id"]>("bar");
 const menuTabsId = useId();
 
@@ -202,12 +206,12 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
               @map-status="mapStatus = $event"
             />
 
-            <div v-else-if="activeSection === 'media'" class="space-y-5">
+            <div v-show="activeSection === 'media'" class="space-y-6">
               <div>
-                <h3 class="mb-3 text-sm font-medium">
-                  Обложка
-                  <span class="text-accent-text">*</span>
-                </h3>
+                <div class="mb-3 space-y-1">
+                  <h3 class="text-base font-semibold">Обложка <span class="text-accent-text" aria-label="Обязательно">*</span></h3>
+                  <p class="text-xs leading-relaxed text-muted sm:text-sm">Главное фото на странице заведения и в каталоге.</p>
+                </div>
 
                 <EditorMedia
                   :model-value="formContent.venue.photo ? [formContent.venue.photo] : []"
@@ -217,23 +221,26 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
                 />
               </div>
 
-              <div>
-                <h3 class="mb-3 text-sm font-medium">Галерея</h3>
+              <div class="border-t border-line pt-5">
+                <div class="mb-3 flex flex-wrap items-baseline gap-2">
+                  <h3 class="text-base font-semibold">Галерея</h3>
+                  <span class="text-xs text-muted tabular-nums">{{ formContent.venue.gallery.length }} фото</span>
+                </div>
 
-                <EditorMedia v-model="formContent.venue.gallery" label="Галерея заведения" />
+                <EditorMedia v-model="formContent.venue.gallery" label="Галерея заведения" gallery />
               </div>
             </div>
 
-            <div v-else-if="activeSection === 'menu'" class="space-y-4">
-              <div role="tablist" aria-label="Меню заведения" class="grid grid-cols-2 gap-1 rounded-xl bg-white/4 p-1 sm:inline-grid">
+            <div v-show="activeSection === 'menu'" class="space-y-4">
+              <div role="tablist" aria-label="Меню заведения" class="grid grid-cols-2 gap-1 rounded-xl border border-line bg-black/20 p-1 sm:inline-grid">
                 <button
                   v-for="tab in menuTabs"
                   :id="`${menuTabsId}-tab-${tab.id}`"
                   :key="tab.id"
                   type="button"
                   role="tab"
-                  class="min-h-11 rounded-lg px-5 py-2.5 text-sm font-medium"
-                  :class="activeMenu === tab.id ? 'bg-white/10 text-white' : 'text-muted hover:bg-white/4 hover:text-white'"
+                  class="flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-sm font-medium transition-colors sm:px-4"
+                  :class="activeMenu === tab.id ? 'bg-white/10 text-white' : 'text-muted hover:bg-white/5 hover:text-white'"
                   :aria-selected="activeMenu === tab.id"
                   :aria-controls="`${menuTabsId}-panel-${tab.id}`"
                   :tabindex="activeMenu === tab.id ? 0 : -1"
@@ -243,7 +250,11 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
                   @keydown.home.prevent="focusMenuTab"
                   @keydown.end.prevent="focusMenuTab"
                 >
-                  {{ tab.name }}
+                  <UiIcon :name="tab.icon" :size="17" :class="{ 'text-accent-text': activeMenu === tab.id }" />
+                  <span>{{ tab.name }}</span>
+                  <span class="rounded-md bg-white/8 px-1.5 py-0.5 text-xs tabular-nums" :aria-label="`Страниц: ${formContent.venue.menu[tab.id].length}`">
+                    {{ formContent.venue.menu[tab.id].length }}
+                  </span>
                 </button>
               </div>
 
@@ -257,11 +268,11 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
                 tabindex="0"
                 class="min-w-0 rounded-xl"
               >
-                <EditorMedia v-model="formContent.venue.menu[tab.id]" :label="tab.id === 'bar' ? 'Меню бара' : 'Меню кухни'" />
+                <EditorMedia v-model="formContent.venue.menu[tab.id]" :label="tab.label" pages />
               </div>
             </div>
 
-            <div v-else-if="activeSection === 'booking'" class="space-y-5">
+            <div v-if="activeSection === 'booking'" class="space-y-5">
               <div class="rounded-2xl bg-white/4 p-3 sm:p-4">
                 <EditorField label="Депозит на гостя, ₽" hint="0 — без депозита" required class="sm:max-w-xs">
                   <input v-model.number="formContent.venue.booking.deposit" type="number" min="0" class="field" />

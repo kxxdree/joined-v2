@@ -2,6 +2,8 @@
 import { useSession } from '@entities/session'
 import { UiIcon } from '@shared/ui'
 
+const props = defineProps<{ accountOnly?: boolean }>()
+
 const { user, logout } = useSession()
 const route = useRoute()
 const open = ref(false)
@@ -14,6 +16,7 @@ const links = [
   { to: '/collectives', label: 'Объединения' },
   // { to: '/artists', label: 'Артисты' }, // раздел артистов временно скрыт
 ]
+const navigationLinks = computed(() => props.accountOnly ? [] : links)
 
 const isActive = (to: string) => (to === '/' ? route.path === '/' : route.path.startsWith(to))
 
@@ -44,7 +47,7 @@ watch(open, (v) => {
 
       <nav class="hidden items-center gap-7 text-base md:flex" aria-label="Основная навигация">
         <NuxtLink
-          v-for="l in links"
+          v-for="l in navigationLinks"
           :key="l.to"
           :to="l.to"
           class="transition-colors"
@@ -53,7 +56,7 @@ watch(open, (v) => {
           {{ l.label }}
         </NuxtLink>
         <template v-if="user">
-          <NuxtLink v-if="user.role === 'venue' || user.role === 'admin'" to="/partner" class="transition-colors" :class="isActive('/partner') ? 'text-white' : 'text-white/70 hover:text-white'">Профиль</NuxtLink>
+          <NuxtLink v-if="user.role === 'venue' || user.role === 'admin'" to="/business/dashboard" class="transition-colors" :class="isActive('/business/dashboard') ? 'text-white' : 'text-white/70 hover:text-white'">Профиль</NuxtLink>
           <NuxtLink v-else to="/profile" class="transition-colors" :class="isActive('/profile') ? 'text-white' : 'text-white/70 hover:text-white'">Профиль</NuxtLink>
           <button class="text-white/70 transition-colors hover:text-white" @click="logout()">Выйти</button>
         </template>
@@ -87,18 +90,18 @@ watch(open, (v) => {
       <div v-if="open" class="glass-strong fixed inset-x-3 top-[5.25rem] max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-[2rem] p-3 md:hidden">
         <nav class="flex flex-col">
           <NuxtLink
-            v-for="l in links"
+            v-for="l in navigationLinks"
             :key="l.to"
             :to="l.to"
             class="flex items-center rounded-lg px-4 py-3.5 text-xl font-medium tracking-tight transition-colors"
-            :class="isActive(l.to) ? 'bg-white text-ink' : 'text-white/75 hover:bg-white/10'"
+            :class="isActive(l.to) ? 'bg-soft text-ink' : 'text-white/75 hover:bg-white/10'"
           >
             {{ l.label }}
           </NuxtLink>
 
-          <div class="mt-6 flex flex-col gap-2 px-1 pb-1">
+          <div class="flex flex-col gap-2 px-1 pb-1" :class="{ 'mt-6': navigationLinks.length }">
             <template v-if="user">
-              <NuxtLink v-if="user.role === 'venue' || user.role === 'admin'" to="/partner" class="btn-dark py-4">Профиль</NuxtLink>
+              <NuxtLink v-if="user.role === 'venue' || user.role === 'admin'" to="/business/dashboard" class="btn-dark py-4">Профиль</NuxtLink>
               <NuxtLink v-else to="/profile" class="btn-primary py-4">Профиль</NuxtLink>
               <button class="btn-dark py-4" @click="logout()">Выйти</button>
             </template>
