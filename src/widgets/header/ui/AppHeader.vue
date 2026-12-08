@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { useSession } from '@entities/session'
+import { isVenueManager, useSession } from '@entities/session'
+import { useVenueCatalog, venueDashboardPath } from '@entities/venue'
 import { UiIcon } from '@shared/ui'
 
 const props = defineProps<{ accountOnly?: boolean }>()
 
 const { user, logout } = useSession()
+const { getVenue } = useVenueCatalog()
 const route = useRoute()
 const open = ref(false)
 const scrolled = ref(false)
@@ -17,6 +19,12 @@ const links = [
   // { to: '/artists', label: 'Артисты' }, // раздел артистов временно скрыт
 ]
 const navigationLinks = computed(() => props.accountOnly ? [] : links)
+const hasBusinessProfile = computed(() => !!user.value && isVenueManager(user.value.role))
+const profilePath = computed(() => {
+  if (!hasBusinessProfile.value) return '/profile'
+  const assignment = user.value?.venueSlug
+  return venueDashboardPath(assignment ? getVenue(assignment)?.slug ?? assignment : undefined)
+})
 
 const isActive = (to: string) => (to === '/' ? route.path === '/' : route.path.startsWith(to))
 
@@ -56,8 +64,7 @@ watch(open, (v) => {
           {{ l.label }}
         </NuxtLink>
         <template v-if="user">
-          <NuxtLink v-if="user.role === 'venue' || user.role === 'admin'" to="/business/dashboard" class="transition-colors" :class="isActive('/business/dashboard') ? 'text-white' : 'text-white/70 hover:text-white'">Профиль</NuxtLink>
-          <NuxtLink v-else to="/profile" class="transition-colors" :class="isActive('/profile') ? 'text-white' : 'text-white/70 hover:text-white'">Профиль</NuxtLink>
+          <NuxtLink :to="profilePath" class="transition-colors" :class="isActive(profilePath) ? 'text-white' : 'text-white/70 hover:text-white'">Профиль</NuxtLink>
           <button class="text-white/70 transition-colors hover:text-white" @click="logout()">Выйти</button>
         </template>
         <NuxtLink
@@ -101,8 +108,7 @@ watch(open, (v) => {
 
           <div class="flex flex-col gap-2 px-1 pb-1" :class="{ 'mt-6': navigationLinks.length }">
             <template v-if="user">
-              <NuxtLink v-if="user.role === 'venue' || user.role === 'admin'" to="/business/dashboard" class="btn-dark py-4">Профиль</NuxtLink>
-              <NuxtLink v-else to="/profile" class="btn-primary py-4">Профиль</NuxtLink>
+              <NuxtLink :to="profilePath" class="py-4" :class="hasBusinessProfile ? 'btn-dark' : 'btn-primary'">Профиль</NuxtLink>
               <button class="btn-dark py-4" @click="logout()">Выйти</button>
             </template>
             <template v-else>

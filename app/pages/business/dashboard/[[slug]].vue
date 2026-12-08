@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { BusinessDashboardPage } from '@pages/business'
 
-definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['venue', 'admin'] })
+definePageMeta({ name: 'business-dashboard', layout: 'dashboard', middleware: 'auth', roles: ['venue', 'admin'], key: false })
 </script>
 
 <template>

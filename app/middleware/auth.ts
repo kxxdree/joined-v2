@@ -1,4 +1,5 @@
 import { canManageVenue, type Role, useSession } from '@entities/session'
+import { useVenueCatalog, venueDashboardPath } from '@entities/venue'
 
 /**
  * Защита маршрутов. На странице: definePageMeta({ middleware: 'auth', roles: ['admin'] })
@@ -23,5 +24,13 @@ export default defineNuxtRouteMiddleware((to) => {
     return abortNavigation(createError({ statusCode: 403, message: 'Доступно управление только своим заведением' }))
   }
 
-  if (legacyDashboard) return navigateTo('/business/dashboard', { replace: true })
+  if (legacyDashboard || (businessDashboard && !to.params.slug)) {
+    const assignment = user.value.venueSlug
+    if (assignment && canManageVenue(user.value, assignment)) {
+      const { getVenue } = useVenueCatalog()
+      const slug = getVenue(assignment)?.slug ?? assignment
+      return navigateTo({ path: venueDashboardPath(slug), query: to.query, hash: to.hash }, { replace: true })
+    }
+    if (legacyDashboard) return navigateTo(venueDashboardPath(), { replace: true })
+  }
 })
