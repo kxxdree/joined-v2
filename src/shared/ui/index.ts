@@ -1,4 +1,3 @@
-export { default as UiBackdrop } from './UiBackdrop.vue'
 export { default as UiPageBackground } from './UiPageBackground.vue'
 export { default as UiBarChart } from './UiBarChart.vue'
 export { default as UiCarousel } from './UiCarousel.vue'
