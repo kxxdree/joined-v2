@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { CitySelect } from '@features/select-city'
 import collectiveImage from '@shared/assets/images/background-login.jpg'
 import venueImage from '@shared/assets/images/venue.jpg'
 import { useImageAssetUrl } from '@shared/lib'
@@ -15,7 +16,9 @@ useHead({ title: 'Разделы - Joined' })
 </script>
 
 <template>
-  <div class="container-x pt-8 sm:pt-12 lg:pt-16">
+  <div class="container-x pt-5 sm:pt-8 lg:pt-10">
+    <CitySelect class="mb-4 w-fit [&>button]:min-h-11" />
+
     <nav aria-labelledby="content-title">
       <h1 id="content-title" class="sr-only">Разделы Joined</h1>
 
