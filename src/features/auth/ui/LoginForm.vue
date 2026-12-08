@@ -16,7 +16,7 @@ const submit = () => {
   if (form.password.length < 6) return (error.value = 'Пароль - минимум 6 символов')
   // демо: роль угадываем по началу email
   const role: Role = form.email.startsWith('admin') ? 'admin' : form.email.startsWith('bar') ? 'venue' : form.email.startsWith('band') ? 'artist' : 'user'
-  if (props.venueOnly && !isVenueManager(role)) return (error.value = 'Введите email аккаунта заведения.')
+  if (props.venueOnly && !isVenueManager(role)) return (error.value = 'Неверное имя пользователя или пароль')
   login({ email: form.email, role })
   navigateAfterLogin()
 }
