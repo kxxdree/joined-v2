@@ -4,7 +4,7 @@ import { byDateTime, EventTextPoster, minPrice, type EventItem } from '@entities
 import { useVenueCatalog, type Venue } from '@entities/venue'
 import { BookingRequest } from '@features/book-table'
 import { genreName } from '@shared/config'
-import { formatDate, formatPrice, useToast } from '@shared/lib'
+import { formatDate, formatPrice, lockBodyScroll, useToast } from '@shared/lib'
 import { UiIcon } from '@shared/ui'
 
 const { getVenue } = useVenueCatalog()
@@ -33,14 +33,16 @@ const onImageError = (e: Event) => {
   if (imageSrc) failedPosters.value[imageSrc] = true
 }
 const close = () => { openId.value = null }
-const openBooking = async () => {
-  if (!venue.value) return
+const openBooking = () => {
+  if (!venue.value || bookingVenue.value) return
   bookingVenue.value = venue.value
   close()
-  // Сначала освобождаем фокус и блокировку прокрутки афиши, затем открываем заявку.
-  await nextTick()
-  bookingOpen.value = true
 }
+watch(bookingOpen, async (isOpen) => {
+  if (isOpen) return
+  await nextTick()
+  if (!bookingOpen.value) bookingVenue.value = undefined
+})
 
 const goEvent = (direction: number) => {
   const nextEvent = orderedEvents.value[eventIndex.value + direction]
@@ -112,6 +114,7 @@ const share = async () => {
 
 const getFocusableElements = () => Array.from(dialog.value?.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), [tabindex="0"]') ?? []).filter(el => el.getClientRects().length)
 const onKey = (e: KeyboardEvent) => {
+  if (!event.value || e.defaultPrevented) return
   if (e.key === 'Escape') { e.preventDefault(); close(); return }
   if (e.key === 'Tab') {
     const focusableElements = getFocusableElements()
@@ -134,16 +137,16 @@ let releaseDialogEffects: (() => void) | undefined
 const unlock = () => { releaseDialogEffects?.(); releaseDialogEffects = undefined }
 watch(() => !!event.value, async (isOpen) => {
   if (!import.meta.client) return
-  if (!isOpen) { unlock(); return }
+  if (!isOpen) {
+    unlock()
+    if (bookingVenue.value) bookingOpen.value = true
+    return
+  }
   const previousFocus = document.activeElement as HTMLElement | null
-  const { overflow, paddingRight } = document.body.style
-  const stableGutter = getComputedStyle(document.documentElement).scrollbarGutter.includes('stable')
-  if (!stableGutter) document.body.style.paddingRight = `${window.innerWidth - document.documentElement.clientWidth}px`
-  document.body.style.overflow = 'hidden'
+  const unlockScroll = lockBodyScroll()
   window.addEventListener('keydown', onKey)
   releaseDialogEffects = () => {
-    document.body.style.overflow = overflow
-    document.body.style.paddingRight = paddingRight
+    unlockScroll()
     window.removeEventListener('keydown', onKey)
     if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true })
   }

@@ -7,12 +7,15 @@ const { push } = useToast()
 
 const share = async () => {
   const url = window.location.href
-  if (navigator.share) {
-    await navigator.share({ title: props.title, url }).catch(() => {})
-    return
+  try {
+    if (navigator.share) await navigator.share({ title: props.title, url })
+    else {
+      await navigator.clipboard.writeText(url)
+      push('Ссылка скопирована')
+    }
+  } catch (error) {
+    if (!(error instanceof DOMException && error.name === 'AbortError')) push('Не удалось поделиться ссылкой')
   }
-  await navigator.clipboard.writeText(url)
-  push('Ссылка скопирована')
 }
 </script>
 

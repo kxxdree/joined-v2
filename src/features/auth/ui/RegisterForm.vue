@@ -20,15 +20,25 @@ const form = reactive({
   agree: false,
 })
 const error = ref('')
+const submitting = ref(false)
 const nameLabel = computed(() => ({ user: 'Имя', venue: 'Название заведения', artist: 'Название группы' })[form.role])
 
-const submit = () => {
+const submit = async () => {
+  if (submitting.value) return
   if (form.name.trim().length < 2) return (error.value = `Заполните поле «${nameLabel.value}»`)
   if (!isEmail(form.email)) return (error.value = 'Введите корректный email')
   if (form.password.length < 6) return (error.value = 'Пароль - минимум 6 символов')
   if (!form.agree) return (error.value = 'Нужно согласиться с условиями сервиса')
-  login({ email: form.email, name: form.name.trim(), role: form.role })
-  navigateTo(form.role === 'venue' ? '/business/dashboard' : '/')
+  error.value = ''
+  submitting.value = true
+  try {
+    login({ email: form.email, name: form.name.trim(), role: form.role })
+    await navigateTo(form.role === 'venue' ? '/business/dashboard' : '/')
+  } catch {
+    error.value = 'Не удалось открыть страницу после регистрации. Попробуйте ещё раз.'
+  } finally {
+    submitting.value = false
+  }
 }
 </script>
 
@@ -44,10 +54,10 @@ const submit = () => {
 
       <label class="mt-2 flex items-start gap-3 px-1 text-sm text-soft">
         <input v-model="form.agree" type="checkbox" class="mt-0.5 size-4 accent-white">
-        <span>Принимаю <NuxtLink to="/rules" class="text-white underline-offset-2 hover:underline">условия сервиса</NuxtLink> и политику конфиденциальности</span>
+        <span>Принимаю <NuxtLink to="/rules" class="text-white underline-offset-2 hover:underline">условия демоверсии</NuxtLink> и ознакомлен с <NuxtLink to="/rules#privacy" class="text-white underline-offset-2 hover:underline">хранением данных</NuxtLink></span>
       </label>
-      <p v-if="error" class="px-1 text-sm text-accent-text">{{ error }}</p>
-      <button class="btn-primary mt-4 h-12" type="submit">Создать аккаунт</button>
+      <p v-if="error" role="alert" class="px-1 text-sm text-accent-text">{{ error }}</p>
+      <button class="btn-primary mt-4 h-12" type="submit" :disabled="submitting">Создать аккаунт</button>
     </form>
   </div>
 </template>

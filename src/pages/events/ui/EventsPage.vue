@@ -59,8 +59,6 @@ type EventPeriodId = (typeof periods)[number]["id"];
 const period = ref<EventPeriodId | "">("");
 const filterSheetOpen = ref(false);
 const activeFilter = ref<"date" | "genre">("genre");
-const dateTrigger = ref<HTMLButtonElement>();
-const genreTrigger = ref<HTMLButtonElement>();
 const filterSheetContent = ref<HTMLElement>();
 const selectedPeriodName = computed(() => periods.find((option) => option.id === period.value)?.name ?? "Любая дата");
 const openFilterSheet = (filter: "date" | "genre") => {
@@ -73,35 +71,10 @@ const resetFilters = () => {
   searchQuery.value = "";
 };
 
-// В нижней панели удерживаем клавиатурный фокус и возвращаем его на кнопку фильтра.
-const onFilterSheetKeydown = (event: KeyboardEvent) => {
-  if (event.key !== "Tab") return;
-  const dialog = filterSheetContent.value?.closest('[role="dialog"]');
-  const buttons = dialog?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)");
-  if (!buttons?.length) return;
-  const first = buttons[0]!;
-  const last = buttons[buttons.length - 1]!;
-  if (event.shiftKey && (document.activeElement === first || !dialog?.contains(document.activeElement))) {
-    event.preventDefault();
-    last.focus();
-  } else if (!event.shiftKey && (document.activeElement === last || !dialog?.contains(document.activeElement))) {
-    event.preventDefault();
-    first.focus();
-  }
-};
 watch(filterSheetOpen, async (open) => {
-  if (!import.meta.client) return;
-  if (open) {
-    window.addEventListener("keydown", onFilterSheetKeydown);
-    await nextTick();
-    if (filterSheetOpen.value) filterSheetContent.value?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
-  } else {
-    window.removeEventListener("keydown", onFilterSheetKeydown);
-    (activeFilter.value === "date" ? dateTrigger.value : genreTrigger.value)?.focus({ preventScroll: true });
-  }
-});
-onBeforeUnmount(() => {
-  if (import.meta.client) window.removeEventListener("keydown", onFilterSheetKeydown);
+  if (!open || !import.meta.client) return;
+  await nextTick();
+  if (filterSheetOpen.value) filterSheetContent.value?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
 });
 
 // Поиск по названию события или заведения.
@@ -190,7 +163,6 @@ useHead({ title: "Афиша - Joined" });
           <UiPills v-model="genre" :options="genres" all-label="Все жанры" aria-labelledby="event-genre-label" />
         </div>
         <button
-          ref="dateTrigger"
           type="button"
           class="pill min-h-11 w-full text-left sm:hidden"
           :class="{ 'pill-active': period }"
@@ -203,7 +175,6 @@ useHead({ title: "Афиша - Joined" });
           <UiIcon name="chevron-down" :size="16" class="shrink-0 opacity-60" />
         </button>
         <button
-          ref="genreTrigger"
           type="button"
           class="pill mt-2 min-h-11 w-full text-left sm:hidden"
           :class="{ 'pill-active': genre }"

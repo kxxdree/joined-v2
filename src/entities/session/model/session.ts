@@ -31,9 +31,10 @@ export const useSession = () => {
     }
   }
 
-  const logout = () => {
+  const logout = async () => {
+    // Сначала даём редактору проверить несохранённые изменения.
+    if (router.currentRoute.value.path !== '/' && await router.push('/')) return
     user.value = null
-    return router.push('/')
   }
 
   /** Требует вход: если пользователя нет - уводит на логин и возвращает false */

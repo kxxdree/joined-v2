@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { UiIcon } from "@shared/ui";
-
 const links = [
   { to: "/", label: "Главная" },
   { to: "/venues", label: "Места" },
@@ -10,13 +8,8 @@ const links = [
   { to: "/business", label: "Бизнесу" },
 ];
 const legal = [
-  { to: "/rules", label: "Условия сервиса" },
-  { to: "/rules#privacy", label: "Конфиденциальность" },
-];
-const socials = [
-  { icon: "telegram", label: "Telegram" },
-  { icon: "instagram", label: "Instagram" },
-  { icon: "vk", label: "VK" },
+  { to: "/rules", label: "Условия демоверсии" },
+  { to: "/rules#privacy", label: "Хранение данных" },
 ];
 </script>
 
@@ -35,9 +28,6 @@ const socials = [
         </nav>
 
         <div class="flex flex-col items-start gap-4 sm:items-end sm:text-right">
-          <div class="-ml-2 flex items-center gap-1 sm:-mr-2 sm:ml-0">
-            <a v-for="social in socials" :key="social.icon" href="#" :aria-label="social.label" class="grid size-10 place-items-center text-white/90 transition-colors hover:text-sand"><UiIcon :name="social.icon" :size="22" /></a>
-          </div>
           <a href="mailto:hello@joined.ru" class="text-sm text-soft transition-colors hover:text-sand sm:text-base">hello@joined.ru</a>
           <p class="max-w-64 text-sm leading-relaxed text-white/60">Места, сцены и музыка<br>в одном месте</p>
         </div>
