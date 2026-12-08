@@ -40,7 +40,7 @@ const editRequest = async () => {
 <template>
   <BusinessAuthShell
     title="Подключить заведение"
-    description="Заполните данные заведения, чтобы подготовить заявку на подключение к Joined."
+    description=""
     action-to="/business/login"
     action-label="Войти"
   >
@@ -58,7 +58,7 @@ const editRequest = async () => {
         <input v-model.trim="form.email" class="field focus-visible:ring-2 focus-visible:ring-sand" name="email" type="email" autocomplete="email" required maxlength="254" />
       </label>
       <p v-if="error" role="alert" class="text-sm text-accent-text">{{ error }}</p>
-      <button type="submit" class="btn-primary mt-2 min-h-12 text-ink">Подготовить заявку</button>
+      <button type="submit" class="btn-primary mt-2 min-h-12">Подготовить заявку</button>
     </form>
 
     <div v-else class="grid gap-4">
