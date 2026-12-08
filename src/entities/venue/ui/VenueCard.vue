@@ -1,41 +1,27 @@
 <script setup lang="ts">
 import { genreName } from '@shared/config'
-import { UiPhoto } from '@shared/ui'
+import { UiCatalogCard, UiPhoto } from '@shared/ui'
 import { formatName } from '../model/dictionaries'
 import type { Venue } from '../model/types'
 
 /** Слот actions - для кнопок фич (например, «в избранное») поверх фото */
 withDefaults(defineProps<{ venue: Venue; variant?: 'poster' | 'guide' | 'catalog' }>(), { variant: 'poster' })
-
-const titleId = useId()
 </script>
 
 <template>
-  <article v-if="variant === 'catalog'" class="relative min-w-0">
-    <NuxtLink
-      :to="`/venues/${venue.slug}`"
-      :aria-labelledby="titleId"
-      class="venue-cover group relative isolate flex aspect-4/3 flex-col justify-end rounded-lg pt-14 focus-visible:outline-sand"
-    >
-      <UiPhoto :src="venue.photo" class="venue-cover-photo inset-0 -z-10 rounded-lg" />
-      <div class="venue-cover-caption min-w-0 rounded-b-lg px-4 pt-9 pb-4 sm:px-5 sm:pb-5">
-        <p class="text-[11px] font-medium tracking-wide text-soft uppercase">{{ formatName(venue.format) }}</p>
-        <h3 :id="titleId" class="mt-1 text-[clamp(1.25rem,2.1vw,1.75rem)] leading-tight font-semibold wrap-anywhere transition-colors group-hover:text-sand">
-          {{ venue.name }}
-        </h3>
-        <p class="mt-1 text-xs leading-snug wrap-anywhere text-soft sm:text-sm">{{ venue.address }}</p>
-        <ul v-if="venue.genres.length" class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-soft" aria-label="Музыкальные жанры">
-          <li v-for="g in venue.genres.slice(0, 2)" :key="g" class="flex items-center gap-2">
-            <span class="size-1 rounded-full bg-accent" aria-hidden="true" />
-            {{ genreName(g) }}
-          </li>
-        </ul>
-      </div>
-    </NuxtLink>
-    <div v-if="$slots.actions" class="absolute top-3 right-3 [&>button]:bg-ink/75 [&>button:hover]:bg-ink/95">
-      <slot name="actions" />
-    </div>
-  </article>
+  <UiCatalogCard
+    v-if="variant === 'catalog'"
+    :to="`/venues/${venue.slug}`"
+    :photo="venue.photo"
+    :title="venue.name"
+    heading="h3"
+    :eyebrow="formatName(venue.format)"
+    :description="venue.address"
+    :tags="venue.genres.slice(0, 2).map(genreName)"
+    tags-label="Музыкальные жанры"
+  >
+    <template v-if="$slots.actions" #actions><slot name="actions" /></template>
+  </UiCatalogCard>
 
   <article v-else-if="variant === 'guide'" class="venue-guide group min-w-0">
     <div class="relative">
@@ -81,24 +67,4 @@ const titleId = useId()
     </div>
   </NuxtLink>
 </template>
-
-<style scoped>
-.venue-cover-photo {
-  position: absolute;
-}
-
-.venue-cover-caption {
-  background: linear-gradient(to top, rgb(0 0 0 / 94%), rgb(0 0 0 / 83%) calc(100% - 2.25rem), transparent);
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .venue-cover-photo :deep(img) {
-    transition: scale 420ms var(--ease-liquid);
-  }
-
-  .venue-cover:hover .venue-cover-photo :deep(img) {
-    scale: 1.055;
-  }
-}
-</style>
 
