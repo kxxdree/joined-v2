@@ -2,7 +2,8 @@
 import collectiveImage from '@shared/assets/images/background-login.jpg'
 import venueImage from '@shared/assets/images/venue.jpg'
 import { useImageAssetUrl } from '@shared/lib'
-import {  UiPhoto } from '@shared/ui'
+import { UiPhoto } from '@shared/ui'
+import UpcomingEvents from './UpcomingEvents.vue'
 
 const sections = [
   { to: '/venues', label: 'Места', image: useImageAssetUrl(venueImage) },
@@ -14,23 +15,27 @@ useHead({ title: 'Разделы - Joined' })
 </script>
 
 <template>
-  <nav class="container-x pt-8 sm:pt-12 lg:pt-16" aria-labelledby="content-title">
-    <h1 id="content-title" class="sr-only">Разделы Joined</h1>
+  <div class="container-x pt-8 sm:pt-12 lg:pt-16">
+    <nav aria-labelledby="content-title">
+      <h1 id="content-title" class="sr-only">Разделы Joined</h1>
 
-    <ul role="list" class="grid gap-x-3 gap-y-4 sm:grid-cols-3 lg:gap-x-5">
-      <li v-for="section in sections" :key="section.to">
-        <NuxtLink :to="section.to" class="section-link block rounded-lg">
-          <UiPhoto :src="section.image" class="section-image aspect-3/4 rounded-lg">
-            <span class="section-caption absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 px-3 pt-12 pb-3 md:px-4 lg:px-5 lg:pt-16 lg:pb-5">
-              <span class="text-2xl leading-tight font-medium sm:text-[clamp(1.125rem,2.4vw,2rem)]">
-                {{ section.label }}
+      <ul role="list" class="grid gap-x-3 gap-y-4 sm:grid-cols-3 lg:gap-x-5">
+        <li v-for="section in sections" :key="section.to">
+          <NuxtLink :to="section.to" class="section-link block rounded-lg">
+            <UiPhoto :src="section.image" class="section-image aspect-3/4 rounded-lg">
+              <span class="section-caption absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 px-3 pt-12 pb-3 md:px-4 lg:px-5 lg:pt-16 lg:pb-5">
+                <span class="text-2xl leading-tight font-medium sm:text-[clamp(1.125rem,2.4vw,2rem)]">
+                  {{ section.label }}
+                </span>
               </span>
-            </span>
-          </UiPhoto>
-        </NuxtLink>
-      </li>
-    </ul>
-  </nav>
+            </UiPhoto>
+          </NuxtLink>
+        </li>
+      </ul>
+    </nav>
+
+    <UpcomingEvents />
+  </div>
 </template>
 
 <style scoped>
