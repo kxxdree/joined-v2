@@ -29,7 +29,7 @@ const submit = () => {
       <input v-model="form.email" type="email" autocomplete="email" class="field" placeholder="Email" aria-label="Email">
       <input v-model="form.password" type="password" autocomplete="current-password" class="field" placeholder="Пароль" aria-label="Пароль">
       <p v-if="error" role="alert" class="px-1 text-sm text-accent-text">{{ error }}</p>
-      <button class="btn-primary mt-4 h-12" :class="{ 'text-ink': venueOnly }" type="submit">Войти</button>
+      <button class="btn-primary mt-4 h-12" type="submit">Войти</button>
     </form>
 
   </div>
