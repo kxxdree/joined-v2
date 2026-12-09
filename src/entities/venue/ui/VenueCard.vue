@@ -15,6 +15,7 @@ withDefaults(defineProps<{ venue: Venue; variant?: 'poster' | 'guide' | 'catalog
     :photo="venue.photo"
     :title="venue.name"
     heading="h3"
+    variant="portrait"
     :eyebrow="formatName(venue.format)"
     :description="venue.address"
     :tags="venue.genres.slice(0, 2).map(genreName)"

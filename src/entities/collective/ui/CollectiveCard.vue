@@ -11,6 +11,7 @@ defineProps<{ collective: Collective }>()
     :to="`/collectives/${collective.slug}`"
     :photo="collective.photo"
     :title="collective.name"
+    variant="portrait"
     eyebrow="DJ-объединение"
     :description="collective.short"
     :tags="collective.genres.map(genreName)"

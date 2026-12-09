@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const links = [
   { to: "/", label: "Главная" },
+  { to: "/content", label: "Разделы" },
   { to: "/venues", label: "Места" },
   { to: "/events", label: "Афиша" },
   { to: '/collectives', label: 'Объединения' },
