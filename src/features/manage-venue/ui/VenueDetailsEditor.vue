@@ -26,7 +26,7 @@ watch(mapLink, async (value, _, onCleanup) => {
   const url = parseYandexMapUrl(value);
 
   if (!url) {
-    mapLinkError.value = "Вставьте ссылку на точку или заведение из Яндекс Карт.";
+    mapLinkError.value = "Вставьте ссылку на точку или заведение из Яндекс Карт";
     return;
   }
   const controller = new AbortController();
@@ -35,7 +35,7 @@ watch(mapLink, async (value, _, onCleanup) => {
   try {
     const localPoint = pointFromYandexMapUrl(url);
     resolvingMapLink.value = !localPoint;
-    
+
     const point =
       localPoint ??
       (await $fetch<MapPoint>("/api/maps/resolve", {
@@ -51,7 +51,7 @@ watch(mapLink, async (value, _, onCleanup) => {
   } catch {
     if (!controller.signal.aborted)
       mapLinkError.value =
-        "Не удалось определить точку. Откройте Яндекс Карты, нажмите на нужное место и скопируйте ссылку через «Поделиться».";
+        "Не удалось определить точку. Откройте Яндекс Карты, нажмите на нужное место и скопируйте ссылку через «Поделиться»";
   } finally {
     if (!controller.signal.aborted) resolvingMapLink.value = false;
   }

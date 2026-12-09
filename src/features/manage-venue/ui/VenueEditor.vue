@@ -179,8 +179,8 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
       </div>
 
       <NuxtLink :to="`/venues/${savedVenueSlug}`" target="_blank" class="btn-dark btn-dark-solid min-h-11 max-w-full whitespace-normal">
-        <UiIcon name="arrow-up-right" :size="16" />
         Открыть страницу
+        <UiIcon name="arrow-up-right" :size="16" />
         <span class="sr-only">(новая вкладка)</span>
       </NuxtLink>
     </header>
