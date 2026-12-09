@@ -100,11 +100,11 @@ const deleteEvent = async () => {
 
         <button
           type="button"
-          class="btn-icon text-accent-text!"
+          class="btn-icon"
           :aria-label="`Удалить мероприятие ${event.title || eventIndex + 1}`"
           @click="pendingDeleteId = event.id"
         >
-          <UiIcon name="trash" :size="18" />
+          <UiIcon name="trash" :size="18" class="text-accent-text" />
         </button>
       </div>
 
@@ -157,13 +157,13 @@ const deleteEvent = async () => {
       </div>
     </article>
 
-    <UiModal v-model="deleteOpen" title="Удалить мероприятие?">
+    <UiModal v-model="deleteOpen" title="Удалить мероприятие?" panel-class="glass-neutral">
       <p class="text-soft">Оно исчезнет из афиши после сохранения изменений</p>
 
       <div class="mt-6 flex flex-wrap justify-end gap-3">
         <button type="button" class="btn-dark px-5 py-3" @click="pendingDeleteId = null">Оставить</button>
 
-        <button type="button" class="btn-primary px-5 py-3 text-ink" @click="deleteEvent">Удалить мероприятие</button>
+        <button type="button" class="btn-dark border border-white/20 bg-white/15 px-5 py-3 enabled:hover:bg-white/20" @click="deleteEvent">Удалить мероприятие</button>
       </div>
     </UiModal>
   </div>

@@ -47,11 +47,11 @@ const moveLine = (index: number, direction: number) => {
 
           <button
             type="button"
-            class="btn-icon text-accent-text!"
+            class="btn-icon"
             :aria-label="`Удалить: ${label} ${index + 1}`"
             @click="lines.splice(index, 1)"
           >
-            <UiIcon name="trash" :size="16" />
+            <UiIcon name="trash" :size="16" class="text-accent-text" />
           </button>
         </div>
       </div>

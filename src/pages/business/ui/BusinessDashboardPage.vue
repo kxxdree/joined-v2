@@ -35,8 +35,8 @@ useHead({ title: 'Кабинет заведения - Joined' })
 <template>
   <div class="mx-auto w-full max-w-[56rem] px-4 pt-8 sm:px-6 sm:pt-12 lg:pt-16">
     <VenueEditor v-if="editorSlug" :key="editorSlug" :slug="editorSlug" @slug-changed="replaceSlug" />
-    <div v-else-if="!isReady" class="card p-6 sm:p-8" role="status">Загружаем ваши данные…</div>
-    <div v-else class="card p-6 sm:p-8">
+    <div v-else-if="!isReady" class="card glass-neutral p-6 sm:p-8" role="status">Загружаем ваши данные…</div>
+    <div v-else class="card glass-neutral p-6 sm:p-8">
       <h1 class="text-2xl">Заведение не привязано к аккаунту</h1>
       <p class="mt-3 text-muted">Войдите заново. Если заведение по-прежнему недоступно, обратитесь в поддержку.</p>
     </div>

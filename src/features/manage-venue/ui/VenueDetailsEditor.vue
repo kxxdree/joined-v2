@@ -103,7 +103,7 @@ onBeforeUnmount(() => emit("mapStatus", "ready"));
 
     <div class="space-y-4 border-t border-line pt-5">
       <EditorField label="Формат" required>
-        <UiSelect v-model="venue.format" :options="formats" :all-label="false" label="Формат заведения" class="editor-select" />
+        <UiSelect v-model="venue.format" :options="formats" :all-label="false" label="Формат заведения" class="editor-select" neutral />
       </EditorField>
 
       <fieldset class="min-w-0 border-t border-line pt-4">
@@ -130,7 +130,7 @@ onBeforeUnmount(() => emit("mapStatus", "ready"));
     <div class="space-y-4">
       <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <EditorField label="Город" required>
-          <UiSelect v-model="venue.city" :options="cities" :all-label="false" label="Город заведения, обязательное поле" class="editor-select" />
+          <UiSelect v-model="venue.city" :options="cities" :all-label="false" label="Город заведения, обязательное поле" class="editor-select" neutral />
         </EditorField>
 
         <EditorField label="Адрес" required>
@@ -162,7 +162,7 @@ onBeforeUnmount(() => emit("mapStatus", "ready"));
         v-if="mapLinkError || resolvingMapLink"
         :id="mapLinkHintId"
         class="mt-2 text-sm"
-        :class="mapLinkError ? 'text-accent-text' : 'text-muted'"
+        :class="mapLinkError ? 'text-white' : 'text-muted'"
         aria-live="polite"
       >
         {{ mapLinkError || "Определяем точку…" }}

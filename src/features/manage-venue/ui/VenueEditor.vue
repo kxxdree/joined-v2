@@ -166,7 +166,7 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
 </script>
 
 <template>
-  <div v-if="!formContent" class="card p-6 sm:p-8">
+  <div v-if="!formContent" class="card glass-neutral p-6 sm:p-8">
     <h1 class="text-2xl">Заведение не найдено</h1>
 
     <p class="mt-3 text-muted">Проверьте привязку заведения к вашему аккаунту или обратитесь в поддержку.</p>
@@ -174,7 +174,7 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
   <template v-else>
     <header class="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 sm:mb-8">
       <div class="min-w-0">
-        <p class="mb-2 text-sm text-accent-text">Кабинет заведения</p>
+        <p class="mb-2 text-sm text-muted">Кабинет заведения</p>
         <h1 class="h-display text-3xl leading-tight! [overflow-wrap:anywhere]! sm:text-5xl">{{ savedVenueName || "Новое место" }}</h1>
       </div>
 
@@ -185,11 +185,11 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
       </NuxtLink>
     </header>
 
-    <p v-if="storageError" role="alert" class="mb-4 rounded-xl border border-accent/40 bg-accent-deep p-4 text-sm text-accent-text">
+    <p v-if="storageError" role="alert" class="mb-4 rounded-xl border border-line bg-white/8 p-4 text-sm text-soft">
       {{ storageError }}
     </p>
 
-    <div class="card dashboard-panel">
+    <div class="card glass-neutral">
       <nav aria-label="Разделы редактора" class="grid grid-cols-2 gap-1 border-b border-line p-2 sm:p-3 md:grid-cols-4">
         <button
           v-for="section in editorSections"
@@ -197,17 +197,19 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
           type="button"
           :aria-current="activeSection === section.id ? 'true' : undefined"
           class="flex min-h-11 min-w-0 items-center gap-2 rounded-lg border px-2 py-2 text-left text-sm transition-colors sm:px-3"
-          :class="activeSection === section.id ? 'border-accent/25 bg-accent-deep text-white' : 'border-transparent text-muted hover:bg-white/8 hover:text-white'"
+          :class="activeSection === section.id ? 'border-line bg-white/10 text-white' : 'border-transparent text-muted hover:bg-white/8 hover:text-white'"
           @click="showSection(section.id)"
         >
           <UiIcon
             :name="sectionIcons[section.id]"
             :size="17"
             class="max-[359px]:hidden"
-            :class="{ 'text-accent-text': activeSection === section.id }"
           />
           <span class="min-w-0 flex-1 wrap-anywhere">{{ section.name }}</span>
-          <span v-if="issues.some((issue) => issue.section === section.id)" class="text-accent-text" aria-label="Есть ошибки">!</span>
+          <template v-if="issues.some((issue) => issue.section === section.id)">
+            <UiIcon name="info" :size="16" class="text-white" />
+            <span class="sr-only">Есть ошибки</span>
+          </template>
         </button>
       </nav>
 
@@ -219,7 +221,7 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
         </div>
 
         <div class="dashboard-fields min-w-0 space-y-6 px-4 py-5 sm:px-8 sm:py-6">
-          <div v-if="issues.length || saveError" ref="errorSummary" tabindex="-1" role="alert" class="scroll-mt-28 scroll-mb-6 rounded-xl border border-accent/40 bg-accent-deep p-4">
+          <div v-if="issues.length || saveError" ref="errorSummary" tabindex="-1" role="alert" class="scroll-mt-28 scroll-mb-6 rounded-xl border border-line bg-white/8 p-4">
             <h3 class="font-medium">{{ saveError ? "Изменения пока не сохранены" : "Проверьте поля перед сохранением" }}</h3>
 
             <p v-if="saveError" class="mt-2 text-sm leading-relaxed">{{ saveError }}</p>
@@ -228,7 +230,7 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
               <li v-for="(issue, index) in issues" :key="index">
                 <button
                   type="button"
-                  class="text-left text-sm underline decoration-white/30 underline-offset-4 hover:text-sand"
+                  class="text-left text-sm text-soft underline decoration-white/40 underline-offset-4 hover:text-white"
                   @click="showSection(issue.section)"
                 >
                   {{ issue.message }}
@@ -287,7 +289,7 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
                 @keydown.home.prevent="focusMenuTab"
                 @keydown.end.prevent="focusMenuTab"
               >
-                <UiIcon :name="tab.icon" :size="17" :class="{ 'text-accent-text': activeMenu === tab.id }" />
+                <UiIcon :name="tab.icon" :size="17" />
                 <span>{{ tab.name }}</span>
                 <span class="rounded-md bg-white/8 px-1.5 py-0.5 text-xs tabular-nums" :aria-label="`Страниц: ${formContent.venue.menu[tab.id].length}`">
                   {{ formContent.venue.menu[tab.id].length }}
@@ -333,13 +335,13 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
         </div>
 
         <div class="flex flex-col gap-3 border-t border-line px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-5">
-          <p role="status" class="flex items-center gap-2 text-sm" :class="mapStatus === 'error' ? 'text-accent-text' : 'text-muted'">
+          <p role="status" class="flex items-center gap-2 text-sm" :class="mapStatus === 'error' ? 'text-white' : 'text-muted'">
             <UiIcon v-if="!dirty && !pendingUploads && mapStatus === 'ready'" name="check" :size="17" />
             {{ saveStatus }}
           </p>
           <button
             type="submit"
-              class="btn-primary min-h-11 w-full px-5 py-3 text-sm text-ink sm:w-auto"
+            class="btn-primary min-h-11 w-full px-5 py-3 text-ink sm:w-auto"
             :disabled="!dirty || !!pendingUploads || mapStatus === 'loading'"
           >
             Сохранить
@@ -351,30 +353,32 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
 </template>
 
 <style scoped>
-.dashboard-panel {
-  --lg-tint: var(--color-surface);
-  --lg-sheen: radial-gradient(ellipse at 0% 0%, var(--color-accent-deep), transparent 55%);
-}
-
 .dashboard-fields :deep(.field),
 .dashboard-fields :deep(.editor-select > .pill) {
   min-width: 0;
   min-height: 2.75rem;
-  border: 1px solid var(--color-line);
-  background-color: rgb(255 255 255 / 0.05);
+  border: 1px solid rgb(255 255 255 / 0.18);
+  background-color: rgb(36 36 36);
 }
 
 .dashboard-fields :deep(.field:hover:enabled),
 .dashboard-fields :deep(.editor-select > .pill:hover) {
-  background-color: rgb(255 255 255 / 0.08);
+  background-color: rgb(44 44 44);
 }
 
-.dashboard-fields :deep(.field:focus-visible) {
-  border-color: var(--color-sand);
-}
-
+.dashboard-fields :deep(.editor-select > .pill[aria-expanded="true"]),
 .dashboard-fields :deep(.field[aria-invalid="true"]) {
-  border-color: var(--color-accent-text);
+  border-color: rgb(255 255 255 / 0.4);
+}
+
+.dashboard-fields :deep(.field:focus) {
+  border-color: rgb(255 255 255 / 0.62);
+  box-shadow: none;
+}
+
+.dashboard-fields :deep(.pill-active) {
+  color: white;
+  background-color: rgb(255 255 255 / 0.2);
 }
 
 .dashboard-fields :deep(textarea.field) {
