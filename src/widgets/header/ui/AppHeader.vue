@@ -4,6 +4,8 @@ import { useVenueCatalog, venueDashboardPath } from '@entities/venue'
 import { lockBodyScroll } from '@shared/lib'
 import { UiIcon } from '@shared/ui'
 
+const props = defineProps<{ compactOnTablet?: boolean }>()
+
 const { user, logout, profileId } = useSession()
 const { getVenue } = useVenueCatalog()
 const route = useRoute()
@@ -57,7 +59,7 @@ const onScroll = () => { scrolled.value = window.scrollY > 12 }
 onMounted(() => {
   onScroll()
   window.addEventListener('scroll', onScroll, { passive: true })
-  desktop = window.matchMedia('(min-width: 48rem)')
+  desktop = window.matchMedia(props.compactOnTablet ? '(min-width: 64rem)' : '(min-width: 48rem)')
   desktop.addEventListener('change', onBreakpointChange)
 })
 onBeforeUnmount(() => {
@@ -87,7 +89,7 @@ watch(open, (visible) => {
       <!-- Название без иконки, обычными буквами - как «Joined©» на главной -->
       <NuxtLink to="/" class="text-2xl font-medium tracking-[-0.04em] transition-opacity duration-300 hover:opacity-70" aria-label="Joined - на главную">Joined</NuxtLink>
 
-      <nav class="hidden items-center gap-7 text-base md:flex" aria-label="Основная навигация">
+      <nav class="hidden items-center gap-7 text-base" :class="compactOnTablet ? 'lg:flex' : 'md:flex'" aria-label="Основная навигация">
         <NuxtLink
           v-for="l in links"
           :key="l.to"
@@ -111,14 +113,14 @@ watch(open, (visible) => {
         </NuxtLink>
       </nav>
 
-      <button ref="menuButton" type="button" class="-mr-1 grid size-10 place-items-center text-white/80 transition-colors hover:text-white md:hidden" :aria-expanded="open" :aria-controls="open ? menuId : undefined" aria-label="Меню" @click="open = !open; menuButton?.focus()">
+      <button ref="menuButton" type="button" class="-mr-1 grid size-10 place-items-center text-white/80 transition-colors hover:text-white" :class="compactOnTablet ? 'lg:hidden' : 'md:hidden'" :aria-expanded="open" :aria-controls="open ? menuId : undefined" aria-label="Меню" @click="open = !open; menuButton?.focus()">
         <UiIcon :name="open ? 'x' : 'menu'" :size="22" />
       </button>
     </div>
 
     <!-- Подложка под мобильным меню: затемняет экран, тап вне меню закрывает его -->
     <Transition enter-active-class="transition duration-300" enter-from-class="opacity-0" leave-active-class="transition duration-200" leave-to-class="opacity-0">
-      <div v-if="open" class="fixed inset-0 -z-10 bg-black/60 backdrop-blur-sm md:hidden" aria-hidden="true" @click="open = false" />
+      <div v-if="open" class="fixed inset-0 -z-10 bg-black/60 backdrop-blur-sm" :class="compactOnTablet ? 'lg:hidden' : 'md:hidden'" aria-hidden="true" @click="open = false" />
     </Transition>
 
     <!-- Мобильное меню: стеклянный лист -->
@@ -128,7 +130,7 @@ watch(open, (visible) => {
       leave-active-class="transition duration-200"
       leave-to-class="opacity-0 -translate-y-2"
     >
-      <div v-if="open" :id="menuId" ref="menu" class="glass-strong fixed inset-x-3 top-[5.25rem] max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-[2rem] p-3 md:hidden">
+      <div v-if="open" :id="menuId" ref="menu" class="glass-strong fixed inset-x-3 top-[5.25rem] max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-[2rem] p-3" :class="compactOnTablet ? 'lg:hidden' : 'md:hidden'">
         <nav class="flex flex-col">
           <NuxtLink
             v-for="l in links"
