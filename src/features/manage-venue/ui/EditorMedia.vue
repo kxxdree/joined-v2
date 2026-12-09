@@ -274,7 +274,7 @@ const dropFiles = (event: DragEvent) => {
           <UiIcon name="refresh" :size="17" />
         </button>
         <button type="button" class="media-overlay-button" aria-label="Удалить обложку" :disabled="isUploading" @click="removeImage(0, $event)">
-          <UiIcon name="trash" :size="17" class="text-accent-text" />
+          <UiIcon name="trash" :size="17" />
         </button>
       </div>
     </div>
@@ -301,7 +301,7 @@ const dropFiles = (event: DragEvent) => {
           <span class="media-touch-hint">Используйте стрелки для сортировки</span>
         </p>
       </div>
-      <ol ref="grid" :aria-label="label" class="media-grid">
+      <ol ref="grid" :aria-label="label" class="media-grid" :class="{ 'media-grid--stacked': gallery || pages }">
         <li
           v-for="(card, index) in cards"
           :key="card.key"
@@ -325,7 +325,7 @@ const dropFiles = (event: DragEvent) => {
           </button>
           <span class="media-position" :title="itemLabel(index)">{{ index + 1 }}</span>
           <button type="button" class="media-overlay-button media-remove" :aria-label="`Удалить — ${itemLabel(index)}`" @click="removeImage(index, $event)">
-            <UiIcon name="trash" :size="16" class="text-accent-text" />
+            <UiIcon name="trash" :size="16" :class="{ 'text-accent-text': !gallery && !pages }" />
           </button>
           <div v-if="images.length > 1" class="media-card-actions">
             <span
@@ -690,6 +690,12 @@ button.media-action:hover:not(:disabled) {
 
   .media-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (width < 40rem) {
+  .media-grid--stacked {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
