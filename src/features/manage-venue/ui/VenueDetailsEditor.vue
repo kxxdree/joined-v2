@@ -188,7 +188,8 @@ onBeforeUnmount(() => emit("mapStatus", "ready"));
     </div>
   </div>
 
-  <div v-else-if="section === 'hours'" class="-my-3">
+  <div v-else-if="section === 'hours'" class="-my-1 sm:-my-3">
+    <p class="ml-auto w-16 text-center text-xs text-muted sm:hidden">Выходной</p>
     <EditorDayHours v-for="day in venue.hours" :key="day.day" v-model="day.time" :day="day.day" />
   </div>
 </template>
