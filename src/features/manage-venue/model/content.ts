@@ -8,13 +8,13 @@ export interface VenueContent {
 }
 
 export const editorSections = [
+  { id: 'events', name: 'Мероприятия' },
   { id: 'overview', name: 'О заведении' },
   { id: 'location', name: 'Адрес и контакты' },
   { id: 'hours', name: 'Часы работы' },
-  { id: 'media', name: 'Фотографии' },
   { id: 'menu', name: 'Меню' },
+  { id: 'media', name: 'Фотографии' },
   { id: 'booking', name: 'Бронирование' },
-  { id: 'events', name: 'Мероприятия' },
   { id: 'rules', name: 'Правила' },
 ] as const
 export type EditorSection = typeof editorSections[number]['id']
