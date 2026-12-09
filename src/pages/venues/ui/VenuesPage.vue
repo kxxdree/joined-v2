@@ -82,7 +82,7 @@ const reset = () => {
   sheetOpen.value = false;
 };
 
-useHead({ title: "Бары и площадки - Joined" });
+useHead({ title: "Места - Joined" });
 </script>
 
 <template>
