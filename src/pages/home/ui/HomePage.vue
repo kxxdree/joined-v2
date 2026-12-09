@@ -34,7 +34,7 @@ useHead({ title: "Joined" });
           </div>
           <p class="mt-2 font-display text-[clamp(1.5rem,3vw,2.5rem)] leading-[1.2] wrap:anywhere" aria-live="polite">{{ city.name }}</p>
           <div class="mt-6 flex flex-wrap gap-3">
-            <NuxtLink to="/content" class="btn-primary min-h-14 min-w-36 px-7 py-3.5 text-base">
+            <NuxtLink to="/content" class="btn-primary min-h-14 min-w-36 px-7 py-3.5 text-base text-ink">
               Начать
             </NuxtLink>
             <NuxtLink to="/events" class="btn-dark min-h-14 min-w-36 px-7 py-3.5 text-base bg-[#222225] hover:bg-[#303033]">
