@@ -14,7 +14,6 @@ const props = withDefaults(defineProps<{
 const model = defineModel<T | '' | T[]>({ required: true })
 const labelId = useId()
 const open = ref(false)
-const trigger = ref<HTMLButtonElement>()
 const content = ref<HTMLElement>()
 const selectedOptions = computed(() => props.options.filter(option =>
   Array.isArray(model.value) ? model.value.includes(option.id) : model.value === option.id,
@@ -25,34 +24,10 @@ const summary = computed(() => {
   return selected.length === 1 ? selected[0]!.name : `${selected[0]!.name} +${selected.length - 1}`
 })
 
-const onKeydown = (event: KeyboardEvent) => {
-  if (event.key !== 'Tab') return
-  const dialog = content.value?.closest('[role="dialog"]')
-  const buttons = dialog?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')
-  if (!buttons?.length) return
-  const first = buttons[0]!
-  const last = buttons[buttons.length - 1]!
-  if (event.shiftKey && (document.activeElement === first || !dialog?.contains(document.activeElement))) {
-    event.preventDefault()
-    last.focus()
-  } else if (!event.shiftKey && (document.activeElement === last || !dialog?.contains(document.activeElement))) {
-    event.preventDefault()
-    first.focus()
-  }
-}
 watch(open, async (isOpen) => {
-  if (!import.meta.client) return
-  if (isOpen) {
-    window.addEventListener('keydown', onKeydown)
-    await nextTick()
-    if (open.value) content.value?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus()
-  } else {
-    window.removeEventListener('keydown', onKeydown)
-    trigger.value?.focus({ preventScroll: true })
-  }
-})
-onBeforeUnmount(() => {
-  if (import.meta.client) window.removeEventListener('keydown', onKeydown)
+  if (!isOpen || !import.meta.client) return
+  await nextTick()
+  if (open.value) content.value?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus()
 })
 </script>
 
@@ -63,7 +38,6 @@ onBeforeUnmount(() => {
       <UiPills v-model="model" :options="options" :multiple="multiple" :all-label="allLabel" :aria-labelledby="labelId" />
     </div>
     <button
-      ref="trigger"
       type="button"
       class="pill min-h-11 w-full text-left sm:hidden"
       :class="{ 'pill-active': selectedOptions.length }"

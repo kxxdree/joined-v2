@@ -82,7 +82,7 @@ const reset = () => {
   sheetOpen.value = false;
 };
 
-useHead({ title: "Бары и площадки - Joined" });
+useHead({ title: "Места - Joined" });
 </script>
 
 <template>
@@ -154,8 +154,8 @@ useHead({ title: "Бары и площадки - Joined" });
           <p class="text-sm text-muted">Найдено {{ filteredVenues.length }} {{ plural(filteredVenues.length, ["место", "места", "мест"]) }}</p>
           <UiSelect v-model="sort" :options="sortOptions" :all-label="false" label="Сортировка заведений" class="venues-sort w-full sm:w-60" />
         </div>
-        <div id="venues-results" class="grid gap-x-6 gap-y-10 md:grid-cols-2 lg:gap-x-8 lg:gap-y-14">
-          <VenueCard v-for="venue in visibleVenues" :key="venue.slug" :venue="venue" variant="guide" bordered>
+        <div id="venues-results" class="grid gap-4 sm:grid-cols-2 lg:gap-5 xl:grid-cols-3">
+          <VenueCard v-for="venue in visibleVenues" :key="venue.slug" :venue="venue" variant="catalog">
             <template #actions><FavoriteButton kind="venues" :id="venue.slug" /></template>
           </VenueCard>
         </div>

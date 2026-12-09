@@ -7,7 +7,7 @@ import { isEmail, isRussianPhone } from "@shared/lib";
 import { UiEmpty, UiRussianPhoneInput } from "@shared/ui";
 
 const { getVenue } = useVenueCatalog();
-const { user } = useSession();
+const { user, profileId } = useSession();
 const { favs } = useFavorites();
 const favoriteVenues = computed(() => favs.value.venues.map(getVenue).filter((venue): venue is Venue => !!venue));
 
@@ -38,7 +38,7 @@ const save = async () => {
     formElement.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
     return;
   }
-  user.value = { ...user.value, name: form.name.trim(), phone: form.phone, email: form.email.trim() };
+  user.value = { ...user.value, id: profileId.value, name: form.name.trim(), phone: form.phone, email: form.email.trim() };
   reset();
   await nextTick();
   saved.value = true;
@@ -120,7 +120,7 @@ useHead({ title: "Профиль - Joined" });
             <p class="mt-2 text-xs text-muted">{{ cityName(venue.city) }}</p>
           </div>
         </div>
-        <UiEmpty v-else icon="heart" title="Пока нет избранных мест" text="Lorem ipsum dolor sit amet consectetur adipisicing elit">
+        <UiEmpty v-else icon="heart" title="Пока нет избранных мест" text="Нажмите на сердечко в карточке места, чтобы сохранить его здесь.">
           <NuxtLink to="/venues" class="btn-primary px-6 py-3.5">Найти место</NuxtLink>
         </UiEmpty>
       </section>

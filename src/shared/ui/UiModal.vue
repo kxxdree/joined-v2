@@ -4,6 +4,7 @@ const stack: symbol[] = [];
 </script>
 
 <script setup lang="ts">
+import { lockBodyScroll } from '../lib/bodyScrollLock';
 import UiIcon from "./UiIcon.vue";
 
 /** panelClass - доп. классы для самой панели (например, плотнее фон);
@@ -13,34 +14,50 @@ withDefaults(defineProps<{ title?: string; wide?: boolean; panelClass?: string; 
 const open = defineModel<boolean>({ required: true });
 
 const id = Symbol("modal");
+const panel = ref<HTMLElement>();
+let opener: HTMLElement | null = null;
+let unlockScroll: (() => void) | undefined;
 
 const onKey = (e: KeyboardEvent) => {
-  if (e.key === "Escape" && stack.at(-1) === id) open.value = false;
+  if (stack.at(-1) !== id || !panel.value || e.defaultPrevented) return;
+  if (e.key === "Escape") {
+    e.preventDefault();
+    open.value = false;
+  } else if (e.key === "Tab") {
+    const focusable = Array.from(panel.value.querySelectorAll<HTMLElement>(
+      'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]',
+    )).filter(element => element.tabIndex >= 0 && element.getClientRects().length > 0);
+    const active = document.activeElement;
+    const first = focusable[0];
+    const last = focusable.at(-1);
+    if (!focusable.some(element => element === active) || active === (e.shiftKey ? first : last)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first)?.focus();
+    }
+  }
 };
-const release = () => {
+const release = (restoreFocus: boolean) => {
   const i = stack.indexOf(id);
   if (i === -1) return;
   stack.splice(i, 1);
-  if (!stack.length) {
-    document.body.style.overflow = "";
-    document.body.style.paddingRight = "";
-  }
+  unlockScroll?.();
+  unlockScroll = undefined;
   window.removeEventListener("keydown", onKey);
+  if (restoreFocus && opener?.isConnected) opener.focus({ preventScroll: true });
+  opener = null;
 };
-watch(open, (v) => {
+watch(open, async (visible) => {
   if (!import.meta.client) return;
-  if (v) {
-    if (!stack.length) {
-      const stableGutter = (getComputedStyle(document.documentElement).scrollbarGutter ?? "").includes("stable");
-      document.body.style.paddingRight = stableGutter ? "" : `${window.innerWidth - document.documentElement.clientWidth}px`;
-    }
-    stack.push(id);
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
-  } else release();
-});
+  if (!visible) return release(true);
+  opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  stack.push(id);
+  unlockScroll = lockBodyScroll();
+  window.addEventListener("keydown", onKey);
+  await nextTick();
+  if (open.value && !panel.value?.contains(document.activeElement)) panel.value?.focus({ preventScroll: true });
+}, { immediate: true });
 onBeforeUnmount(() => {
-  if (import.meta.client) release();
+  if (import.meta.client) release(false);
 });
 </script>
 
@@ -59,10 +76,12 @@ onBeforeUnmount(() => {
         @click.self="open = false"
       >
         <div
+          ref="panel"
           role="dialog"
           aria-modal="true"
           :aria-label="title"
-          class="glass-strong lg-refract max-h-[92vh] w-full overflow-y-auto rounded-t-[2rem] p-5 transition-transform duration-300 [--lg-refract-blur:30px] sm:rounded-[2rem] sm:p-8"
+          tabindex="-1"
+          class="glass-strong lg-refract max-h-[92vh] w-full overflow-y-auto rounded-t-[2rem] p-5 outline-none transition-transform duration-300 [--lg-refract-blur:30px] sm:rounded-[2rem] sm:p-8"
           :class="[wide ? 'sm:max-w-3xl' : 'sm:max-w-lg', { 'glass-modal': glass }, panelClass]"
         >
           <div class="mx-auto mb-4 h-1 w-10 rounded-full bg-white/25 sm:hidden" />

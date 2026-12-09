@@ -13,7 +13,9 @@ const open = ref(false)
 const isSheet = ref(false)
 const root = ref<HTMLElement>()
 const input = ref<HTMLInputElement>()
+const trigger = ref<HTMLButtonElement>()
 const searchQuery = ref('')
+let detection = 0
 
 const filteredCities = computed(() => {
   const normalizedSearchQuery = searchQuery.value.trim().toLowerCase()
@@ -28,18 +30,30 @@ const toggle = () => {
 // при открытии - фокус в поиск (в модалке на телефоне - нет, чтобы не выскакивала клавиатура), при закрытии - сброс запроса
 watch(open, (v) => {
   if (v && !isSheet.value) nextTick(() => input.value?.focus())
-  else if (!v) searchQuery.value = ''
+  else if (!v) {
+    detection++
+    searchQuery.value = ''
+  }
 })
 
 const selectCity = (id: string) => {
   cityId.value = id
   open.value = false
+  if (!isSheet.value) trigger.value?.focus()
 }
 
 const onDetect = async () => {
+  if (locating.value) return
+  const attempt = ++detection
   const id = await detect()
-  open.value = false
+  if (attempt !== detection || !open.value) return
+  if (id) selectCity(id)
   push(id ? `Ваш город: ${city.value.name}` : 'Не удалось определить геолокацию')
+}
+const closeDropdown = () => {
+  if (!open.value || isSheet.value) return
+  open.value = false
+  trigger.value?.focus()
 }
 
 // модалка телепортирована в body - клики в ней не должны закрывать её как «клик снаружи»
@@ -51,8 +65,8 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
 </script>
 
 <template>
-  <div ref="root" class="relative">
-    <button type="button" :class="inline ? 'flex h-full items-center gap-2 px-3 text-sm whitespace-nowrap transition-colors hover:text-sand' : 'pill'" :aria-expanded="open" @click="toggle">
+  <div ref="root" class="relative" @keydown.esc="closeDropdown">
+    <button ref="trigger" type="button" :class="inline ? 'flex h-full items-center gap-2 px-3 text-sm whitespace-nowrap transition-colors hover:text-sand' : 'pill'" :aria-expanded="open" @click="toggle">
       <slot>
         <UiIcon name="pin" :size="16" class="text-accent-text" />
         {{ city.name }}
@@ -66,7 +80,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
       leave-to-class="opacity-0 scale-95"
     >
       <div v-if="open && !isSheet" class="absolute top-full z-40 mt-2 w-64 origin-top rounded-xl bg-[#241b1a] p-1 shadow-[0_16px_40px_-12px_rgb(0_0_0/0.8)]" :class="inline ? 'left-0' : 'left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0'">
-        <button type="button" class="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-accent-text hover:bg-white/10" @click="onDetect">
+        <button type="button" class="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-accent-text hover:bg-white/10 disabled:opacity-50" :disabled="locating" @click="onDetect">
           <UiIcon name="locate" :size="16" />
           {{ locating ? 'Определяем…' : 'Определить автоматически' }}
         </button>
@@ -102,7 +116,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
     <!-- Телефон (или modal): выбор в модалке, пункты крупнее; modal (hero на главной) - лёгкое стекло (glass) -->
     <UiModal v-if="sheet || modal" :model-value="open && isSheet" title="Город" :glass="modal" :panel-class="modal ? '' : '[--lg-tint:rgb(26_21_22/0.92)]'" @update:model-value="open = $event">
       <div class="-mx-2">
-        <button type="button" class="flex w-full items-center gap-2 rounded-lg px-3 py-3.5 text-left text-base text-accent-text hover:bg-white/10" @click="onDetect">
+        <button type="button" class="flex w-full items-center gap-2 rounded-lg px-3 py-3.5 text-left text-base text-accent-text hover:bg-white/10 disabled:opacity-50" :disabled="locating" @click="onDetect">
           <UiIcon name="locate" :size="18" />
           {{ locating ? 'Определяем…' : 'Определить автоматически' }}
         </button>

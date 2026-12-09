@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import background from "@shared/assets/images/background-texture.jpg";
+import backgroundImage from "@shared/assets/images/background-texture.jpg";
+import { useImageAssetUrl } from "@shared/lib";
+
+const background = useImageAssetUrl(backgroundImage);
 </script>
 
 <template>

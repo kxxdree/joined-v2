@@ -17,7 +17,6 @@ export const useCurrentCity = () => {
             Math.hypot(a.lat - coords.latitude, a.lng - coords.longitude)
             - Math.hypot(b.lat - coords.latitude, b.lng - coords.longitude),
           )[0]!
-          cityId.value = nearest.id
           locating.value = false
           resolve(nearest.id)
         },

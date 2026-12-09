@@ -9,10 +9,4 @@ export const plural = (value: number, forms: [string, string, string]) => {
   return forms[2]
 }
 
-/** 24800 → «24,8K» */
-export const compact = (value: number) =>
-  value >= 1000 ? `${(value / 1000).toFixed(value >= 10000 ? 0 : 1).replace('.', ',')}K` : String(value)
-
-export const uid = () => Math.random().toString(36).slice(2, 10).toUpperCase()
-
 export const isEmail = (email: string) => /^\S+@\S+\.\S+$/.test(email)

@@ -33,16 +33,8 @@ const tabs = [
 ] as const;
 type VenueTabId = (typeof tabs)[number]["id"];
 const tabTrack = ref<HTMLElement>();
-const tab = ref<VenueTabId>(tabs.find((t) => t.id === route.query.tab)?.id ?? "schedule");
-watch(tab, (t) => {
-  if (route.query.tab !== t) navigateTo({ query: { ...route.query, tab: t } }, { replace: true });
-});
-watch(
-  () => route.query.tab,
-  (value) => {
-    tab.value = tabs.find((t) => t.id === value)?.id ?? "schedule";
-  },
-);
+const tab = computed<VenueTabId>(() => tabs.find((t) => t.id === route.query.tab)?.id ?? "schedule");
+const selectTab = (next: VenueTabId) => navigateTo({ query: { ...route.query, tab: next } }, { replace: true });
 const onTabKeydown = async (event: KeyboardEvent, index: number) => {
   const directions: Record<string, number> = {
     ArrowRight: (index + 1) % tabs.length,
@@ -53,7 +45,7 @@ const onTabKeydown = async (event: KeyboardEvent, index: number) => {
   const next = directions[event.key];
   if (next === undefined) return;
   event.preventDefault();
-  tab.value = tabs[next]!.id;
+  await selectTab(tabs[next]!.id);
   await nextTick();
   tabTrack.value?.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.focus({ preventScroll: true });
 };
@@ -71,7 +63,7 @@ watch(
 // «Забронировать»: открыть вкладку и доскроллить до условий (отступ сверху - scroll-mt под липкие шапку и вкладки)
 const bookingBlock = ref<HTMLElement>();
 const openBooking = async () => {
-  tab.value = "booking";
+  await selectTab("booking");
   await nextTick();
   bookingBlock.value?.scrollIntoView({ behavior: "smooth", block: "start" });
 };
@@ -137,7 +129,7 @@ useHead(() => ({ title: venue.value ? `${venue.value.name} - Joined` : "Заве
           ref="tabTrack"
           role="tablist"
           aria-label="Разделы заведения"
-          class="relative flex gap-1 overflow-x-auto overscroll-x-contain p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          class="relative flex gap-1 overflow-x-auto overscroll-x-contain p-1.5 scrollbar-none [&::-webkit-scrollbar]:hidden"
         >
           <button
             v-for="(t, index) in tabs"
@@ -150,7 +142,7 @@ useHead(() => ({ title: venue.value ? `${venue.value.name} - Joined` : "Заве
             :tabindex="tab === t.id ? 0 : -1"
             class="relative flex min-h-12 shrink-0 items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold whitespace-nowrap transition-colors duration-200 focus-visible:outline-offset-[-3px] motion-reduce:transition-none sm:flex-1 sm:px-4"
             :class="tab === t.id ? 'bg-white/6 text-white' : 'text-white/55 hover:bg-white/4 hover:text-white'"
-            @click="tab = t.id"
+            @click="selectTab(t.id)"
             @keydown="onTabKeydown($event, index)"
           >
             {{ t.name }}
@@ -171,7 +163,7 @@ useHead(() => ({ title: venue.value ? `${venue.value.name} - Joined` : "Заве
 
       <!-- Бронирование: условия и заявка на обратный звонок -->
       <div v-else-if="tab === 'booking'" ref="bookingBlock" class="card scroll-mt-40 p-6 sm:scroll-mt-44 sm:p-10">
-        <h2 class="h-display mb-6 text-4xl sm:text-5xl">Условия бронирования</h2>
+        <h2 class="h-display mb-6 text-[clamp(1.5rem,7vw,2.25rem)] sm:text-5xl">Условия бронирования</h2>
         <ul>
           <li class="flex items-baseline justify-between gap-6 border-b border-line py-3.5">
             <p class="min-w-0 text-base">Количество гостей</p>
