@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { cloneContent, isImageSource, isVenueContent, validateContent, type VenueContent } from '../src/features/manage-venue/model/content.ts'
+import { cloneContent, isImageSource, isVenueContent, restoreVenueEvents, validateContent, type VenueContent } from '../src/features/manage-venue/model/content.ts'
 
 const createContent = (): VenueContent => ({
   venue: {
@@ -69,6 +69,39 @@ test('invalid stored documents are rejected before reaching the catalog', () => 
   delete (content.venue.menu as Partial<typeof content.venue.menu>).bar
   assert.equal(isVenueContent(content), false)
 })
+
+test('a saved Red Velvet schedule with 51 events restores to five and keeps edits', () => {
+  const content = createContent()
+  content.venue.slug = 'renamed-red-velvet'
+  const event = content.events[0]!
+  const currentDemo = ['e1', 'e13', 'collective-volna-2', 'm0', 'm5'].map(id => ({ ...event, id, venue: 'red-velvet' }))
+  const savedDemo = { ...currentDemo[0]!, title: 'Отредактированное мероприятие', venue: content.venue.slug }
+  const oldDemo = ['p2', ...Array.from({ length: 48 }, (_, index) => `m${(index + 2) * 5}`)]
+    .map(id => ({ ...event, id, venue: content.venue.slug }))
+  content.events = [savedDemo, event, ...oldDemo]
+
+  assert.equal(content.events.length, 51)
+  const updated = restoreVenueEvents(content, 'red-velvet', currentDemo)
+  assert.equal(updated.length, 5)
+  assert.ok(updated.includes(event))
+  assert.ok(updated.includes(savedDemo))
+  assert.ok(updated.filter(item => item !== event).every(item => item.venue === content.venue.slug))
+  assert.equal(restoreVenueEvents({ ...content, events: updated }, 'red-velvet', currentDemo), updated)
+  assert.equal(restoreVenueEvents(content, 'test-bar', currentDemo), content.events)
+})
+
+test('the Red Velvet migration preserves manually added events and leaves current schedules alone', () => {
+  const content = createContent()
+  const event = content.events[0]!
+  const currentDemo = ['e1', 'e13', 'collective-volna-2', 'm0', 'm5'].map(id => ({ ...event, id, venue: 'red-velvet' }))
+  const custom = Array.from({ length: 6 }, (_, index) => ({ ...event, id: `custom-${index}` }))
+  content.events = [...custom, { ...event, id: 'm15' }]
+
+  assert.deepEqual(restoreVenueEvents(content, 'red-velvet', currentDemo), custom)
+  content.events = [currentDemo[0]!]
+  assert.equal(restoreVenueEvents(content, 'red-velvet', currentDemo), content.events)
+})
+
 test('image sources accept uploads and URLs but reject script schemes', () => {
   for (const value of ['/posters/lineup.jpg', 'https://example.com/image.jpg', 'data:image/jpeg;base64,AAA']) assert.equal(isImageSource(value), true)
   for (const value of ['javascript:alert(1)', '//example.com/image.jpg', 'data:text/html;base64,AAA', 'data:image/svg+xml;base64,AAA']) assert.equal(isImageSource(value), false)
