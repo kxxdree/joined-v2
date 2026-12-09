@@ -40,7 +40,7 @@ watch(model, (time) => {
       <label class="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-muted">
         <span class="relative inline-flex h-6 w-10 shrink-0 items-center">
           <input v-model="closed" type="checkbox" class="peer absolute inset-0 z-10 size-full cursor-pointer opacity-0" :aria-label="`${day}: выходной`" />
-          <span class="absolute inset-0 rounded-full bg-white/10 peer-checked:bg-white/45 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-white/70" />
+          <span class="absolute inset-0 rounded-full bg-white/10 peer-checked:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent-text" />
           <span class="pointer-events-none relative ml-1 size-4 rounded-full bg-white peer-checked:translate-x-4" />
         </span>
         Выходной
