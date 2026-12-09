@@ -163,7 +163,7 @@ useHead(() => ({ title: venue.value ? `${venue.value.name} - Joined` : "Заве
 
       <!-- Бронирование: условия и заявка на обратный звонок -->
       <div v-else-if="tab === 'booking'" ref="bookingBlock" class="card scroll-mt-40 p-6 sm:scroll-mt-44 sm:p-10">
-        <h2 class="h-display mb-6 text-4xl sm:text-5xl">Условия бронирования</h2>
+        <h2 class="h-display mb-6 text-[clamp(1.5rem,7vw,2.25rem)] sm:text-5xl">Условия бронирования</h2>
         <ul>
           <li class="flex items-baseline justify-between gap-6 border-b border-line py-3.5">
             <p class="min-w-0 text-base">Количество гостей</p>
