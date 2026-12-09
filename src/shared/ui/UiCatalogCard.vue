@@ -1,51 +1,75 @@
 <script setup lang="ts">
+import UiIcon from './UiIcon.vue'
 import UiPhoto from './UiPhoto.vue'
 
 withDefaults(defineProps<{
   to: string
   photo: string
   title: string
-  heading?: 'h2' | 'h3'
-  eyebrow: string
-  description: string
-  tags: string[]
-  tagsLabel: string
-}>(), { heading: 'h2' })
+  heading?: 'h2' | 'h3' | 'span'
+  variant?: 'landscape' | 'portrait'
+  eyebrow?: string
+  description?: string
+  tags?: string[]
+  tagsLabel?: string
+}>(), { heading: 'h2', variant: 'landscape' })
 
 const titleId = useId()
 </script>
 
 <template>
-  <article class="relative min-w-0">
+  <component :is="heading === 'span' ? 'div' : 'article'" class="relative min-w-0">
     <NuxtLink
       :to="to"
       :aria-labelledby="titleId"
-      class="catalog-cover group relative isolate flex aspect-4/3 flex-col justify-end rounded-lg focus-visible:outline-sand"
-      :class="$slots.actions ? 'pt-14' : 'pt-5'"
+      class="catalog-cover group relative isolate flex flex-col justify-end rounded-lg focus-visible:outline-sand"
+      :class="[
+        variant === 'portrait' ? 'aspect-3/4 focus-visible:outline-offset-3' : 'aspect-4/3',
+        $slots.actions ? 'pt-14' : 'pt-5',
+      ]"
     >
       <UiPhoto :src="photo" class="catalog-cover-photo inset-0 -z-10 rounded-lg" />
-      <div class="catalog-cover-caption min-w-0 rounded-b-lg px-4 pt-9 pb-4 sm:px-5 sm:pb-5">
-        <p class="text-[11px] font-medium tracking-wide text-soft uppercase">{{ eyebrow }}</p>
-        <component
-          :is="heading"
-          :id="titleId"
-          class="mt-1 text-[clamp(1.25rem,2.1vw,1.75rem)] leading-tight font-semibold wrap-anywhere transition-colors group-hover:text-sand"
+      <div
+        class="catalog-cover-caption min-w-0 rounded-b-lg"
+        :class="[
+          variant === 'portrait'
+            ? 'catalog-cover-caption--portrait flex items-end justify-between gap-2 px-3 pt-12 pb-3 md:px-4 lg:px-5 lg:pt-16 lg:pb-5'
+            : 'px-4 pt-9 pb-4 sm:px-5 sm:pb-5',
+          variant === 'portrait' && eyebrow && 'catalog-cover-caption--with-eyebrow',
+        ]"
+      >
+        <div class="min-w-0">
+          <p v-if="eyebrow" class="mb-1 text-[11px] font-medium tracking-wide text-soft uppercase">{{ eyebrow }}</p>
+          <component
+            :is="heading"
+            :id="titleId"
+            class="block leading-tight wrap-anywhere"
+            :class="variant === 'portrait'
+              ? 'text-3xl font-medium sm:text-[clamp(1.125rem,2.4vw,2rem)]'
+              : 'text-[clamp(1.25rem,2.1vw,1.75rem)] font-semibold transition-colors group-hover:text-sand'"
+          >
+            {{ title }}
+          </component>
+          <p v-if="description" class="mt-1 text-xs leading-snug wrap-anywhere text-soft sm:text-sm">{{ description }}</p>
+          <ul v-if="tags?.length" class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-soft" :aria-label="tagsLabel">
+            <li v-for="tag in tags" :key="tag" class="flex items-center gap-2">
+              <span class="size-1 rounded-full bg-accent" aria-hidden="true" />
+              {{ tag }}
+            </li>
+          </ul>
+        </div>
+        <span
+          v-if="variant === 'portrait'"
+          class="grid size-10 shrink-0 place-items-center rounded-lg bg-ink/75 text-accent-text group-hover:bg-ink/95 group-hover:text-sand group-focus-visible:bg-ink/95 group-focus-visible:text-sand group-active:bg-ink motion-safe:transition-colors sm:size-8 lg:size-10"
         >
-          {{ title }}
-        </component>
-        <p class="mt-1 text-xs leading-snug wrap-anywhere text-soft sm:text-sm">{{ description }}</p>
-        <ul v-if="tags.length" class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-soft" :aria-label="tagsLabel">
-          <li v-for="tag in tags" :key="tag" class="flex items-center gap-2">
-            <span class="size-1 rounded-full bg-accent" aria-hidden="true" />
-            {{ tag }}
-          </li>
-        </ul>
+          <UiIcon name="arrow-up-right" :size="20" />
+        </span>
       </div>
     </NuxtLink>
     <div v-if="$slots.actions" class="absolute top-3 right-3 [&>button]:bg-ink/75 [&>button:hover]:bg-ink/95">
       <slot name="actions" />
     </div>
-  </article>
+  </component>
 </template>
 
 <style scoped>
@@ -55,6 +79,14 @@ const titleId = useId()
 
 .catalog-cover-caption {
   background: linear-gradient(to top, rgb(0 0 0 / 94%), rgb(0 0 0 / 83%) calc(100% - 2.25rem), transparent);
+}
+
+.catalog-cover-caption--portrait {
+  background: linear-gradient(to top, rgb(0 0 0 / 94%), rgb(0 0 0 / 82%) var(--catalog-caption-dark-stop, 42%), transparent);
+}
+
+.catalog-cover-caption--with-eyebrow {
+  --catalog-caption-dark-stop: max(42%, calc(100% - 3rem));
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
