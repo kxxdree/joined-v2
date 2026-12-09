@@ -1,4 +1,5 @@
 export { default as UiPageBackground } from './UiPageBackground.vue'
+export { default as UiCatalogCard } from './UiCatalogCard.vue'
 export { default as UiEmpty } from './UiEmpty.vue'
 export { default as UiGlassDefs } from './UiGlassDefs.vue'
 export { default as UiIcon } from './UiIcon.vue'

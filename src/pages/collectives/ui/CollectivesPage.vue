@@ -71,7 +71,7 @@ useHead({
       <p class="mb-6 text-sm text-muted" role="status">
         Найдено {{ filteredCollectives.length }} {{ plural(filteredCollectives.length, ["объединение", "объединения", "объединений"]) }}
       </p>
-      <div v-if="filteredCollectives.length" class="grid gap-x-6 gap-y-10 md:grid-cols-2 lg:gap-x-8 lg:gap-y-14">
+      <div v-if="filteredCollectives.length" class="grid gap-4 sm:grid-cols-2 lg:gap-5 xl:grid-cols-3">
         <CollectiveCard v-for="collective in filteredCollectives" :key="collective.slug" :collective="collective" />
       </div>
       <UiEmpty v-else icon="search" title="Объединений не найдено" text="Попробуйте другие жанры, название или город.">
