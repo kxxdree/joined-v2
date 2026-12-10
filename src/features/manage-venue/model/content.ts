@@ -8,19 +8,39 @@ export interface VenueContent {
 }
 
 export const editorSections = [
+  { id: 'events', name: 'Мероприятия' },
   { id: 'overview', name: 'О заведении' },
   { id: 'location', name: 'Адрес и контакты' },
   { id: 'hours', name: 'Часы работы' },
-  { id: 'media', name: 'Фотографии' },
   { id: 'menu', name: 'Меню' },
+  { id: 'media', name: 'Фотографии' },
   { id: 'booking', name: 'Бронирование' },
-  { id: 'events', name: 'Мероприятия' },
   { id: 'rules', name: 'Правила' },
 ] as const
 export type EditorSection = typeof editorSections[number]['id']
 export interface ContentIssue { section: EditorSection; message: string }
 export const cloneContent = <T>(value: T): T => JSON.parse(JSON.stringify(value))
 export const isImageSource = (value: string) => /^https?:\/\//i.test(value) || /^\/(?!\/)/.test(value) || /^data:image\/(jpeg|png|webp);base64,/.test(value)
+
+export const restoreVenueEvents = (content: VenueContent, sourceSlug: string, demoEvents: readonly EventItem[]): EventItem[] => {
+  if (sourceSlug !== 'red-velvet') return content.events
+
+  const demoSchedule = demoEvents.filter(event => event.venue === sourceSlug)
+  const demoIds = new Set(demoSchedule.map(event => event.id))
+  const isRetiredDemoEvent = (event: EventItem) => !demoIds.has(event.id) && /^(?:p2|m\d+)$/.test(event.id)
+  if (!content.events.some(isRetiredDemoEvent)) return content.events
+
+  // В старой афише отдаём места пользовательским событиям и сохраняем правки к оставшимся демособытиям.
+  const savedDemo = content.events.filter(event => demoIds.has(event.id))
+  const savedDemoIds = new Set(savedDemo.map(event => event.id))
+  const customEvents = content.events.filter(event => !demoIds.has(event.id) && !isRetiredDemoEvent(event))
+  const demoSlots = Math.max(0, demoSchedule.length - customEvents.length)
+  const missingDemo = demoSchedule.filter(event => !savedDemoIds.has(event.id))
+    .map(event => ({ ...event, venue: content.venue.slug }))
+  const restoredDemo = [...savedDemo, ...missingDemo].slice(0, demoSlots)
+
+  return [...restoredDemo, ...customEvents]
+}
 
 /** Проверяем весь документ: ошибки скрытых разделов тоже видны перед сохранением. */
 export const validateContent = (content: VenueContent): ContentIssue[] => {

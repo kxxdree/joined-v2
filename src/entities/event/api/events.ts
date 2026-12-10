@@ -41,7 +41,6 @@ export const events: EventItem[] = [
   { id: 'e25', title: 'Ночь резидентов', venue: 'lipetsk-salut', artists: [], genres: ['hiphop', 'electronic'], date: day(5), time: '23:00', description: 'Ночь хип-хопа и электронной музыки от резидентов «Салюта».', photo: lineupPoster, tickets: [standardTicket(500, 150)] },
   // Прошедшие события - для истории и профилей групп
   { id: 'p1', title: 'Orange Sunset - летний open-air', venue: 'garage-hall', artists: ['orange-sunset'], genres: ['indie'], date: day(-21), time: '19:00', description: 'Летний концерт во дворе площадки.', photo: ph('openair', 417), tickets: [standardTicket(1800, 0)] },
-  { id: 'p2', title: 'Blue Note Trio: Monk Tribute', venue: 'red-velvet', artists: ['blue-note-trio'], genres: ['jazz'], date: day(-12), time: '21:00', description: 'Вечер музыки Телониуса Монка.', photo: ph('jazz,club', 418), tickets: [standardTicket(800, 0)] },
   { id: 'p3', title: 'KINETIC b2b Residents', venue: 'bass-cave', artists: ['kinetic'], genres: ['electronic'], date: day(-8), time: '23:00', description: 'Ночь резидентов.', photo: ph('dj,crowd', 419), tickets: [standardTicket(1000, 0)] },
   // Выступления вымышленных DJ-объединений на существующих демоплощадках.
   ...[
@@ -122,15 +121,23 @@ function moscowFiller(): EventItem[] {
   ]
   const times = ['18:00', '19:00', '19:30', '20:00', '20:30', '21:00', '22:00', '23:00']
   const generatedEvents: EventItem[] = []
+  // В Red Velvet уже запланированы три события из основного каталога.
+  let redVelvetDemoCount = 0
   for (let dayOffset = 0; dayOffset < 21; dayOffset++) {
     const eventCount = 8 + ((dayOffset * 5) % 7)
     for (let i = 0; i < eventCount; i++) {
+      const venue = venues[(dayOffset + i) % venues.length]!
+      if (venue === 'red-velvet') {
+        if (redVelvetDemoCount === 2) continue
+        redVelvetDemoCount++
+      }
+
       const eventSeed = dayOffset * 16 + i
       const [title, genres] = shows[(dayOffset * 3 + i) % shows.length]!
       generatedEvents.push({
         id: `m${eventSeed}`,
         title,
-        venue: venues[(dayOffset + i) % venues.length]!,
+        venue,
         artists: [],
         genres,
         date: day(dayOffset),
