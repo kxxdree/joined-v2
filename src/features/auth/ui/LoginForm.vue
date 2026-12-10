@@ -4,16 +4,17 @@ import { isEmail } from '@shared/lib'
 
 const props = defineProps<{ venueOnly?: boolean }>()
 const route = useRoute()
-const { login, user } = useSession()
+const { login } = useSession()
 const form = reactive({ email: '', password: '' })
 const error = ref('')
 const submitting = ref(false)
 
 const navigateAfterLogin = () => {
-  if (user.value && isVenueManager(user.value.role)) return navigateTo('/business/dashboard')
   const redirect = route.query.redirect
-  const localTarget = typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//') && !redirect.includes('\\')
-  return navigateTo(localTarget ? redirect : '/')
+  const localTarget =
+    typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//') && !/[\\\u0000-\u001f\u007f]/.test(redirect)
+  if (localTarget) return navigateTo(redirect)
+  return navigateTo(props.venueOnly ? '/business/dashboard' : '/')
 }
 
 const submit = async () => {

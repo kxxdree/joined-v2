@@ -11,8 +11,8 @@ export default defineNuxtRouteMiddleware((to) => {
   const businessDashboard = to.name === 'business-dashboard'
 
   if (!user.value) {
-    if (businessDashboard || legacyDashboard) return navigateTo('/business/login')
-    return navigateTo({ path: '/login', query: { redirect: to.fullPath } })
+    const path = businessDashboard || legacyDashboard ? '/business/login' : '/login'
+    return navigateTo({ path, query: { redirect: to.fullPath } })
   }
 
   const roles = to.meta.roles as Role[] | undefined
