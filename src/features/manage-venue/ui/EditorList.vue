@@ -18,10 +18,16 @@ const moveLine = (index: number, direction: number) => {
     <p v-if="!lines.length" class="rounded-2xl bg-white/4 p-4 text-sm text-muted">Пока нет пунктов</p>
 
     <div v-else class="rounded-2xl bg-white/4 px-3 sm:px-4">
-      <div v-for="(_, index) in lines" :key="index" class="flex flex-wrap items-start gap-2 border-b border-line py-3 last:border-b-0">
-        <label class="block min-w-0 basis-full sm:flex-1 sm:basis-0">
+      <div v-for="(line, index) in lines" :key="index" class="flex flex-wrap items-start gap-2 border-b border-line py-3 last:border-b-0">
+        <label class="grid min-w-0 basis-full sm:flex-1 sm:basis-0">
           <span class="sr-only">{{ label }} {{ index + 1 }}</span>
-          <textarea v-model="lines[index]" rows="2" class="field block min-h-11" :placeholder="placeholder" />
+          <span aria-hidden="true" class="field invisible col-start-1 row-start-1 min-h-11 whitespace-pre-wrap wrap-anywhere">{{ (line || placeholder) + ' ' }}</span>
+          <textarea
+            v-model="lines[index]"
+            rows="1"
+            class="field col-start-1 row-start-1 min-h-11 resize-none! overflow-hidden whitespace-pre-wrap wrap-anywhere"
+            :placeholder="placeholder"
+          />
         </label>
 
         <div class="ml-auto flex shrink-0 items-center gap-1">
@@ -47,11 +53,11 @@ const moveLine = (index: number, direction: number) => {
 
           <button
             type="button"
-            class="btn-icon text-accent-text!"
+            class="btn-icon"
             :aria-label="`Удалить: ${label} ${index + 1}`"
             @click="lines.splice(index, 1)"
           >
-            <UiIcon name="trash" :size="16" />
+            <UiIcon name="trash" :size="16" class="text-accent-text" />
           </button>
         </div>
       </div>

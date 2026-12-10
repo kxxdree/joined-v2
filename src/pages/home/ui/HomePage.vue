@@ -34,7 +34,7 @@ useHead({ title: "Joined" });
           </div>
           <p class="mt-2 font-display text-[clamp(1.5rem,3vw,2.5rem)] leading-[1.2] wrap:anywhere" aria-live="polite">{{ city.name }}</p>
           <div class="mt-6 flex flex-wrap gap-3">
-            <NuxtLink to="/content" class="btn-primary min-h-14 min-w-36 px-7 py-3.5 text-base">
+            <NuxtLink to="/content" class="btn-primary min-h-14 min-w-36 px-7 py-3.5 text-base text-ink">
               Начать
             </NuxtLink>
             <NuxtLink to="/events" class="btn-dark min-h-14 min-w-36 px-7 py-3.5 text-base bg-[#222225] hover:bg-[#303033]">
@@ -48,7 +48,6 @@ useHead({ title: "Joined" });
     <footer class="mx-auto flex w-full max-w-[100rem] flex-wrap justify-between gap-x-8 gap-y-4 px-[clamp(1.5rem,4.5vw,5rem)] py-6 text-xs text-white/55 [&_a]:transition-colors [&_a]:duration-180 [&_a:hover]:text-sand">
       <span>© {{ new Date().getFullYear() }} Joined</span>
       <nav class="flex flex-wrap items-center gap-x-5 gap-y-2" aria-label="Ссылки внизу страницы">
-        <NuxtLink to="/business">Бизнесу</NuxtLink>
         <NuxtLink to="/rules">Условия демоверсии</NuxtLink>
         <NuxtLink to="/rules#privacy">Хранение данных</NuxtLink>
         <span>18+</span>

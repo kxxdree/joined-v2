@@ -285,7 +285,7 @@ const dropFiles = (event: DragEvent) => {
       <span class="tabular-nums">{{ progress.processed }} из {{ progress.total }}</span>
       <progress :value="progress.processed" :max="progress.total" aria-label="Обработка файлов" />
     </div>
-    <div v-if="errors.length" role="alert" class="rounded-xl border border-accent/30 bg-accent/8 px-4 py-3 text-sm text-accent-text">
+    <div v-if="errors.length" role="alert" class="rounded-xl border border-line bg-white/8 px-4 py-3 text-sm text-soft">
       <p class="font-semibold">Проверьте файлы</p>
       <ul class="mt-1 space-y-1 text-xs wrap-anywhere">
         <li v-for="(error, index) in errors" :key="index">{{ error }}</li>
@@ -294,14 +294,7 @@ const dropFiles = (event: DragEvent) => {
     <p role="status" class="sr-only">{{ announcement }}</p>
 
     <template v-if="!single && images.length">
-      <div v-if="images.length > 1" class="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-muted">
-        <p>Порядок показа</p>
-        <p>
-          <span class="media-drop-hint">Потяните за значок с точками или используйте стрелки</span>
-          <span class="media-touch-hint">Используйте стрелки для сортировки</span>
-        </p>
-      </div>
-      <ol ref="grid" :aria-label="label" class="media-grid">
+      <ol ref="grid" :aria-label="label" class="media-grid" :class="{ 'media-grid--stacked': gallery || pages }">
         <li
           v-for="(card, index) in cards"
           :key="card.key"
@@ -321,13 +314,13 @@ const dropFiles = (event: DragEvent) => {
           >
             <img :src="card.src" alt="" loading="lazy" decoding="async" draggable="false" @error="unavailable.add(card.src)" @load="unavailable.delete(card.src)" />
             <span v-if="unavailable.has(card.src)" class="media-unavailable"><UiIcon name="image" :size="22" />Фото недоступно</span>
-            <span v-else class="media-preview-icon"><UiIcon name="eye" :size="18" /></span>
+            <span v-else-if="!gallery && !pages" class="media-preview-icon"><UiIcon name="eye" :size="18" /></span>
           </button>
           <span class="media-position" :title="itemLabel(index)">{{ index + 1 }}</span>
           <button type="button" class="media-overlay-button media-remove" :aria-label="`Удалить — ${itemLabel(index)}`" @click="removeImage(index, $event)">
-            <UiIcon name="trash" :size="16" />
+            <UiIcon name="trash" :size="16" :class="{ 'text-accent-text': !gallery && !pages }" />
           </button>
-          <div v-if="images.length > 1" class="media-card-actions">
+          <div v-if="images.length > 1" class="media-card-actions" :class="{ 'media-card-actions--overlay': gallery || pages }">
             <span
               class="media-grip"
               draggable="true"
@@ -351,7 +344,7 @@ const dropFiles = (event: DragEvent) => {
 
     <div v-if="removed" class="media-undo">
       <p role="status">{{ single ? 'Обложка удалена' : pages ? 'Страница удалена' : 'Фото удалено' }}</p>
-      <button ref="undoButton" type="button" class="min-h-11 px-3 font-semibold text-accent-text hover:text-white" @click="restoreImage">
+      <button ref="undoButton" type="button" class="min-h-11 rounded-lg px-3 font-semibold hover:bg-white/10" @click="restoreImage">
         Отменить
       </button>
     </div>
@@ -372,9 +365,9 @@ const dropFiles = (event: DragEvent) => {
   gap: 12px;
   width: 100%;
   padding: clamp(14px, 3cqw, 24px);
-  border: 1px dashed rgb(255 167 125 / 40%);
+  border: 1px dashed color-mix(in srgb, var(--color-accent-text) 40%, transparent);
   border-radius: 16px;
-  background: linear-gradient(110deg, rgb(255 167 125 / 8%), rgb(255 255 255 / 3%) 70%);
+  background: linear-gradient(110deg, color-mix(in srgb, var(--color-accent-text) 8%, transparent), rgb(255 255 255 / 3%) 70%);
   text-align: left;
   transition: background-color 160ms ease, border-color 160ms ease;
 }
@@ -382,7 +375,7 @@ const dropFiles = (event: DragEvent) => {
 .media-upload:hover:not([aria-disabled='true']),
 .media-upload.is-file-target {
   border-color: var(--color-accent-text);
-  background-color: rgb(255 167 125 / 10%);
+  background-color: color-mix(in srgb, var(--color-accent-text) 10%, transparent);
 }
 
 .media-upload[aria-disabled='true'] {
@@ -394,9 +387,9 @@ const dropFiles = (event: DragEvent) => {
   width: clamp(40px, 10cqw, 52px);
   aspect-ratio: 1;
   place-items: center;
-  border: 1px solid rgb(255 167 125 / 18%);
+  border: 1px solid color-mix(in srgb, var(--color-accent-text) 18%, transparent);
   border-radius: 12px;
-  background: rgb(255 167 125 / 10%);
+  background: color-mix(in srgb, var(--color-accent-text) 10%, transparent);
   color: var(--color-accent-text);
 }
 
@@ -437,7 +430,7 @@ button.media-action:hover:not(:disabled) {
   overflow: hidden;
   border: 1px solid var(--color-line);
   border-radius: 14px;
-  background: #211e20;
+  background: rgb(31 31 31);
 }
 
 .media-cover {
@@ -446,7 +439,7 @@ button.media-action:hover:not(:disabled) {
 
 .media-cover.is-file-target,
 .media-card.is-drop-target {
-  outline: 2px solid var(--color-accent-text);
+  outline: 2px solid rgb(255 255 255 / 65%);
   outline-offset: 2px;
 }
 
@@ -459,7 +452,7 @@ button.media-action:hover:not(:disabled) {
   display: block;
   width: 100%;
   overflow: hidden;
-  background: #151416;
+  background: rgb(20 20 20);
   cursor: pointer;
 }
 
@@ -552,7 +545,7 @@ button.media-action:hover:not(:disabled) {
 .media-position {
   display: grid;
   place-items: center;
-  background: rgb(16 14 16 / 85%);
+  background: rgb(16 16 16 / 85%);
   color: white;
 }
 
@@ -593,8 +586,7 @@ button.media-action:hover:not(:disabled) {
 }
 
 .media-overlay-button:hover:not(:disabled) {
-  background: #241719;
-  color: var(--color-accent-text);
+  background: rgb(43 43 43);
 }
 
 .media-overlay-button:disabled {
@@ -642,6 +634,37 @@ button.media-action:hover:not(:disabled) {
   background: rgb(255 255 255 / 8%);
 }
 
+.media-card-actions--overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.media-card-actions--overlay .media-reorder-buttons,
+.media-card-actions--overlay .media-grip {
+  position: absolute;
+  border-radius: 10px;
+  background: rgb(16 16 16 / 85%);
+  pointer-events: auto;
+}
+
+.media-card-actions--overlay .media-reorder-buttons {
+  right: 5px;
+  bottom: 5px;
+}
+
+.media-card-actions--overlay .media-reorder-buttons button {
+  min-width: 44px;
+  border-radius: 10px;
+}
+
+.media-card-actions--overlay .media-grip {
+  bottom: 5px;
+  left: 5px;
+  width: 36px;
+}
+
 .media-grip,
 .media-drop-hint {
   display: none;
@@ -659,7 +682,7 @@ button.media-action:hover:not(:disabled) {
   grid-column: 1 / -1;
   width: 100%;
   height: 5px;
-  accent-color: var(--color-accent-text);
+  accent-color: var(--color-muted);
 }
 
 .media-undo {
@@ -674,7 +697,7 @@ button.media-action:hover:not(:disabled) {
   padding: 3px 6px 3px 14px;
   border: 1px solid var(--color-line);
   border-radius: 12px;
-  background: #292427;
+  background: rgb(41 41 41);
   color: var(--color-soft);
   font-size: 0.875rem;
 }
@@ -691,6 +714,12 @@ button.media-action:hover:not(:disabled) {
 
   .media-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (width < 40rem) {
+  .media-grid--stacked {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

@@ -57,12 +57,15 @@
   size-adjust: 80%;
 }
 
+
+
 @layer base {
   html {
     color-scheme: dark;
     /* Сохраняем ширину страницы при переходах между короткими и длинными экранами. */
     scrollbar-gutter: stable;
     -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
   }
 
   body {
@@ -167,6 +170,11 @@
     --lg-blur: 36px;
   }
 
+  .glass-neutral {
+    --lg-tint: rgb(18 18 18 / 0.96);
+    --lg-sheen: none;
+  }
+
   /* Прозрачное объёмное стекло (вместе с .glass, лучше + .lg-refract): фон отчётливо просвечивает, только размыт.
      Тонировка - градиент: сверху темнее под заголовок, книзу почти прозрачно.
      Объём: блик в верхнем левом углу, светлый верхний край, внутреннее свечение и затемнение снизу,
@@ -217,6 +225,13 @@
   }
   .btn-dark:hover:not(:disabled) {
     @apply bg-white/15;
+  }
+
+  .btn-dark-solid {
+    background-color: rgb(43 43 43);
+  }
+  .btn-dark-solid:hover:not(:disabled) {
+    background-color: rgb(55 55 55);
   }
 
   .btn-load-more {

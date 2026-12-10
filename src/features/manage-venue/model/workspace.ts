@@ -1,6 +1,6 @@
-import { useEventCatalog } from '@entities/event'
+import { events as demoEvents, useEventCatalog } from '@entities/event'
 import { useVenueCatalog } from '@entities/venue'
-import { cloneContent, isVenueContent, type VenueContent } from './content'
+import { cloneContent, isVenueContent, restoreVenueEvents, type VenueContent } from './content'
 
 const STORAGE_KEY = 'joined_venue_content_v1'
 
@@ -21,7 +21,9 @@ export const useVenueWorkspace = () => {
       const records = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Record<string, VenueContent>
       for (const [sourceSlug, content] of Object.entries(records)) {
         // Не переносим повреждённые записи в публичный каталог.
-        if (isVenueContent(content) && content.venue.slug) apply(content, sourceSlug)
+        if (isVenueContent(content) && content.venue.slug) {
+          apply({ ...content, events: restoreVenueEvents(content, sourceSlug, demoEvents) }, sourceSlug)
+        }
         else storageError.value = 'Часть сохранённых данных повреждена и не загружена. Остальные страницы доступны.'
       }
     } catch {

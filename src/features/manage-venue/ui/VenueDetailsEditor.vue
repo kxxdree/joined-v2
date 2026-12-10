@@ -16,16 +16,17 @@ const mapLink = ref(isMapPoint(venue.value) ? `https://yandex.ru/maps/?pt=${venu
 const mapLinkError = ref("");
 const resolvingMapLink = ref(false);
 const mapLinkHintId = useId();
+const shortLengthId = useId();
 
 watch(mapLink, async (value, _, onCleanup) => {
   mapLinkError.value = "";
   resolvingMapLink.value = false;
-  
+
   if (!value.trim()) return;
   const url = parseYandexMapUrl(value);
 
   if (!url) {
-    mapLinkError.value = "Вставьте ссылку на точку или заведение из Яндекс Карт.";
+    mapLinkError.value = "Вставьте ссылку на точку или заведение из Яндекс Карт";
     return;
   }
   const controller = new AbortController();
@@ -34,6 +35,7 @@ watch(mapLink, async (value, _, onCleanup) => {
   try {
     const localPoint = pointFromYandexMapUrl(url);
     resolvingMapLink.value = !localPoint;
+
     const point =
       localPoint ??
       (await $fetch<MapPoint>("/api/maps/resolve", {
@@ -49,7 +51,7 @@ watch(mapLink, async (value, _, onCleanup) => {
   } catch {
     if (!controller.signal.aborted)
       mapLinkError.value =
-        "Не удалось определить точку. Откройте Яндекс Карты, нажмите на нужное место и скопируйте ссылку через «Поделиться».";
+        "Не удалось определить точку. Откройте Яндекс Карты, нажмите на нужное место и скопируйте ссылку через «Поделиться»";
   } finally {
     if (!controller.signal.aborted) resolvingMapLink.value = false;
   }
@@ -67,11 +69,11 @@ onBeforeUnmount(() => emit("mapStatus", "ready"));
 </script>
 
 <template>
-  <div v-if="section === 'overview'" class="space-y-4">
-    <div class="space-y-4 rounded-2xl bg-white/4 p-3 sm:p-4">
+  <div v-if="section === 'overview'" class="space-y-6">
+    <div class="space-y-4">
       <div class="grid gap-4 sm:grid-cols-2">
         <EditorField label="Название заведения" required>
-          <input v-model="venue.name" class="field" maxlength="120" placeholder="Например, Red Velvet" />
+          <input v-model="venue.name" class="field" maxlength="120" placeholder="Например, Red Velvet" aria-required="true" />
         </EditorField>
 
         <EditorField label="Адрес страницы">
@@ -79,25 +81,29 @@ onBeforeUnmount(() => emit("mapStatus", "ready"));
         </EditorField>
       </div>
 
-      <EditorField label="Короткое описание" required>
-        <textarea
-          v-model="venue.short"
-          rows="2"
-          maxlength="400"
-          class="field"
-          placeholder="Джаз, авторские коктейли и вечера в хорошей компании."
-        />
-        <span class="mt-1 block text-right text-xs text-muted">{{ venue.short.length }} / 400</span>
-      </EditorField>
+      <div>
+        <EditorField label="Короткое описание" required>
+          <textarea
+            v-model="venue.short"
+            rows="2"
+            maxlength="400"
+            class="field block"
+            placeholder="Джаз, авторские коктейли и вечера в хорошей компании."
+            aria-required="true"
+            :aria-describedby="shortLengthId"
+          />
+        </EditorField>
+        <p :id="shortLengthId" class="mt-1 text-right text-xs text-muted">{{ venue.short.length }} / 400</p>
+      </div>
 
       <EditorField label="Подробно о заведении" required>
-        <textarea v-model="venue.description" rows="4" class="field" placeholder="Что делает ваше заведение особенным?" />
+        <textarea v-model="venue.description" rows="4" class="field block" placeholder="Что делает ваше заведение особенным?" aria-required="true" />
       </EditorField>
     </div>
 
-    <div class="space-y-4 rounded-2xl bg-white/4 p-3 sm:p-4">
+    <div class="space-y-4 border-t border-line pt-5">
       <EditorField label="Формат" required>
-        <UiSelect v-model="venue.format" :options="formats" :all-label="false" label="Формат заведения" class="[&>button]:min-h-11" />
+        <UiSelect v-model="venue.format" :options="formats" :all-label="false" label="Формат заведения" class="editor-select" neutral />
       </EditorField>
 
       <fieldset class="min-w-0 border-t border-line pt-4">
@@ -120,24 +126,24 @@ onBeforeUnmount(() => emit("mapStatus", "ready"));
     </div>
   </div>
 
-  <div v-else-if="section === 'location'" class="space-y-4">
-    <div class="space-y-4 rounded-2xl bg-white/4 p-3 sm:p-4">
+  <div v-else-if="section === 'location'" class="space-y-6">
+    <div class="space-y-4">
       <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <EditorField label="Город" required>
-          <UiSelect v-model="venue.city" :options="cities" :all-label="false" label="Город заведения" class="[&>button]:min-h-11" />
+          <UiSelect v-model="venue.city" :options="cities" :all-label="false" label="Город заведения, обязательное поле" class="editor-select" neutral />
         </EditorField>
 
         <EditorField label="Адрес" required>
-          <input v-model="venue.address" class="field" placeholder="Улица, дом, корпус" />
+          <input v-model="venue.address" class="field" placeholder="Улица, дом, корпус" aria-required="true" />
         </EditorField>
       </div>
 
       <EditorField label="Как добраться">
-        <textarea v-model="venue.directions" rows="2" class="field" />
+        <textarea v-model="venue.directions" rows="2" class="field block" />
       </EditorField>
     </div>
 
-    <div class="rounded-2xl bg-white/4 p-3 sm:p-4">
+    <div class="border-t border-line pt-5">
       <EditorField label="Ссылка на Яндекс Карты" required>
         <input
           v-model="mapLink"
@@ -146,6 +152,7 @@ onBeforeUnmount(() => emit("mapStatus", "ready"));
           maxlength="4096"
           class="field"
           placeholder="https://yandex.ru/maps/…"
+          aria-required="true"
           :aria-invalid="!!mapLinkError"
           :aria-describedby="mapLinkError || resolvingMapLink ? mapLinkHintId : undefined"
         />
@@ -155,7 +162,7 @@ onBeforeUnmount(() => emit("mapStatus", "ready"));
         v-if="mapLinkError || resolvingMapLink"
         :id="mapLinkHintId"
         class="mt-2 text-sm"
-        :class="mapLinkError ? 'text-accent-text' : 'text-muted'"
+        :class="mapLinkError ? 'text-white' : 'text-muted'"
         aria-live="polite"
       >
         {{ mapLinkError || "Определяем точку…" }}
@@ -166,9 +173,9 @@ onBeforeUnmount(() => emit("mapStatus", "ready"));
       </div>
     </div>
 
-    <div class="grid gap-4 rounded-2xl bg-white/4 p-3 sm:grid-cols-2 sm:p-4 xl:grid-cols-3">
-      <EditorField label="Телефон" required class="sm:col-span-2 xl:col-span-1">
-        <input v-model="venue.phone" type="tel" class="field" placeholder="+7 (999) 123-45-67" />
+    <div class="grid gap-4 border-t border-line pt-5 sm:grid-cols-3">
+      <EditorField label="Телефон" required>
+        <input v-model="venue.phone" type="tel" class="field" placeholder="+7 (999) 123-45-67" aria-required="true" />
       </EditorField>
 
       <EditorField label="Telegram">
@@ -181,7 +188,8 @@ onBeforeUnmount(() => emit("mapStatus", "ready"));
     </div>
   </div>
 
-  <div v-else-if="section === 'hours'" class="rounded-2xl bg-white/4 px-3 sm:px-4">
+  <div v-else-if="section === 'hours'" class="-my-1 sm:-my-3">
+    <p class="ml-auto w-16 text-center text-xs text-muted sm:hidden">Выходной</p>
     <EditorDayHours v-for="day in venue.hours" :key="day.day" v-model="day.time" :day="day.day" />
   </div>
 </template>
