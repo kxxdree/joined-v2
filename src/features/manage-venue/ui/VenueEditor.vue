@@ -27,7 +27,7 @@ const savedVenueName = ref("");
 const savedVenueSlug = ref("");
 const dirty = computed(() => !!formContent.value && JSON.stringify(formContent.value) !== savedSnapshot.value);
 
-const activeSection = ref<EditorSection>("overview");
+const activeSection = ref<EditorSection>("events");
 const sectionHeading = ref<HTMLElement>();
 const errorSummary = ref<HTMLElement>();
 const sectionHeadingId = useId();
@@ -47,7 +47,7 @@ const menuTabs = [
   { id: "bar", name: "Бар", icon: "glass", label: "Меню бара" },
   { id: "kitchen", name: "Кухня", icon: "utensils", label: "Меню кухни" },
 ] as const;
-const activeMenu = ref<typeof menuTabs[number]["id"]>("bar");
+const activeMenu = ref<(typeof menuTabs)[number]["id"]>("bar");
 const menuTabsId = useId();
 
 const focusMenuTab = (event: KeyboardEvent) => {
@@ -127,7 +127,7 @@ const saveChanges = async () => {
     await showSection(issues.value[0]!.section, true);
     return;
   }
-  
+
   try {
     const slugChanged = content.venue.slug !== savedVenueSlug.value;
     save(content, props.slug);
@@ -135,7 +135,7 @@ const saveChanges = async () => {
     savedVenueName.value = content.venue.name;
     savedVenueSlug.value = content.venue.slug;
     formContent.value = content;
-    push("Изменения сохранены. Страница заведения обновлена.");
+    push("Изменения сохранены");
     if (slugChanged) emit("slugChanged", content.venue.slug);
   } catch {
     saveError.value =
@@ -175,11 +175,11 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
     <header class="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 sm:mb-8">
       <div class="min-w-0">
         <p class="mb-2 text-sm text-muted">Кабинет заведения</p>
-        <h1 class="h-display text-3xl leading-tight! [overflow-wrap:anywhere]! sm:text-5xl">{{ savedVenueName || "Новое место" }}</h1>
+        <h1 class="h-display text-3xl leading-tight! wrap-anywhere! sm:text-5xl">{{ savedVenueName || "Новое место" }}</h1>
       </div>
 
       <NuxtLink :to="`/venues/${savedVenueSlug}`" target="_blank" class="btn-dark btn-dark-solid min-h-11 max-w-full whitespace-normal">
-        Открыть страницу
+        Открыть публичную страницу
         <UiIcon name="arrow-up-right" :size="16" />
         <span class="sr-only">(новая вкладка)</span>
       </NuxtLink>
@@ -197,14 +197,14 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
           type="button"
           :aria-current="activeSection === section.id ? 'true' : undefined"
           class="flex min-h-11 min-w-0 items-center gap-2 rounded-lg border px-2 py-2 text-left text-sm transition-colors sm:px-3"
-          :class="activeSection === section.id ? 'border-line bg-white/10 text-white' : 'border-transparent text-muted hover:bg-white/8 hover:text-white'"
+          :class="
+            activeSection === section.id
+              ? 'border-line bg-white/10 text-white'
+              : 'border-transparent text-muted hover:bg-white/8 hover:text-white'
+          "
           @click="showSection(section.id)"
         >
-          <UiIcon
-            :name="sectionIcons[section.id]"
-            :size="17"
-            class="max-[359px]:hidden"
-          />
+          <UiIcon :name="sectionIcons[section.id]" :size="17" class="max-[359px]:hidden" />
           <span class="min-w-0 flex-1 wrap-anywhere">{{ section.name }}</span>
           <template v-if="issues.some((issue) => issue.section === section.id)">
             <UiIcon name="info" :size="16" class="text-white" />
@@ -221,7 +221,13 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
         </div>
 
         <div class="dashboard-fields min-w-0 space-y-6 px-4 py-5 sm:px-8 sm:py-6">
-          <div v-if="issues.length || saveError" ref="errorSummary" tabindex="-1" role="alert" class="scroll-mt-28 scroll-mb-6 rounded-xl border border-line bg-white/8 p-4">
+          <div
+            v-if="issues.length || saveError"
+            ref="errorSummary"
+            tabindex="-1"
+            role="alert"
+            class="scroll-mt-28 scroll-mb-6 rounded-xl border border-line bg-white/8 p-4"
+          >
             <h3 class="font-medium">{{ saveError ? "Изменения пока не сохранены" : "Проверьте поля перед сохранением" }}</h3>
 
             <p v-if="saveError" class="mt-2 text-sm leading-relaxed">{{ saveError }}</p>
@@ -239,11 +245,7 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
             </ul>
           </div>
 
-          <VenueDetailsEditor
-            v-model="formContent.venue"
-            :section="activeSection"
-            @map-status="mapStatus = $event"
-          />
+          <VenueDetailsEditor v-model="formContent.venue" :section="activeSection" @map-status="mapStatus = $event" />
 
           <div v-show="activeSection === 'media'" class="space-y-6">
             <div>
@@ -271,7 +273,11 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
           </div>
 
           <div v-show="activeSection === 'menu'" class="space-y-4">
-            <div role="tablist" aria-label="Меню заведения" class="grid grid-cols-2 gap-1 rounded-xl border border-line bg-black/20 p-1 sm:inline-grid">
+            <div
+              role="tablist"
+              aria-label="Меню заведения"
+              class="grid grid-cols-2 gap-1 rounded-xl border border-line bg-black/20 p-1 sm:inline-grid"
+            >
               <button
                 v-for="tab in menuTabs"
                 :id="`${menuTabsId}-tab-${tab.id}`"
@@ -291,7 +297,10 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
               >
                 <UiIcon :name="tab.icon" :size="17" />
                 <span>{{ tab.name }}</span>
-                <span class="rounded-md bg-white/8 px-1.5 py-0.5 text-xs tabular-nums" :aria-label="`Страниц: ${formContent.venue.menu[tab.id].length}`">
+                <span
+                  class="rounded-md bg-white/8 px-1.5 py-0.5 text-xs tabular-nums"
+                  :aria-label="`Страниц: ${formContent.venue.menu[tab.id].length}`"
+                >
                   {{ formContent.venue.menu[tab.id].length }}
                 </span>
               </button>
@@ -374,11 +383,6 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
 .dashboard-fields :deep(.field:focus) {
   border-color: rgb(255 255 255 / 0.62);
   box-shadow: none;
-}
-
-.dashboard-fields :deep(.pill-active) {
-  color: white;
-  background-color: rgb(255 255 255 / 0.2);
 }
 
 .dashboard-fields :deep(textarea.field) {
