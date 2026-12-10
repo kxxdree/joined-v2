@@ -175,7 +175,7 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
     <header class="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 sm:mb-8">
       <div class="min-w-0">
         <p class="mb-2 text-sm text-muted">Кабинет заведения</p>
-        <h1 class="h-display text-3xl leading-tight! [overflow-wrap:anywhere]! sm:text-5xl">{{ savedVenueName || "Новое место" }}</h1>
+        <h1 class="h-display text-3xl leading-tight! wrap-anywhere! sm:text-5xl">{{ savedVenueName || "Новое место" }}</h1>
       </div>
 
       <NuxtLink :to="`/venues/${savedVenueSlug}`" target="_blank" class="btn-dark btn-dark-solid min-h-11 max-w-full whitespace-normal">
