@@ -385,11 +385,6 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
   box-shadow: none;
 }
 
-.dashboard-fields :deep(.pill-active) {
-  color: white;
-  background-color: rgb(255 255 255 / 0.2);
-}
-
 .dashboard-fields :deep(textarea.field) {
   resize: vertical;
 }
