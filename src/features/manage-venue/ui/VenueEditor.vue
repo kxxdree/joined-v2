@@ -3,12 +3,10 @@ import { useEventCatalog } from "@entities/event";
 import { canManageVenue, useSession } from "@entities/session";
 import { useVenueCatalog } from "@entities/venue";
 import { useToast } from "@shared/lib";
-import { UiIcon } from "@shared/ui";
+import { UiEditorMedia as EditorMedia, UiEditorField as EditorField, UiIcon } from "@shared/ui";
 import { cloneContent, editorSections, validateContent, type ContentIssue, type EditorSection, type VenueContent } from "../model/content";
 import { useVenueWorkspace } from "../model/workspace";
-import EditorField from "./EditorField.vue";
 import EditorList from "./EditorList.vue";
-import EditorMedia from "./EditorMedia.vue";
 import VenueDetailsEditor from "./VenueDetailsEditor.vue";
 import VenueEventsEditor from "./VenueEventsEditor.vue";
 
@@ -68,7 +66,7 @@ const saveStatus = computed(() => {
   return dirty.value ? "Есть несохранённые изменения" : "Все изменения сохранены";
 });
 
-provide("venue-editor-upload-count", pendingUploads);
+provide("editor-upload-count", pendingUploads);
 
 const initialize = () => {
   if (!canManageVenue(user.value, props.slug)) return;

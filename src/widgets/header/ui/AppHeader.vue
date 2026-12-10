@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { canManageVenue, useSession, userProfilePath } from '@entities/session'
+import { canManageVenue, managedCollectiveSlug, useSession, userProfilePath } from '@entities/session'
 import { useVenueCatalog } from '@entities/venue'
 import { lockBodyScroll } from '@shared/lib'
 import { UiIcon } from '@shared/ui'
@@ -29,6 +29,7 @@ const links = [
   { to: '/collectives', label: 'Объединения' },
 ]
 const profilePath = computed(() => userProfilePath(profileId.value))
+const collectiveSlug = computed(() => managedCollectiveSlug(user.value))
 const venuePath = computed(() => {
   const assignment = user.value?.venueSlug
   if (!assignment || !canManageVenue(user.value, assignment)) return undefined
@@ -154,6 +155,9 @@ watch(open, (visible) => {
             </NuxtLink>
             <NuxtLink v-if="venuePath" :to="venuePath" class="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm hover:bg-white/10" @click="accountOpen = false">
               <UiIcon name="pin" :size="16" /> Моё заведение
+            </NuxtLink>
+            <NuxtLink v-if="collectiveSlug" :to="`/collectives/${collectiveSlug}`" class="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm hover:bg-white/10" @click="accountOpen = false">
+              <UiIcon name="users" :size="16" /> Моё объединение
             </NuxtLink>
             <button type="button" class="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm text-muted hover:bg-white/10 hover:text-white" @click="accountOpen = false; logout()">
               <UiIcon name="logout" :size="16" /> Выйти

@@ -2,9 +2,7 @@
 import type { EventItem } from "@entities/event";
 import { genres } from "@shared/config";
 import { todayISO } from "@shared/lib";
-import { UiIcon, UiModal, UiPills } from "@shared/ui";
-import EditorField from "./EditorField.vue";
-import EditorMedia from "./EditorMedia.vue";
+import { UiEditorMedia as EditorMedia, UiEditorField as EditorField, UiIcon, UiModal, UiPills } from "@shared/ui";
 import EditorTimeSelect from "./EditorTimeSelect.vue";
 
 const props = defineProps<{ venueSlug: string }>();

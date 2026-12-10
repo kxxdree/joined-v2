@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { UiIcon } from '@shared/ui'
+import { UiAutosizeTextarea, UiIcon } from '@shared/ui'
 
 defineProps<{ label: string; placeholder: string }>()
 const lines = defineModel<string[]>({ required: true })
@@ -19,15 +19,9 @@ const moveLine = (index: number, direction: number) => {
 
     <div v-else class="rounded-2xl bg-white/4 px-3 sm:px-4">
       <div v-for="(line, index) in lines" :key="index" class="flex flex-wrap items-start gap-2 border-b border-line py-3 last:border-b-0">
-        <label class="grid min-w-0 basis-full sm:flex-1 sm:basis-0">
+        <label class="block min-w-0 basis-full sm:flex-1 sm:basis-0">
           <span class="sr-only">{{ label }} {{ index + 1 }}</span>
-          <span aria-hidden="true" class="field invisible col-start-1 row-start-1 min-h-11 whitespace-pre-wrap wrap-anywhere">{{ (line || placeholder) + ' ' }}</span>
-          <textarea
-            v-model="lines[index]"
-            rows="1"
-            class="field col-start-1 row-start-1 min-h-11 resize-none! overflow-hidden whitespace-pre-wrap wrap-anywhere"
-            :placeholder="placeholder"
-          />
+          <UiAutosizeTextarea :model-value="line" :placeholder="placeholder" @update:model-value="lines[index] = $event" />
         </label>
 
         <div class="ml-auto flex shrink-0 items-center gap-1">
