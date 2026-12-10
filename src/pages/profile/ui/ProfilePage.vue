@@ -52,7 +52,7 @@ useHead({ title: "Профиль - Joined" });
     <h1 class="h-display mb-8 text-5xl sm:mb-10 sm:text-7xl">Профиль</h1>
 
     <div class="grid items-start gap-10 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[23rem_minmax(0,1fr)] xl:gap-14">
-      <section class="card min-w-0 rounded-3xl p-5 sm:p-7" aria-labelledby="profile-contacts-heading">
+      <section id="settings" class="card min-w-0 scroll-mt-24 rounded-3xl p-5 sm:p-7" aria-labelledby="profile-contacts-heading">
         <h2 id="profile-contacts-heading" class="mb-6 text-xl font-semibold">Личные данные</h2>
         <form ref="formElement" class="grid gap-5" novalidate @submit.prevent="save">
           <label>
@@ -105,7 +105,7 @@ useHead({ title: "Профиль - Joined" });
         </form>
       </section>
 
-      <section class="min-w-0" aria-labelledby="profile-favorites-heading">
+      <section id="favorites" class="min-w-0 scroll-mt-24" aria-labelledby="profile-favorites-heading">
         <div class="mb-6 flex items-baseline justify-between gap-4">
           <h2 id="profile-favorites-heading" class="font-display text-2xl font-semibold tracking-tight sm:text-3xl">Избранные места</h2>
           <span v-if="favoriteVenues.length" class="text-sm text-muted">{{ favoriteVenues.length }}</span>

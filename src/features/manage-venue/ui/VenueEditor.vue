@@ -174,12 +174,16 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
   <template v-else>
     <header class="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 sm:mb-8">
       <div class="min-w-0">
+        <NuxtLink to="/venues" class="mb-2 inline-flex min-h-11 items-center gap-2 text-sm text-muted transition-colors hover:text-white">
+          <UiIcon name="arrow-right" :size="16" class="rotate-180" />
+          Перейти в каталог
+        </NuxtLink>
         <p class="mb-2 text-sm text-muted">Кабинет заведения</p>
         <h1 class="h-display text-3xl leading-tight! wrap-anywhere! sm:text-5xl">{{ savedVenueName || "Новое место" }}</h1>
       </div>
 
       <NuxtLink :to="`/venues/${savedVenueSlug}`" target="_blank" class="btn-dark btn-dark-solid min-h-11 max-w-full whitespace-normal">
-        Открыть страницу
+        Открыть публичную страницу
         <UiIcon name="arrow-up-right" :size="16" />
         <span class="sr-only">(новая вкладка)</span>
       </NuxtLink>

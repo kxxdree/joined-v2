@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { isVenueManager, useSession, userProfilePath } from '@entities/session'
-import { useVenueCatalog, venueDashboardPath } from '@entities/venue'
+import { canManageVenue, useSession, userProfilePath } from '@entities/session'
+import { useVenueCatalog } from '@entities/venue'
 import { lockBodyScroll } from '@shared/lib'
 import { UiIcon } from '@shared/ui'
 
@@ -14,6 +14,10 @@ const scrolled = ref(false)
 const menuId = useId()
 const menuButton = ref<HTMLButtonElement>()
 const menu = ref<HTMLElement>()
+const accountOpen = ref(false)
+const accountMenuId = useId()
+const account = ref<HTMLElement>()
+const accountButton = ref<HTMLButtonElement>()
 let desktop: MediaQueryList | undefined
 let unlockScroll: (() => void) | undefined
 
@@ -24,11 +28,12 @@ const links = [
   { to: '/events', label: 'Афиша' },
   { to: '/collectives', label: 'Объединения' },
 ]
-const hasBusinessProfile = computed(() => !!user.value && isVenueManager(user.value.role))
-const profilePath = computed(() => {
-  if (!hasBusinessProfile.value) return userProfilePath(profileId.value)
+const profilePath = computed(() => userProfilePath(profileId.value))
+const venuePath = computed(() => {
   const assignment = user.value?.venueSlug
-  return venueDashboardPath(assignment ? getVenue(assignment)?.slug ?? assignment : undefined)
+  if (!assignment || !canManageVenue(user.value, assignment)) return undefined
+  const venue = getVenue(assignment)
+  if (venue) return `/venues/${encodeURIComponent(venue.slug)}`
 })
 
 const isActive = (to: string) => route.path === to || route.path.startsWith(`${to}/`)
@@ -36,6 +41,19 @@ const isActive = (to: string) => route.path === to || route.path.startsWith(`${t
 const onBreakpointChange = (event: MediaQueryListEvent) => {
   if (event.matches) open.value = false
 }
+
+const closeAccountOutside = (target: EventTarget | null) => {
+  if (target instanceof Node && !account.value?.contains(target)) accountOpen.value = false
+}
+const onPointerDown = (event: PointerEvent) => closeAccountOutside(event.target)
+
+const closeAccountWithEscape = (event: KeyboardEvent) => {
+  if (!accountOpen.value) return
+  event.stopPropagation()
+  accountOpen.value = false
+  accountButton.value?.focus()
+}
+
 const onMenuKeydown = (event: KeyboardEvent) => {
   if (!open.value) return
   if (event.key === 'Escape') {
@@ -61,15 +79,20 @@ onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true })
   desktop = window.matchMedia(props.compactOnTablet ? '(min-width: 64rem)' : '(min-width: 48rem)')
   desktop.addEventListener('change', onBreakpointChange)
+  document.addEventListener('pointerdown', onPointerDown)
 })
 onBeforeUnmount(() => {
   if (!import.meta.client) return
   window.removeEventListener('scroll', onScroll)
   desktop?.removeEventListener('change', onBreakpointChange)
+  document.removeEventListener('pointerdown', onPointerDown)
   unlockScroll?.()
 })
 
-watch(() => route.fullPath, () => { open.value = false })
+watch(() => route.fullPath, () => {
+  open.value = false
+  accountOpen.value = false
+})
 watch(open, (visible) => {
   if (!import.meta.client) return
   unlockScroll?.()
@@ -89,33 +112,59 @@ watch(open, (visible) => {
       <!-- Название без иконки, обычными буквами - как «Joined©» на главной -->
       <NuxtLink to="/" class="text-2xl font-medium tracking-[-0.04em] transition-opacity duration-300 hover:opacity-70" aria-label="Joined - на главную">Joined</NuxtLink>
 
-      <nav class="hidden items-center gap-7 text-base" :class="compactOnTablet ? 'lg:flex' : 'md:flex'" aria-label="Основная навигация">
-        <NuxtLink
-          v-for="l in links"
-          :key="l.to"
-          :to="l.to"
-          class="transition-colors"
-          :class="isActive(l.to) ? 'text-white' : 'text-white/70 hover:text-white'"
-        >
-          {{ l.label }}
-        </NuxtLink>
-        <template v-if="user">
-          <NuxtLink :to="profilePath" class="transition-colors" :class="isActive(profilePath) ? 'text-white' : 'text-white/70 hover:text-white'">Профиль</NuxtLink>
-          <button class="text-white/70 transition-colors hover:text-white" @click="logout()">Выйти</button>
-        </template>
-        <NuxtLink
-          v-else
-          to="/login"
-          class="transition-colors"
-          :class="isActive('/login') ? 'text-white' : 'text-white/70 hover:text-white'"
-        >
-          Войти
-        </NuxtLink>
-      </nav>
+      <div class="flex items-center gap-4 xl:gap-7">
+        <nav class="hidden items-center gap-4 text-base xl:gap-7" :class="compactOnTablet ? 'lg:flex' : 'md:flex'" aria-label="Основная навигация">
+          <NuxtLink
+            v-for="l in links"
+            :key="l.to"
+            :to="l.to"
+            class="transition-colors"
+            :class="isActive(l.to) ? 'text-white' : 'text-white/70 hover:text-white'"
+          >
+            {{ l.label }}
+          </NuxtLink>
+          <NuxtLink
+            v-if="!user"
+            to="/login"
+            class="transition-colors"
+            :class="isActive('/login') ? 'text-white' : 'text-white/70 hover:text-white'"
+          >
+            Войти
+          </NuxtLink>
+        </nav>
 
-      <button ref="menuButton" type="button" class="-mr-1 grid size-10 place-items-center text-white/80 transition-colors hover:text-white" :class="compactOnTablet ? 'lg:hidden' : 'md:hidden'" :aria-expanded="open" :aria-controls="open ? menuId : undefined" aria-label="Меню" @click="open = !open; menuButton?.focus()">
-        <UiIcon :name="open ? 'x' : 'menu'" :size="22" />
-      </button>
+        <div v-if="user" ref="account" class="relative" @focusout="closeAccountOutside($event.relatedTarget)" @keydown.esc="closeAccountWithEscape">
+          <button
+            ref="accountButton"
+            type="button"
+            class="flex min-h-11 items-center gap-1.5 whitespace-nowrap text-sm text-white/80 transition-colors hover:text-white sm:text-base"
+            :aria-expanded="accountOpen"
+            :aria-controls="accountOpen ? accountMenuId : undefined"
+            @click="open = false; accountOpen = !accountOpen"
+          >
+            Аккаунт
+            <UiIcon name="chevron-down" :size="16" />
+          </button>
+          <nav v-if="accountOpen" :id="accountMenuId" aria-label="Аккаунт" class="card glass-neutral absolute right-0 top-full mt-2 grid w-52 gap-1 rounded-xl p-1.5">
+            <NuxtLink :to="{ path: profilePath, hash: '#favorites' }" class="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm hover:bg-white/10" @click="accountOpen = false">
+              <UiIcon name="heart" :size="16" /> Избранное
+            </NuxtLink>
+            <NuxtLink :to="{ path: profilePath, hash: '#settings' }" class="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm hover:bg-white/10" @click="accountOpen = false">
+              <UiIcon name="settings" :size="16" /> Настройки
+            </NuxtLink>
+            <NuxtLink v-if="venuePath" :to="venuePath" class="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm hover:bg-white/10" @click="accountOpen = false">
+              <UiIcon name="pin" :size="16" /> Моё заведение
+            </NuxtLink>
+            <button type="button" class="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm text-muted hover:bg-white/10 hover:text-white" @click="accountOpen = false; logout()">
+              <UiIcon name="logout" :size="16" /> Выйти
+            </button>
+          </nav>
+        </div>
+
+        <button ref="menuButton" type="button" class="-mr-1 grid size-10 place-items-center text-white/80 transition-colors hover:text-white" :class="compactOnTablet ? 'lg:hidden' : 'md:hidden'" :aria-expanded="open" :aria-controls="open ? menuId : undefined" aria-label="Меню" @click="accountOpen = false; open = !open; menuButton?.focus()">
+          <UiIcon :name="open ? 'x' : 'menu'" :size="22" />
+        </button>
+      </div>
     </div>
 
     <!-- Подложка под мобильным меню: затемняет экран, тап вне меню закрывает его -->
@@ -142,15 +191,9 @@ watch(open, (visible) => {
             {{ l.label }}
           </NuxtLink>
 
-          <div class="mt-6 flex flex-col gap-2 px-1 pb-1">
-            <template v-if="user">
-              <NuxtLink :to="profilePath" class="py-4" :class="hasBusinessProfile ? 'btn-dark' : 'btn-primary'">Профиль</NuxtLink>
-              <button class="btn-dark py-4" @click="logout()">Выйти</button>
-            </template>
-            <template v-else>
-              <NuxtLink to="/login" class="btn-primary py-4">Войти</NuxtLink>
-              <NuxtLink to="/register" class="btn-dark py-4">Регистрация</NuxtLink>
-            </template>
+          <div v-if="!user" class="mt-6 flex flex-col gap-2 px-1 pb-1">
+            <NuxtLink to="/login" class="btn-primary py-4">Войти</NuxtLink>
+            <NuxtLink to="/register" class="btn-dark py-4">Регистрация</NuxtLink>
           </div>
         </nav>
       </div>

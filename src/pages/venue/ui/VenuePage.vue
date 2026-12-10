@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { cityName } from "@entities/city";
 import { useEventCatalog, isUpcoming } from "@entities/event";
-import { formatName, useVenueCatalog } from "@entities/venue";
+import { canManageVenue, useSession } from "@entities/session";
+import { formatName, useVenueCatalog, venueDashboardPath } from "@entities/venue";
 import { FavoriteButton } from "@features/favorites";
 import { BookingRequest } from "@features/book-table";
 import { ShareButton } from "@features/share";
@@ -16,8 +17,15 @@ import VenueMenu from "./VenueMenu.vue";
 
 const { getVenue } = useVenueCatalog();
 const { events } = useEventCatalog();
+const { user } = useSession();
 const route = useRoute();
 const venue = computed(() => getVenue(String(route.params.slug)));
+const editPath = computed(() => {
+  const assignment = user.value?.venueSlug;
+  const slug = venue.value?.slug;
+  if (!assignment || !slug || !canManageVenue(user.value, assignment)) return;
+  if (getVenue(assignment)?.slug === slug) return venueDashboardPath(slug);
+});
 const isCatalogReady = useState('venue-workspace-ready', () => false);
 watch([isCatalogReady, venue], ([ready, currentVenue]) => {
   if (ready && !currentVenue) showError({ statusCode: 404, message: "Заведение не найдено", fatal: true });
@@ -78,7 +86,13 @@ useHead(() => ({ title: venue.value ? `${venue.value.name} - Joined` : "Заве
 <template>
   <div v-if="venue">
     <section class="container-x pt-6">
-      <NuxtLink to="/venues" class="btn-dark mb-5 bg-[#222225] pl-3 hover:bg-[#303033]"><UiIcon name="chevron-left" :size="16" /> Все заведения</NuxtLink>
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
+        <NuxtLink to="/venues" class="btn-dark min-h-11 bg-[#222225] pl-3 hover:bg-[#303033]"><UiIcon name="chevron-left" :size="16" /> Все заведения</NuxtLink>
+        <NuxtLink v-if="editPath" :to="editPath" class="btn-dark btn-dark-solid min-h-11">
+          <UiIcon name="edit" :size="16" />
+          Редактировать заведение
+        </NuxtLink>
+      </div>
 
       <!-- Обложка; название и описание - в блоке под фото -->
       <article class="rim relative overflow-hidden rounded-4xl bg-ink">
