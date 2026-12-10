@@ -294,13 +294,6 @@ const dropFiles = (event: DragEvent) => {
     <p role="status" class="sr-only">{{ announcement }}</p>
 
     <template v-if="!single && images.length">
-      <div v-if="images.length > 1" class="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-muted">
-        <p>Порядок показа</p>
-        <p>
-          <span class="media-drop-hint">Потяните за значок с точками или используйте стрелки</span>
-          <span class="media-touch-hint">Используйте стрелки для сортировки</span>
-        </p>
-      </div>
       <ol ref="grid" :aria-label="label" class="media-grid" :class="{ 'media-grid--stacked': gallery || pages }">
         <li
           v-for="(card, index) in cards"
@@ -321,13 +314,13 @@ const dropFiles = (event: DragEvent) => {
           >
             <img :src="card.src" alt="" loading="lazy" decoding="async" draggable="false" @error="unavailable.add(card.src)" @load="unavailable.delete(card.src)" />
             <span v-if="unavailable.has(card.src)" class="media-unavailable"><UiIcon name="image" :size="22" />Фото недоступно</span>
-            <span v-else class="media-preview-icon"><UiIcon name="eye" :size="18" /></span>
+            <span v-else-if="!gallery && !pages" class="media-preview-icon"><UiIcon name="eye" :size="18" /></span>
           </button>
           <span class="media-position" :title="itemLabel(index)">{{ index + 1 }}</span>
           <button type="button" class="media-overlay-button media-remove" :aria-label="`Удалить — ${itemLabel(index)}`" @click="removeImage(index, $event)">
             <UiIcon name="trash" :size="16" :class="{ 'text-accent-text': !gallery && !pages }" />
           </button>
-          <div v-if="images.length > 1" class="media-card-actions">
+          <div v-if="images.length > 1" class="media-card-actions" :class="{ 'media-card-actions--overlay': gallery || pages }">
             <span
               class="media-grip"
               draggable="true"
@@ -639,6 +632,37 @@ button.media-action:hover:not(:disabled) {
 
 .media-reorder-buttons button:hover:not([aria-disabled='true']) {
   background: rgb(255 255 255 / 8%);
+}
+
+.media-card-actions--overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.media-card-actions--overlay .media-reorder-buttons,
+.media-card-actions--overlay .media-grip {
+  position: absolute;
+  border-radius: 10px;
+  background: rgb(16 16 16 / 85%);
+  pointer-events: auto;
+}
+
+.media-card-actions--overlay .media-reorder-buttons {
+  right: 5px;
+  bottom: 5px;
+}
+
+.media-card-actions--overlay .media-reorder-buttons button {
+  min-width: 44px;
+  border-radius: 10px;
+}
+
+.media-card-actions--overlay .media-grip {
+  bottom: 5px;
+  left: 5px;
+  width: 36px;
 }
 
 .media-grip,
