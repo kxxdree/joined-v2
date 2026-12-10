@@ -142,10 +142,10 @@ watch(open, (visible) => {
             :aria-controls="accountOpen ? accountMenuId : undefined"
             @click="open = false; accountOpen = !accountOpen"
           >
-            Аккаунт
+            Профиль
             <UiIcon name="chevron-down" :size="16" />
           </button>
-          <nav v-if="accountOpen" :id="accountMenuId" aria-label="Аккаунт" class="card glass-neutral absolute right-0 top-full mt-2 grid w-52 gap-1 rounded-xl p-1.5">
+          <nav v-if="accountOpen" :id="accountMenuId" aria-label="Профиль" class="card glass-neutral absolute right-0 top-full mt-2 grid w-52 gap-1 rounded-xl p-1.5">
             <NuxtLink :to="{ path: profilePath, hash: '#favorites' }" class="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm hover:bg-white/10" @click="accountOpen = false">
               <UiIcon name="heart" :size="16" /> Избранное
             </NuxtLink>
