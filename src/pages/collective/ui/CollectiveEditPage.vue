@@ -147,8 +147,7 @@ useHead({ title: 'Редактор объединения — Joined' })
         <section class="grid gap-4 p-4 sm:p-8" aria-labelledby="collective-members">
           <h2 id="collective-members" class="text-xl font-medium">Участники</h2>
           <p v-if="!form.members.length" class="text-sm text-muted">Участников пока нет</p>
-          <fieldset v-for="(member, index) in form.members" :key="index" class="min-w-0 rounded-xl bg-white/5 px-3 pt-1.5 pb-3 sm:px-4">
-            <legend class="px-1 text-sm text-muted">Участник {{ index + 1 }}</legend>
+          <fieldset v-for="(member, index) in form.members" :key="index" :aria-label="member.name.trim() || 'Участник'" class="min-w-0 rounded-xl bg-white/5 p-3 sm:px-4">
             <div class="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
               <UiEditorField label="Имя" required>
                 <input v-model="member.name" class="field" required maxlength="120">
@@ -156,7 +155,7 @@ useHead({ title: 'Редактор объединения — Joined' })
               <UiEditorField label="Ссылка на Instagram">
                 <input v-model="member.instagram" type="url" class="field" placeholder="https://www.instagram.com/…" maxlength="512">
               </UiEditorField>
-              <button type="button" class="btn-icon justify-self-end text-accent-text" :aria-label="`Удалить участника ${index + 1}`" @click="form.members.splice(index, 1)">
+              <button type="button" class="btn-icon justify-self-end text-accent-text" :aria-label="member.name.trim() ? `Удалить участника ${member.name.trim()}` : 'Удалить участника'" @click="form.members.splice(index, 1)">
                 <UiIcon name="trash" :size="16" />
               </button>
             </div>
