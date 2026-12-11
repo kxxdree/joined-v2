@@ -5,7 +5,10 @@ import UiPhoto from './UiPhoto.vue'
 import UiSectionHead from './UiSectionHead.vue'
 import UiEmpty from './UiEmpty.vue'
 
-withDefaults(defineProps<{ photos: string[]; title?: string }>(), { title: 'Интерьер и события' })
+withDefaults(defineProps<{ photos: string[]; title?: string; mobileColumns?: 2 | 3 }>(), {
+  title: 'Интерьер и события',
+  mobileColumns: 3,
+})
 
 const current = ref<number | null>(null)
 </script>
@@ -13,9 +16,8 @@ const current = ref<number | null>(null)
 <template>
   <div>
     <UiSectionHead eyebrow="Галерея" :title="title" :subtitle="`${photos.length} ${plural(photos.length, ['фото', 'фото', 'фото'])}`" />
-    <!-- Сетка как в профиле Instagram: всегда 3 колонки, вертикальные плитки 3:4, тонкие зазоры -->
     <UiEmpty v-if="!photos.length" icon="image" title="Фотографий пока нет" />
-    <div v-else class="grid grid-cols-3 gap-px">
+    <div v-else class="grid gap-px" :class="mobileColumns === 2 ? 'grid-cols-2 md:grid-cols-3' : 'grid-cols-3'">
       <button
         v-for="(src, i) in photos"
         :key="src"

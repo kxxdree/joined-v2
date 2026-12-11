@@ -116,9 +116,9 @@ const deleteEvent = async () => {
             <textarea v-model="event.description" rows="3" class="field block" placeholder="Программа вечера и что ждёт гостей" aria-required="true" />
           </EditorField>
 
-          <div class="grid gap-4 sm:grid-cols-2">
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <EditorField label="Дата" required>
-              <input v-model="event.date" type="date" class="field" aria-required="true" />
+              <input v-model="event.date" type="date" class="field block min-w-0 max-w-full" aria-required="true" />
             </EditorField>
 
             <div class="min-w-0">
@@ -149,7 +149,7 @@ const deleteEvent = async () => {
           <div class="border-t border-line pt-4">
             <h4 class="mb-3 text-sm font-medium">Афиши и фото</h4>
 
-            <EditorMedia :model-value="event.posters ?? []" label="Афиши мероприятия" @update:model-value="event.posters = $event" />
+            <EditorMedia :model-value="event.posters ?? []" label="Афиши мероприятия" gallery @update:model-value="event.posters = $event" />
           </div>
         </div>
       </div>

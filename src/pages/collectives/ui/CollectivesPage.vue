@@ -44,12 +44,7 @@ useHead({
 <template>
   <div>
     <section class="container-x pt-10 pb-8 sm:pt-16 sm:pb-10">
-      <div class="flex flex-wrap items-end justify-between gap-4">
-        <h1 class="h-display text-[clamp(1.75rem,9vw,3rem)] sm:text-6xl md:text-7xl">Объединения</h1>
-        <NuxtLink to="/collectives/connect" class="btn-dark btn-dark-solid min-h-11">
-          <UiIcon name="plus" :size="16" /> Добавить объединение
-        </NuxtLink>
-      </div>
+      <h1 class="h-display text-[clamp(1.75rem,9vw,3rem)] sm:text-6xl md:text-7xl">Объединения</h1>
       <div class="search-bar relative z-30 mt-6 flex flex-col gap-1 p-2 sm:flex-row">
         <label class="flex flex-1 items-center gap-3 px-3">
           <UiIcon name="search" class="shrink-0 text-white/60" :size="18" />
