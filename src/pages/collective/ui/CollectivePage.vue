@@ -63,9 +63,6 @@ useHead(() => ({ title: `${collective.value?.name ?? 'Объединение'} -
         <NuxtLink v-if="canEdit" :to="`/collectives/edit/${collective.slug}`" class="btn-dark btn-dark-solid min-h-11">
           <UiIcon name="edit" :size="16" /> Редактировать объединение
         </NuxtLink>
-        <NuxtLink v-else :to="{ path: '/collectives/connect', query: { collective: collective.slug } }" class="flex min-h-11 items-center rounded-lg px-3 text-sm text-muted hover:text-white">
-          Это ваше объединение?
-        </NuxtLink>
       </div>
       <article class="rim relative overflow-hidden rounded-4xl bg-ink">
         <div class="relative aspect-4/5 sm:aspect-video lg:aspect-21/9">
