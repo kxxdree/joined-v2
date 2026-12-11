@@ -132,11 +132,6 @@ onBeforeUnmount(() => { if (import.meta.client) unlock() })
         <button ref="closeButton" type="button" class="btn-icon absolute top-3 right-3 z-20 size-10 bg-[#222225] hover:bg-[#303033]" aria-label="Закрыть афишу" @click="close"><UiIcon name="x" :size="22" /></button>
 
         <article class="relative flex max-h-[calc(100dvh-6rem)] w-full max-w-6xl flex-col overflow-y-auto rounded-3xl border border-white/10 bg-[#1c191c] shadow-2xl lg:grid lg:max-h-[86dvh] lg:grid-cols-[minmax(0,1fr)_22rem] lg:overflow-hidden">
-          <header class="hidden items-center gap-3 border-b border-white/10 px-5 py-4 sm:flex lg:hidden">
-            <NuxtLink v-if="venue" :to="`/venues/${venue.slug}`" class="min-w-0 truncate pr-10 font-semibold hover:text-sand" @click="close">{{ venue.name }}</NuxtLink>
-            <span v-else class="font-semibold">Joined / Афиша</span>
-          </header>
-
           <div class="relative isolate h-[calc(100dvh-6rem)] w-full min-w-0 shrink-0 overflow-hidden bg-ink select-none sm:aspect-4/5 sm:h-auto sm:max-h-[58dvh] lg:aspect-auto lg:h-[min(82dvh,48rem)] lg:max-h-none" aria-roledescription="карусель" aria-label="Фотографии афиши" @dragstart.prevent>
             <div
               :key="event.id"
@@ -158,16 +153,15 @@ onBeforeUnmount(() => { if (import.meta.client) unlock() })
           </div>
 
           <aside ref="details" class="flex min-h-0 flex-col lg:overflow-y-auto">
-            <header class="hidden items-center gap-3 border-b border-white/10 px-6 py-5 lg:flex">
-              <div class="min-w-0"><NuxtLink v-if="venue" :to="`/venues/${venue.slug}`" class="block truncate font-semibold hover:text-sand" @click="close">{{ venue.name }}</NuxtLink></div>
-            </header>
             <div class="flex flex-1 flex-col gap-5 p-5 lg:p-6">
               <div><p class="mb-2 text-xs font-semibold tracking-wider text-accent-text uppercase">{{ event.genres.map(genreName).join(' / ') }}</p><h2 class="font-display text-2xl leading-tight font-bold wrap-break-word">{{ event.title }}</h2></div>
-              <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold"><span class="flex items-center gap-2"><UiIcon name="calendar" :size="17" class="text-accent-text" />{{ formatDate(event.date) }}</span><span class="flex items-center gap-2"><UiIcon name="clock" :size="17" class="text-accent-text" />{{ event.time }}</span></div>
-              <div v-if="venue" class="flex items-start gap-2 text-xs leading-relaxed text-muted max-sm:-mt-3 sm:order-last">
-                <UiIcon name="pin" :size="16" class="shrink-0 text-accent-text" />
-                <p class="min-w-0 wrap-break-word">
-                  <span class="sm:hidden"><NuxtLink :to="`/venues/${venue.slug}`" class="text-sm font-semibold text-soft hover:text-sand" @click="close">{{ venue.name }}</NuxtLink>{{ ", " }}</span>{{ venue.address }}
+              <div class="space-y-2">
+                <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold"><span class="flex items-center gap-2"><UiIcon name="calendar" :size="17" class="text-accent-text" />{{ formatDate(event.date) }}</span><span class="flex items-center gap-2"><UiIcon name="clock" :size="17" class="text-accent-text" />{{ event.time }}</span></div>
+                <p v-if="venue" class="flex items-start gap-2 text-xs leading-relaxed text-muted">
+                  <UiIcon name="pin" :size="16" class="shrink-0 text-accent-text" />
+                  <span class="min-w-0 wrap-break-word">
+                    <NuxtLink :to="`/venues/${venue.slug}`" class="text-sm font-semibold text-soft hover:text-sand" @click="close">{{ venue.name }}</NuxtLink>, {{ venue.address }}
+                  </span>
                 </p>
               </div>
               <p class="text-sm leading-relaxed whitespace-pre-line text-soft">{{ event.description }}</p>
