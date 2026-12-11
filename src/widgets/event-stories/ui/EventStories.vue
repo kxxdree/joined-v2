@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { getArtist } from '@entities/artist'
-import { byDateTime, EventTextPoster, minPrice, type EventItem } from '@entities/event'
+import { EventTextPoster, minPrice, type EventItem } from '@entities/event'
 import { useVenueCatalog, type Venue } from '@entities/venue'
 import { BookingRequest } from '@features/book-table'
 import { genreName } from '@shared/config'
@@ -11,9 +11,7 @@ const { getVenue } = useVenueCatalog()
 const props = defineProps<{ events: EventItem[] }>()
 const openId = defineModel<string | null>({ required: true })
 
-const orderedEvents = computed(() => [...props.events].sort(byDateTime))
-const eventIndex = computed(() => orderedEvents.value.findIndex(event => event.id === openId.value))
-const event = computed(() => orderedEvents.value[eventIndex.value])
+const event = computed(() => props.events.find(event => event.id === openId.value))
 const venue = computed(() => event.value ? getVenue(event.value.venue) : undefined)
 const images = computed(() => event.value?.posters?.length ? event.value.posters : [''])
 const photoIndex = ref(0)
@@ -26,7 +24,6 @@ const closeButton = ref<HTMLButtonElement>()
 const details = ref<HTMLElement>()
 const bookingVenue = shallowRef<Venue>()
 const bookingOpen = ref(false)
-let gesture: { id: number; x: number; y: number } | undefined
 
 const onImageError = (e: Event) => {
   const imageSrc = (e.target as HTMLImageElement).getAttribute('src')
@@ -44,10 +41,6 @@ watch(bookingOpen, async (isOpen) => {
   if (!bookingOpen.value) bookingVenue.value = undefined
 })
 
-const goEvent = (direction: number) => {
-  const nextEvent = orderedEvents.value[eventIndex.value + direction]
-  if (nextEvent) openId.value = nextEvent.id
-}
 const goPhoto = (index: number) => {
   const track = photoTrack.value
   if (!track) return
@@ -69,33 +62,10 @@ watch(photoTrack, (track, _previous, onCleanup) => {
   observer.observe(track)
   onCleanup(() => observer.disconnect())
 }, { flush: 'post' })
-// На границе карусели клавиши переходят к соседнему мероприятию.
-const step = (direction: number) => {
-  const nextPhotoIndex = photoIndex.value + direction
-  if (nextPhotoIndex >= 0 && nextPhotoIndex < images.value.length) goPhoto(nextPhotoIndex)
-  else goEvent(direction)
-}
 watch(() => event.value?.id, () => {
   photoIndex.value = 0
-  gesture = undefined
   if (details.value) details.value.scrollTop = 0
 }, { flush: 'sync' })
-
-const onPointerDown = (e: PointerEvent) => {
-  if (!e.isPrimary || e.button !== 0 || (e.target as HTMLElement).closest('button, a')) return
-  gesture = { id: e.pointerId, x: e.clientX, y: e.clientY }
-  ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
-}
-const onPointerUp = (e: PointerEvent) => {
-  const pointerStart = gesture
-  gesture = undefined
-  if (!pointerStart || pointerStart.id !== e.pointerId) return
-  const dx = e.clientX - pointerStart.x
-  const dy = e.clientY - pointerStart.y
-  if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4) return
-  const direction = dx < 0 ? 1 : -1
-  goEvent(direction)
-}
 
 const share = async () => {
   if (!event.value) return
@@ -128,8 +98,7 @@ const onKey = (e: KeyboardEvent) => {
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
     e.preventDefault()
     const direction = e.key === 'ArrowRight' ? 1 : -1
-    if (e.shiftKey) goEvent(direction)
-    else step(direction)
+    goPhoto(photoIndex.value + direction)
   }
 }
 
@@ -162,10 +131,6 @@ onBeforeUnmount(() => { if (import.meta.client) unlock() })
       <div v-if="event" ref="dialog" role="dialog" aria-modal="true" :aria-label="`Афиша: ${event.title}`" tabindex="-1" class="fixed inset-0 z-100 flex flex-col items-center justify-center gap-3 bg-black/85 px-3 py-4 backdrop-blur-xl sm:px-16 lg:px-20" @click.self="close">
         <button ref="closeButton" type="button" class="btn-icon absolute top-3 right-3 z-20 size-10 bg-[#222225] hover:bg-[#303033]" aria-label="Закрыть афишу" @click="close"><UiIcon name="x" :size="22" /></button>
 
-        <!-- Внешние стрелки всегда переключают мероприятия, внутренние — только фото. -->
-        <button v-if="eventIndex > 0" type="button" class="btn-icon absolute top-1/2 left-3 hidden size-11 -translate-y-1/2 bg-[#222225] hover:bg-[#303033] sm:grid lg:left-5" aria-label="Предыдущая афиша" @click="goEvent(-1)"><UiIcon name="chevron-left" :size="24" /></button>
-        <button v-if="eventIndex < orderedEvents.length - 1" type="button" class="btn-icon absolute top-1/2 right-3 hidden size-11 -translate-y-1/2 bg-[#222225] hover:bg-[#303033] sm:grid lg:right-5" aria-label="Следующая афиша" @click="goEvent(1)"><UiIcon name="chevron-right" :size="24" /></button>
-
         <article class="relative flex max-h-[calc(100dvh-6rem)] w-full max-w-6xl flex-col overflow-y-auto rounded-3xl border border-white/10 bg-[#1c191c] shadow-2xl lg:grid lg:max-h-[86dvh] lg:grid-cols-[minmax(0,1fr)_22rem] lg:overflow-hidden">
           <header class="hidden items-center gap-3 border-b border-white/10 px-5 py-4 sm:flex lg:hidden">
             <NuxtLink v-if="venue" :to="`/venues/${venue.slug}`" class="min-w-0 truncate pr-10 font-semibold hover:text-sand" @click="close">{{ venue.name }}</NuxtLink>
@@ -192,7 +157,7 @@ onBeforeUnmount(() => { if (import.meta.client) unlock() })
             <button v-if="photoIndex < images.length - 1" type="button" class="btn-icon absolute top-1/2 right-3 size-9 -translate-y-1/2 rounded-full bg-black/65 hover:bg-black/85" aria-label="Следующее фото" @click="goPhoto(photoIndex + 1)"><UiIcon name="chevron-right" :size="20" /></button>
           </div>
 
-          <aside ref="details" class="flex min-h-0 flex-col touch-pan-y lg:overflow-y-auto" @pointerdown="onPointerDown" @pointerup="onPointerUp" @pointercancel="gesture = undefined">
+          <aside ref="details" class="flex min-h-0 flex-col lg:overflow-y-auto">
             <header class="hidden items-center gap-3 border-b border-white/10 px-6 py-5 lg:flex">
               <div class="min-w-0"><NuxtLink v-if="venue" :to="`/venues/${venue.slug}`" class="block truncate font-semibold hover:text-sand" @click="close">{{ venue.name }}</NuxtLink></div>
             </header>
