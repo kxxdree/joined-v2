@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import type { Ref } from 'vue'
-import { UiIcon, UiLightbox } from '@shared/ui'
+import UiIcon from './UiIcon.vue'
+import UiLightbox from './UiLightbox.vue'
 
 const props = defineProps<{ label: string; single?: boolean; gallery?: boolean; pages?: boolean }>()
 const images = defineModel<string[]>({ required: true })
 
-const pendingUploads = inject<Ref<number>>('venue-editor-upload-count', ref(0))
+const pendingUploads = inject<Ref<number>>('editor-upload-count', ref(0))
 const input = ref<HTMLInputElement>()
 const grid = ref<HTMLOListElement>()
 const coverPreview = ref<HTMLButtonElement>()

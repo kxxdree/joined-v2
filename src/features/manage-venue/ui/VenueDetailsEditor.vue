@@ -3,9 +3,8 @@ import { cities } from "@entities/city";
 import { drinks, formats, type Venue } from "@entities/venue";
 import { genres } from "@shared/config";
 import { isMapPoint, parseYandexMapUrl, pointFromYandexMapUrl, type MapPoint } from "@shared/lib";
-import { UiPills, UiSelect, UiYandexMap } from "@shared/ui";
+import { UiEditorField as EditorField, UiPills, UiSelect, UiYandexMap } from "@shared/ui";
 import type { EditorSection } from "../model/content";
-import EditorField from "./EditorField.vue";
 import EditorDayHours from "./EditorDayHours.vue";
 
 defineProps<{ section: EditorSection }>();
