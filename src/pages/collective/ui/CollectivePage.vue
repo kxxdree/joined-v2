@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { getCollective } from '@entities/collective'
+import { useCollectiveCatalog } from '@entities/collective'
 import { isUpcoming, useEventCatalog } from '@entities/event'
+import { managedCollectiveSlug, useSession } from '@entities/session'
 import { ShareButton } from '@features/share'
 import { genreName } from '@shared/config'
 import { UiEmpty, UiIcon, UiPhoto, UiPhotoGallery } from '@shared/ui'
@@ -8,7 +9,10 @@ import { EventPosters } from '@widgets/event-posters'
 import { EventStories } from '@widgets/event-stories'
 
 const route = useRoute()
+const { getCollective } = useCollectiveCatalog()
+const { user } = useSession()
 const collective = computed(() => getCollective(String(route.params.slug)))
+const canEdit = computed(() => !!collective.value && collective.value.slug === managedCollectiveSlug(user.value))
 watch(collective, value => {
   if (!value) throw createError({ statusCode: 404, statusMessage: 'Объединение не найдено' })
 }, { immediate: true })
@@ -54,7 +58,12 @@ useHead(() => ({ title: `${collective.value?.name ?? 'Объединение'} -
 <template>
   <div v-if="collective">
     <section class="container-x pt-6">
-      <NuxtLink to="/collectives" class="btn-dark mb-5 bg-[#222225] pl-3 hover:bg-[#303033]"><UiIcon name="chevron-left" :size="16" /> Все объединения</NuxtLink>
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
+        <NuxtLink to="/collectives" class="btn-dark min-h-11 bg-[#222225] pl-3 hover:bg-[#303033]"><UiIcon name="chevron-left" :size="16" /> Все объединения</NuxtLink>
+        <NuxtLink v-if="canEdit" :to="`/collectives/edit/${collective.slug}`" class="btn-dark btn-dark-solid min-h-11">
+          <UiIcon name="edit" :size="16" /> Редактировать объединение
+        </NuxtLink>
+      </div>
       <article class="rim relative overflow-hidden rounded-4xl bg-ink">
         <div class="relative aspect-4/5 sm:aspect-video lg:aspect-21/9">
           <UiPhoto :src="collective.photo" :alt="collective.name" class="absolute inset-0 h-full w-full" />
@@ -92,8 +101,9 @@ useHead(() => ({ title: `${collective.value?.name ?? 'Объединение'} -
         <div class="card p-6 sm:p-8"><h2 class="mb-4 text-2xl font-medium">Об объединении</h2><p class="leading-relaxed text-soft">{{ collective.description }}</p></div>
         <div class="card p-6 sm:p-8">
           <h2 class="mb-4 text-2xl font-medium">Участники</h2>
-          <ul>
-            <li v-for="member in collective.members" :key="member.name" class="flex min-h-14 items-center justify-between gap-4 border-b border-line py-1.5 last:border-0">
+          <p v-if="!collective.members.length" class="text-muted">Участники пока не указаны</p>
+          <ul v-else>
+            <li v-for="(member, index) in collective.members" :key="index" class="flex min-h-14 items-center justify-between gap-4 border-b border-line py-1.5 last:border-0">
               <span class="min-w-0 break-words">{{ member.name }}</span>
               <a
                 v-if="member.instagram"
@@ -112,7 +122,6 @@ useHead(() => ({ title: `${collective.value?.name ?? 'Объединение'} -
       <UiPhotoGallery v-else-if="tab === 'gallery'" :photos="collective.gallery" title="Люди, музыка и события" />
       <div v-else-if="tab === 'contacts'" class="card p-6 sm:p-8">
         <h2 class="mb-4 text-2xl font-medium">Контакты</h2>
-        <p v-if="contacts.length" class="mb-6 text-soft">По вопросам выступлений и сотрудничества</p>
         <ul v-if="contacts.length" class="space-y-3 text-sm">
           <li v-for="contact in contacts" :key="contact.href"><a :href="contact.href" :target="contact.external ? '_blank' : undefined" :rel="contact.external ? 'noopener noreferrer' : undefined" class="flex w-fit items-center gap-3 break-all hover:text-sand"><span class="btn-icon size-9 shrink-0"><UiIcon :name="contact.icon" :size="16" /></span>{{ contact.name }}</a></li>
         </ul>

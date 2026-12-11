@@ -1,4 +1,4 @@
-import { canManageVenue, type Role, useSession, userProfilePath } from '@entities/session'
+import { canManageVenue, managedCollectiveSlug, type Role, useSession, userProfilePath } from '@entities/session'
 import { useVenueCatalog, venueDashboardPath } from '@entities/venue'
 
 /**
@@ -18,6 +18,10 @@ export default defineNuxtRouteMiddleware((to) => {
   const roles = to.meta.roles as Role[] | undefined
   if (roles?.length && !roles.includes(user.value.role)) {
     return abortNavigation(createError({ statusCode: 403, message: 'Недостаточно прав для просмотра этой страницы' }))
+  }
+
+  if (to.name === 'collective-editor' && to.params.slug !== managedCollectiveSlug(user.value)) {
+    return abortNavigation(createError({ statusCode: 403, message: 'Доступно управление только своим объединением' }))
   }
 
   if (to.name === 'profile') {
