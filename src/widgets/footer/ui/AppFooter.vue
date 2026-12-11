@@ -7,6 +7,7 @@ const links = [
   { to: '/collectives', label: 'Объединения' },
   { to: "/about", label: "О нас" },
   { to: "/business", label: "Бизнесу" },
+  { to: "/collectives/connect", label: "Объединениям" },
 ];
 const legal = [
   { to: "/rules", label: "Условия демоверсии" },
