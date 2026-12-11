@@ -122,7 +122,6 @@ useHead(() => ({ title: `${collective.value?.name ?? 'Объединение'} -
       <UiPhotoGallery v-else-if="tab === 'gallery'" :photos="collective.gallery" title="Люди, музыка и события" />
       <div v-else-if="tab === 'contacts'" class="card p-6 sm:p-8">
         <h2 class="mb-4 text-2xl font-medium">Контакты</h2>
-        <p v-if="contacts.length" class="mb-6 text-soft">По вопросам выступлений и сотрудничества</p>
         <ul v-if="contacts.length" class="space-y-3 text-sm">
           <li v-for="contact in contacts" :key="contact.href"><a :href="contact.href" :target="contact.external ? '_blank' : undefined" :rel="contact.external ? 'noopener noreferrer' : undefined" class="flex w-fit items-center gap-3 break-all hover:text-sand"><span class="btn-icon size-9 shrink-0"><UiIcon :name="contact.icon" :size="16" /></span>{{ contact.name }}</a></li>
         </ul>
