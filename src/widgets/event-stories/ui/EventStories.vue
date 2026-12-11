@@ -161,12 +161,17 @@ onBeforeUnmount(() => { if (import.meta.client) unlock() })
             <header class="hidden items-center gap-3 border-b border-white/10 px-6 py-5 lg:flex">
               <div class="min-w-0"><NuxtLink v-if="venue" :to="`/venues/${venue.slug}`" class="block truncate font-semibold hover:text-sand" @click="close">{{ venue.name }}</NuxtLink></div>
             </header>
-            <div class="flex-1 space-y-5 p-5 lg:p-6">
+            <div class="flex flex-1 flex-col gap-5 p-5 lg:p-6">
               <div><p class="mb-2 text-xs font-semibold tracking-wider text-accent-text uppercase">{{ event.genres.map(genreName).join(' / ') }}</p><h2 class="font-display text-2xl leading-tight font-bold wrap-break-word">{{ event.title }}</h2></div>
               <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold"><span class="flex items-center gap-2"><UiIcon name="calendar" :size="17" class="text-accent-text" />{{ formatDate(event.date) }}</span><span class="flex items-center gap-2"><UiIcon name="clock" :size="17" class="text-accent-text" />{{ event.time }}</span></div>
+              <div v-if="venue" class="flex items-start gap-2 text-xs leading-relaxed text-muted max-sm:-mt-3 sm:order-last">
+                <UiIcon name="pin" :size="16" class="shrink-0 text-accent-text" />
+                <p class="min-w-0 wrap-break-word">
+                  <span class="sm:hidden"><NuxtLink :to="`/venues/${venue.slug}`" class="text-sm font-semibold text-soft hover:text-sand" @click="close">{{ venue.name }}</NuxtLink>{{ ", " }}</span>{{ venue.address }}
+                </p>
+              </div>
               <p class="text-sm leading-relaxed whitespace-pre-line text-soft">{{ event.description }}</p>
               <p v-if="artistNames.length" class="text-sm leading-relaxed"><span class="text-muted">На сцене: </span>{{ artistNames.join(', ') }}</p>
-              <p v-if="venue" class="flex items-start gap-2 text-xs leading-relaxed text-muted"><UiIcon name="pin" :size="16" />{{ venue.address }}</p>
             </div>
             <footer class="space-y-4 border-t border-white/10 p-5 lg:p-6">
               <div class="flex items-center justify-between gap-4"><p class="text-sm text-soft">Вход<span class="ml-1 font-semibold text-white">от {{ formatPrice(minPrice(event)) }}</span></p><button type="button" class="btn-icon size-10 bg-[#282429] hover:bg-[#353036]" aria-label="Поделиться мероприятием" @click="share"><UiIcon name="share" :size="18" /></button></div>
