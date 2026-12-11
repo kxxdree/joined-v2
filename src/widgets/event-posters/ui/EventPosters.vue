@@ -4,7 +4,11 @@ import { byDateTime, EventTextPoster, type EventItem } from '@entities/event'
 import { addDays, formatDate, todayISO } from '@shared/lib'
 import { UiEmpty, UiIcon, UiPills } from '@shared/ui'
 
-const props = withDefaults(defineProps<{ events: EventItem[]; emptyText?: string }>(), { emptyText: 'В эти даты заведение работает в обычном режиме' })
+const props = withDefaults(defineProps<{
+  events: EventItem[]
+  emptyText?: string
+  compact?: boolean
+}>(), { emptyText: 'В эти даты заведение работает в обычном режиме' })
 const emit = defineEmits<{ open: [id: string] }>()
 
 const periods = [
@@ -53,7 +57,7 @@ const openEvent = (mouse: MouseEvent, id: string) => {
   <div>
     <UiPills v-model="period" :options="periods" all-label="Все даты" class="mb-7" />
 
-    <div v-if="visibleEvents.length" class="poster-grid">
+    <div v-if="visibleEvents.length" class="poster-grid" :class="{ 'poster-grid--compact': compact }">
       <div
         v-for="event in visibleEvents"
         :key="event.id"
@@ -169,6 +173,10 @@ const openEvent = (mouse: MouseEvent, id: string) => {
     grid-template-columns: minmax(0, 1fr);
   }
 
+}
+
+.poster-grid--compact {
+  gap: 1rem;
 }
 
 </style>
