@@ -43,8 +43,8 @@ const submit = async () => {
     <form class="grid gap-2.5" novalidate @submit.prevent="submit">
       <input v-model="form.email" type="email" autocomplete="email" class="field" placeholder="Email" aria-label="Email">
       <input v-model="form.password" type="password" autocomplete="current-password" class="field" placeholder="Пароль" aria-label="Пароль">
-      <p v-if="error" role="alert" class="px-1 text-sm text-accent-text">{{ error }}</p>
-      <button class="btn-primary mt-4 h-12" type="submit" :disabled="submitting">Войти</button>
+      <p v-if="error" role="alert" class="glass-error px-3 py-2.5 text-sm">{{ error }}</p>
+      <button class="btn-primary mt-4 h-12" type="submit" :disabled="submitting" :aria-busy="submitting">Войти</button>
     </form>
 
   </div>

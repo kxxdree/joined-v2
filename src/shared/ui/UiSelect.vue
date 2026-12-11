@@ -80,9 +80,9 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
         ref="listbox"
         role="listbox"
         :aria-label="label"
-        class="absolute top-full z-40 mt-2 origin-top rounded-xl p-1 shadow-[0_16px_40px_-12px_rgb(0_0_0/0.8)]"
+        class="glass-strong absolute top-full z-40 mt-2 origin-top rounded-xl p-1"
         :class="[
-          neutral ? 'border border-line bg-neutral-900' : 'bg-[#241b1a]',
+          { 'glass-neutral': neutral },
           inline ? 'left-0 w-64 max-w-[calc(100vw-2rem)]' : 'right-0 left-0 sm:left-auto sm:w-64',
         ]"
       >
@@ -92,7 +92,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
           type="button"
           role="option"
           :aria-selected="o.id === model"
-          class="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm hover:bg-white/10"
+          class="glass-option flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm"
           @click="selectOption(o.id)"
         >
           {{ o.name }}
@@ -107,7 +107,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
       :model-value="open && isSheet"
       :title="label"
       :glass="modal"
-      :panel-class="neutral ? 'glass-neutral' : modal ? '' : '[--lg-tint:rgb(26_21_22/0.92)]'"
+      :panel-class="neutral ? 'glass-neutral' : undefined"
       @update:model-value="open = $event"
     >
       <div role="listbox" class="-mx-2">
@@ -117,7 +117,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
           type="button"
           role="option"
           :aria-selected="o.id === model"
-          class="flex w-full items-center justify-between rounded-lg px-3 py-3.5 text-left text-base hover:bg-white/10"
+          class="glass-option flex w-full items-center justify-between rounded-lg px-3 py-3.5 text-left text-base"
           @click="selectOption(o.id)"
         >
           {{ o.name }}

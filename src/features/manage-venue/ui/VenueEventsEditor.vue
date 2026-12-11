@@ -71,12 +71,12 @@ const deleteEvent = async () => {
       </button>
     </div>
 
-    <div v-if="!events.length" class="flex items-center gap-3 rounded-2xl bg-white/4 p-4 text-sm text-muted">
+    <div v-if="!events.length" class="flex items-center gap-3 glass-item p-4 text-sm text-muted">
       <UiIcon name="music" :size="20" class="shrink-0" />
       Пока нет мероприятий
     </div>
 
-    <article v-for="(event, eventIndex) in events" :key="event.id" class="min-w-0 rounded-2xl border border-line bg-white/4">
+    <article v-for="(event, eventIndex) in events" :key="event.id" class="glass-item min-w-0">
       <div class="flex items-center gap-2 p-3 sm:px-4" :class="expandedId === event.id ? 'border-b border-line' : ''">
         <button
           type="button"
@@ -161,7 +161,7 @@ const deleteEvent = async () => {
       <div class="mt-6 flex flex-wrap justify-end gap-3">
         <button type="button" class="btn-dark px-5 py-3" @click="pendingDeleteId = null">Оставить</button>
 
-        <button type="button" class="btn-dark border border-white/20 bg-white/15 px-5 py-3 enabled:hover:bg-white/20" @click="deleteEvent">Удалить мероприятие</button>
+        <button type="button" class="btn-dark glass-error px-5 py-3" @click="deleteEvent">Удалить мероприятие</button>
       </div>
     </UiModal>
   </div>

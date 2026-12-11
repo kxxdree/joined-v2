@@ -18,10 +18,11 @@ const route = useRoute()
       <div
         v-for="toast in toasts"
         :key="toast.id"
-        class="card glass-neutral flex max-w-full items-center gap-3 rounded-xl px-3 py-2.5 pr-4 text-sm leading-snug font-medium text-soft sm:max-w-sm"
+        class="glass-strong flex max-w-full items-center gap-3 rounded-xl px-3 py-2.5 pr-4 text-sm leading-snug font-medium sm:max-w-sm"
+        :class="toast.kind === 'error' ? 'text-(--glass-error)' : 'text-soft'"
       >
-        <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-deep text-accent-text">
-          <UiIcon name="check" :size="16" />
+        <span class="grid size-8 shrink-0 place-items-center rounded-lg" :class="toast.kind === 'error' ? 'glass-error' : 'bg-accent-deep text-accent-text'">
+          <UiIcon :name="toast.kind === 'error' ? 'info' : 'check'" :size="16" />
         </span>
         <span class="min-w-0 wrap-anywhere">{{ toast.text }}</span>
       </div>

@@ -48,7 +48,7 @@ const onDetect = async () => {
   const id = await detect()
   if (attempt !== detection || !open.value) return
   if (id) selectCity(id)
-  push(id ? `Ваш город: ${city.value.name}` : 'Не удалось определить геолокацию')
+  push(id ? `Ваш город: ${city.value.name}` : 'Не удалось определить геолокацию', id ? 'success' : 'error')
 }
 const closeDropdown = () => {
   if (!open.value || isSheet.value) return
@@ -79,13 +79,13 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
       leave-active-class="transition duration-150"
       leave-to-class="opacity-0 scale-95"
     >
-      <div v-if="open && !isSheet" class="absolute top-full z-40 mt-2 w-64 origin-top rounded-xl bg-[#241b1a] p-1 shadow-[0_16px_40px_-12px_rgb(0_0_0/0.8)]" :class="inline ? 'left-0' : 'left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0'">
-        <button type="button" class="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-accent-text hover:bg-white/10 disabled:opacity-50" :disabled="locating" @click="onDetect">
-          <UiIcon name="locate" :size="16" />
+      <div v-if="open && !isSheet" class="glass-strong absolute top-full z-40 mt-2 w-64 origin-top rounded-xl p-1" :class="inline ? 'left-0' : 'left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0'">
+        <button type="button" class="glass-option flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-accent-text disabled:opacity-55" :disabled="locating" :aria-busy="locating" @click="onDetect">
+          <UiIcon v-if="!locating" name="locate" :size="16" />
           {{ locating ? 'Определяем…' : 'Определить автоматически' }}
         </button>
         <div class="mx-3 my-1 h-px bg-line" />
-        <label class="mb-1 flex items-center gap-2 rounded-lg bg-white/5 px-3">
+        <label class="mb-1 flex items-center gap-2 glass-item px-3">
           <UiIcon name="search" :size="16" class="shrink-0 text-muted" />
           <input
             ref="input"
@@ -102,7 +102,8 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
             v-for="cityOption in filteredCities"
             :key="cityOption.id"
             type="button"
-            class="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm hover:bg-white/10"
+            class="glass-option flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm"
+            :aria-current="cityOption.id === cityId ? 'true' : undefined"
             @click="selectCity(cityOption.id)"
           >
             {{ cityOption.name }}
@@ -114,13 +115,13 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
     </Transition>
 
     <!-- Телефон (или modal): выбор в модалке, пункты крупнее; modal (hero на главной) - лёгкое стекло (glass) -->
-    <UiModal v-if="sheet || modal" :model-value="open && isSheet" title="Город" :glass="modal" :panel-class="modal ? '' : '[--lg-tint:rgb(26_21_22/0.92)]'" @update:model-value="open = $event">
+    <UiModal v-if="sheet || modal" :model-value="open && isSheet" title="Город" :glass="modal" @update:model-value="open = $event">
       <div class="-mx-2">
-        <button type="button" class="flex w-full items-center gap-2 rounded-lg px-3 py-3.5 text-left text-base text-accent-text hover:bg-white/10 disabled:opacity-50" :disabled="locating" @click="onDetect">
-          <UiIcon name="locate" :size="18" />
+        <button type="button" class="glass-option flex w-full items-center gap-2 rounded-lg px-3 py-3.5 text-left text-base text-accent-text disabled:opacity-55" :disabled="locating" :aria-busy="locating" @click="onDetect">
+          <UiIcon v-if="!locating" name="locate" :size="18" />
           {{ locating ? 'Определяем…' : 'Определить автоматически' }}
         </button>
-        <label class="my-2 flex items-center gap-2 rounded-lg bg-white/5 px-3">
+        <label class="my-2 flex items-center gap-2 glass-item px-3">
           <UiIcon name="search" :size="18" class="shrink-0 text-muted" />
           <input
             v-model="searchQuery"
@@ -137,7 +138,8 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
             v-for="cityOption in filteredCities"
             :key="cityOption.id"
             type="button"
-            class="flex w-full items-center justify-between rounded-lg px-3 py-3.5 text-left text-base hover:bg-white/10"
+            class="glass-option flex w-full items-center justify-between rounded-lg px-3 py-3.5 text-left text-base"
+            :aria-current="cityOption.id === cityId ? 'true' : undefined"
             @click="selectCity(cityOption.id)"
           >
             {{ cityOption.name }}

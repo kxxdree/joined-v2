@@ -16,11 +16,11 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
         <NuxtLink to="/">Главная</NuxtLink>
         <NuxtLink
           :to="businessLanding.registrationTo"
-          class="business-hero-register"
+          class="btn-primary business-hero-register"
         >
           Регистрация
         </NuxtLink>
-        <NuxtLink to="/business/login" class="business-hero-login">Войти</NuxtLink>
+        <NuxtLink to="/business/login" class="btn-dark glass-on-media business-hero-login">Войти</NuxtLink>
       </nav>
       <div class="business-identity">
         <span class="business-wordmark">JOINED</span>
@@ -38,7 +38,7 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
       <BusinessFeatureSection :feature="businessFeatures.schedule">
         <div class="business-showcase business-showcase--schedule">
           <BusinessMediaTile :media="posterMedia" class="business-poster" />
-          <div class="business-tile business-agenda">
+          <div class="glass-flat business-tile business-agenda">
             <p class="business-tile-title">Мероприятия</p>
             <div v-for="event in sampleEvents" :key="event.day" class="business-event">
               <div class="business-event-date"><strong>{{ event.day }}</strong><span>декабря</span></div>
@@ -50,7 +50,7 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
       </BusinessFeatureSection>
 
       <BusinessFeatureSection :feature="businessFeatures.menu">
-        <div class="business-menu-spread">
+        <div class="glass-flat business-menu-spread">
           <figure v-for="example in menuExamples" :key="example.src" class="business-menu-example">
             <img :src="example.src" :width="example.width" :height="example.height" alt="" loading="lazy" decoding="async" />
             <figcaption>{{ example.label }}</figcaption>
@@ -60,14 +60,14 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
 
       <BusinessFeatureSection :feature="businessFeatures.booking">
         <div class="business-showcase business-showcase--booking">
-          <div class="business-tile business-booking">
+          <div class="glass-flat business-tile business-booking">
             <p class="business-tile-title">Условия бронирования</p>
-            <dl v-if="exampleVenue">
+            <dl v-if="exampleVenue" class="glass-data">
               <div><dt>Количество гостей</dt><dd>{{ exampleVenue.booking.minGuests }}–{{ exampleVenue.booking.maxGuests }}</dd></div>
               <div><dt>Депозит на гостя</dt><dd>{{ exampleVenue.booking.deposit }} ₽</dd></div>
             </dl>
           </div>
-          <div class="business-tile business-request">
+          <div class="glass-flat business-tile business-request">
             <p class="business-tile-title">Заявка на бронь</p>
             <p>Имя и телефон гостя для уточнения деталей визита.</p>
           </div>
@@ -77,14 +77,14 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
       <BusinessFeatureSection :feature="businessFeatures.about">
         <div class="business-showcase business-showcase--visit">
           <BusinessMediaTile :media="venueMedia" class="business-visit-photo" />
-          <div class="business-tile business-address">
+          <div class="glass-flat business-tile business-address">
             <p class="business-tile-title"><UiIcon name="pin" :size="20" /> Как добраться</p>
             <p v-if="exampleVenue">{{ exampleVenue.address }}</p>
             <p v-if="exampleVenue" class="business-tile-note">{{ exampleVenue.directions }}</p>
           </div>
-          <div class="business-tile business-hours">
+          <div class="glass-flat business-tile business-hours">
             <p class="business-tile-title">График работы</p>
-            <dl v-if="exampleVenue">
+            <dl v-if="exampleVenue" class="glass-data">
               <div v-for="hours in exampleVenue.hours.slice(4, 7)" :key="hours.day">
                 <dt>{{ hours.day }}</dt><dd>{{ hours.time }}</dd>
               </div>
@@ -118,10 +118,9 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
 }
 
 .business-page {
-  --business-black: #080808;
   width: 100%;
   overflow: clip;
-  background: var(--business-black);
+  background: var(--glass-ambient);
   color: var(--color-soft);
 }
 
@@ -163,15 +162,9 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
   display: inline-flex;
   align-items: center;
   min-height: clamp(48px, 4vw, 56px);
-  padding-inline: 8px;
-  color: var(--color-soft);
+  padding-inline: clamp(12px, 2vw, 24px);
   font-size: 1rem;
   font-weight: 600;
-  text-shadow: 0 1px 5px rgb(0 0 0 / 65%);
-}
-
-.business-hero-actions a:hover {
-  color: white;
 }
 
 .business-hero::after {
@@ -215,7 +208,6 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
   min-width: 0;
   padding: clamp(18px, 3.2vw, 48px);
   border-radius: var(--tile-radius);
-  background: #1d1b1b;
 }
 
 .business-tile-title {
@@ -272,7 +264,6 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
   gap: clamp(20px, 5vw, 72px);
   padding: clamp(20px, 5vw, 72px);
   border-radius: var(--tile-radius);
-  background: #211e1d;
 }
 
 .business-menu-example:nth-child(2) {
@@ -305,10 +296,6 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
   }
 }
 
-.business-poster {
-  background: #1d1b1b;
-}
-
 .business-poster :deep(img) {
   object-fit: contain;
 }
@@ -319,12 +306,10 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
   justify-content: space-between;
   gap: 4px 12px;
   padding-block: 10px;
-  border-top: 1px solid var(--color-line);
   font-size: 0.875rem;
 }
 
 .business-tile dd { font-variant-numeric: tabular-nums; }
-.business-request { background: #2b2522; }
 .business-visit-photo { grid-row: span 2; }
 
 .business-identity {

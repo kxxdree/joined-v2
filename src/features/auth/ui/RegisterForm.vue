@@ -56,8 +56,8 @@ const submit = async () => {
         <input v-model="form.agree" type="checkbox" class="mt-0.5 size-4 accent-white">
         <span>Принимаю <NuxtLink to="/rules" class="text-white underline-offset-2 hover:underline">условия демоверсии</NuxtLink> и ознакомлен с <NuxtLink to="/rules#privacy" class="text-white underline-offset-2 hover:underline">хранением данных</NuxtLink></span>
       </label>
-      <p v-if="error" role="alert" class="px-1 text-sm text-accent-text">{{ error }}</p>
-      <button class="btn-primary mt-4 h-12" type="submit" :disabled="submitting">Создать аккаунт</button>
+      <p v-if="error" role="alert" class="glass-error px-3 py-2.5 text-sm">{{ error }}</p>
+      <button class="btn-primary mt-4 h-12" type="submit" :disabled="submitting" :aria-busy="submitting">Создать аккаунт</button>
     </form>
   </div>
 </template>

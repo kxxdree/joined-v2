@@ -14,7 +14,7 @@ const share = async () => {
       push('Ссылка скопирована')
     }
   } catch (error) {
-    if (!(error instanceof DOMException && error.name === 'AbortError')) push('Не удалось поделиться ссылкой')
+    if (!(error instanceof DOMException && error.name === 'AbortError')) push('Не удалось поделиться ссылкой', 'error')
   }
 }
 </script>

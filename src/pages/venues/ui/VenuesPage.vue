@@ -138,7 +138,7 @@ useHead({ title: "Места - Joined" });
       </Transition>
 
       <!-- Мобайл: стеклянный лист -->
-      <UiModal v-model="sheetOpen" title="Фильтры" panel-class="max-sm:[--lg-tint:rgb(26_21_22/0.92)]">
+      <UiModal v-model="sheetOpen" title="Фильтры">
         <VenueFilters v-model="filters" />
         <div class="mt-8 grid grid-cols-2 gap-2">
           <button class="btn-dark py-3.5" @click="reset">Сбросить</button>
@@ -175,7 +175,7 @@ useHead({ title: "Места - Joined" });
 
 <style scoped>
 .venue-extra-filters.pill-active {
-  background: var(--color-soft);
+  background: var(--glass-selection);
   color: var(--color-ink);
 }
 .venue-extra-filters.pill-active:hover {
@@ -187,11 +187,6 @@ useHead({ title: "Места - Joined" });
   font-size: 0.875rem;
   line-height: 1.25rem;
   font-weight: 500;
-  background: #4a4a4a;
-}
-
-.venues-sort :deep(> button:hover) {
-  background: #555;
 }
 
 </style>

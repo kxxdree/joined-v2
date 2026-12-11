@@ -33,7 +33,7 @@ const upcomingEvents = computed(() => events.value
       <li v-for="{ event, venue } in upcomingEvents" :key="event.id">
         <NuxtLink
           :to="{ path: '/events', query: { event: event.id } }"
-          class="group flex h-full items-center gap-3 rounded-lg border border-line bg-[#222225]/95 p-4 transition-colors hover:border-sand/30 hover:bg-[#303033] focus-visible:outline-sand"
+          class="group glass-item glass-interactive flex h-full items-center gap-3 p-4 transition-colors"
         >
           <div class="min-w-0 flex-1">
             <time :datetime="`${event.date}T${event.time}`" class="block text-xs font-medium text-sand">

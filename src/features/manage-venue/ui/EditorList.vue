@@ -15,9 +15,9 @@ const moveLine = (index: number, direction: number) => {
 
 <template>
   <div class="space-y-3">
-    <p v-if="!lines.length" class="rounded-2xl bg-white/4 p-4 text-sm text-muted">Пока нет пунктов</p>
+    <p v-if="!lines.length" class="glass-item p-4 text-sm text-muted">Пока нет пунктов</p>
 
-    <div v-else class="rounded-2xl bg-white/4 px-3 sm:px-4">
+    <div v-else class="glass-item px-3 sm:px-4">
       <div v-for="(line, index) in lines" :key="index" class="flex flex-wrap items-start gap-2 border-b border-line py-3 last:border-b-0">
         <label class="block min-w-0 basis-full sm:flex-1 sm:basis-0">
           <span class="sr-only">{{ label }} {{ index + 1 }}</span>

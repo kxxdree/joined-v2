@@ -183,7 +183,7 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
       </NuxtLink>
     </header>
 
-    <p v-if="storageError" role="alert" class="mb-4 rounded-xl border border-line bg-white/8 p-4 text-sm text-soft">
+    <p v-if="storageError" role="alert" class="glass-error mb-4 p-4 text-sm">
       {{ storageError }}
     </p>
 
@@ -224,7 +224,7 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
             ref="errorSummary"
             tabindex="-1"
             role="alert"
-            class="scroll-mt-28 scroll-mb-6 rounded-xl border border-line bg-white/8 p-4"
+            class="glass-error scroll-mt-28 scroll-mb-6 p-4"
           >
             <h3 class="font-medium">{{ saveError ? "Изменения пока не сохранены" : "Проверьте поля перед сохранением" }}</h3>
 
@@ -274,7 +274,7 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
             <div
               role="tablist"
               aria-label="Меню заведения"
-              class="grid grid-cols-2 gap-1 rounded-xl border border-line bg-black/20 p-1 sm:inline-grid"
+              class="glass-item grid grid-cols-2 gap-1 p-1 sm:inline-grid"
             >
               <button
                 v-for="tab in menuTabs"
@@ -342,7 +342,7 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
         </div>
 
         <div class="flex flex-col gap-3 border-t border-line px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-5">
-          <p role="status" class="flex items-center gap-2 text-sm" :class="mapStatus === 'error' ? 'text-white' : 'text-muted'">
+          <p role="status" class="flex items-center gap-2 text-sm" :class="[mapStatus === 'error' ? 'text-(--glass-error)' : 'text-muted', { 'glass-loading': pendingUploads || mapStatus === 'loading' }]">
             <UiIcon v-if="!dirty && !pendingUploads && mapStatus === 'ready'" name="check" :size="17" />
             {{ saveStatus }}
           </p>
@@ -364,23 +364,6 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
 .dashboard-fields :deep(.editor-select > .pill) {
   min-width: 0;
   min-height: 2.75rem;
-  border: 1px solid rgb(255 255 255 / 0.18);
-  background-color: rgb(36 36 36);
-}
-
-.dashboard-fields :deep(.field:hover:enabled),
-.dashboard-fields :deep(.editor-select > .pill:hover) {
-  background-color: rgb(44 44 44);
-}
-
-.dashboard-fields :deep(.editor-select > .pill[aria-expanded="true"]),
-.dashboard-fields :deep(.field[aria-invalid="true"]) {
-  border-color: rgb(255 255 255 / 0.4);
-}
-
-.dashboard-fields :deep(.field:focus) {
-  border-color: rgb(255 255 255 / 0.62);
-  box-shadow: none;
 }
 
 .dashboard-fields :deep(textarea.field) {

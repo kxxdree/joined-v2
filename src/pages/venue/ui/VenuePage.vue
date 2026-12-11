@@ -87,7 +87,7 @@ useHead(() => ({ title: venue.value ? `${venue.value.name} - Joined` : "Заве
   <div v-if="venue">
     <section class="container-x pt-6">
       <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
-        <NuxtLink to="/venues" class="btn-dark min-h-11 bg-[#222225] pl-3 hover:bg-[#303033]"><UiIcon name="chevron-left" :size="16" /> Все заведения</NuxtLink>
+        <NuxtLink to="/venues" class="btn-dark min-h-11 pl-3"><UiIcon name="chevron-left" :size="16" /> Все заведения</NuxtLink>
         <NuxtLink v-if="editPath" :to="editPath" class="btn-dark btn-dark-solid min-h-11">
           <UiIcon name="edit" :size="16" />
           Редактировать заведение
@@ -95,11 +95,11 @@ useHead(() => ({ title: venue.value ? `${venue.value.name} - Joined` : "Заве
       </div>
 
       <!-- Обложка; название и описание - в блоке под фото -->
-      <article class="rim relative overflow-hidden rounded-4xl bg-ink">
+      <article class="glass-flat relative overflow-hidden rounded-4xl">
         <div class="relative aspect-4/5 sm:aspect-video lg:aspect-21/9">
           <UiPhoto :src="venue.photo" :alt="venue.name" class="absolute inset-0 h-full w-full" />
           <div class="pointer-events-none absolute inset-0 bg-black/30" />
-          <div class="pointer-events-none absolute inset-0 bg-linear-to-b from-black/10 via-transparent to-ink" />
+          <div class="pointer-events-none absolute inset-0 bg-linear-to-b from-black/10 via-transparent to-ink/75" />
         </div>
 
         <!-- Описание под фото, на чёрном - чтобы не сливалось с изображением -->
@@ -154,8 +154,7 @@ useHead(() => ({ title: venue.value ? `${venue.value.name} - Joined` : "Заве
             :aria-selected="tab === t.id"
             aria-controls="venue-tab-panel"
             :tabindex="tab === t.id ? 0 : -1"
-            class="relative flex min-h-12 shrink-0 items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold whitespace-nowrap transition-colors duration-200 focus-visible:outline-offset-[-3px] motion-reduce:transition-none sm:flex-1 sm:px-4"
-            :class="tab === t.id ? 'bg-white/6 text-white' : 'text-white/55 hover:bg-white/4 hover:text-white'"
+            class="glass-option relative flex min-h-12 shrink-0 items-center justify-center rounded-xl text-muted px-5 py-3 text-sm font-semibold whitespace-nowrap transition-colors duration-200 focus-visible:outline-offset-[-3px] motion-reduce:transition-none sm:flex-1 sm:px-4"
             @click="selectTab(t.id)"
             @keydown="onTabKeydown($event, index)"
           >
@@ -202,5 +201,5 @@ useHead(() => ({ title: venue.value ? `${venue.value.name} - Joined` : "Заве
 
     <EventStories v-model="storyId" :events="venueEvents" />
   </div>
-  <div v-else class="container-x py-16" role="status">Загружаем страницу заведения…</div>
+  <div v-else class="container-x glass-loading py-16 text-soft" role="status">Загружаем страницу заведения…</div>
 </template>

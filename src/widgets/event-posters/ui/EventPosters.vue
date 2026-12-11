@@ -57,7 +57,7 @@ const openEvent = (mouse: MouseEvent, id: string) => {
       <div
         v-for="event in visibleEvents"
         :key="event.id"
-        class="event-poster group"
+        class="event-poster rim group"
       >
         <a
           :href="`/events?event=${event.id}`"
@@ -85,7 +85,7 @@ const openEvent = (mouse: MouseEvent, id: string) => {
           </div>
         </a>
         <span class="poster-shade pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-150 group-hover:bg-black/40 group-focus-within:bg-black/40" aria-hidden="true" />
-        <span v-if="event.posters && event.posters.length > 1" class="pointer-events-none absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-1.5 text-xs font-semibold backdrop-blur-md" aria-hidden="true"><UiIcon name="image" :size="14" />{{ (photoIndexes[event.id] ?? 0) + 1 }} / {{ event.posters.length }}</span>
+        <span v-if="event.posters && event.posters.length > 1" class="pointer-events-none absolute top-3 right-3 flex items-center gap-1.5 glass-item glass-on-media rounded-full px-2.5 py-1.5 text-xs font-semibold" aria-hidden="true"><UiIcon name="image" :size="14" />{{ (photoIndexes[event.id] ?? 0) + 1 }} / {{ event.posters.length }}</span>
       </div>
     </div>
     <UiEmpty v-else icon="calendar" title="Мероприятий пока нет" :text="emptyText" />
@@ -105,9 +105,8 @@ const openEvent = (mouse: MouseEvent, id: string) => {
   display: flex;
   aspect-ratio: 3 / 5;
   overflow: hidden;
-  border: 1px solid var(--color-line);
-  border-radius: 0.5rem;
-  background: var(--color-ink);
+  border-radius: var(--glass-radius-control);
+  background: var(--glass-input);
 }
 
 .uploaded-poster {

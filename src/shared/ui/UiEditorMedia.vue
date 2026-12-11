@@ -286,7 +286,7 @@ const dropFiles = (event: DragEvent) => {
       <span class="tabular-nums">{{ progress.processed }} из {{ progress.total }}</span>
       <progress :value="progress.processed" :max="progress.total" aria-label="Обработка файлов" />
     </div>
-    <div v-if="errors.length" role="alert" class="rounded-xl border border-line bg-white/8 px-4 py-3 text-sm text-soft">
+    <div v-if="errors.length" role="alert" class="glass-error px-4 py-3 text-sm">
       <p class="font-semibold">Проверьте файлы</p>
       <ul class="mt-1 space-y-1 text-xs wrap-anywhere">
         <li v-for="(error, index) in errors" :key="index">{{ error }}</li>
@@ -431,7 +431,7 @@ button.media-action:hover:not(:disabled) {
   overflow: hidden;
   border: 1px solid var(--color-line);
   border-radius: 14px;
-  background: rgb(31 31 31);
+  background: var(--glass-control);
 }
 
 .media-cover {
@@ -453,7 +453,7 @@ button.media-action:hover:not(:disabled) {
   display: block;
   width: 100%;
   overflow: hidden;
-  background: rgb(20 20 20);
+  background: var(--glass-input);
   cursor: pointer;
 }
 
@@ -546,7 +546,7 @@ button.media-action:hover:not(:disabled) {
 .media-position {
   display: grid;
   place-items: center;
-  background: rgb(16 16 16 / 85%);
+  background: rgb(var(--glass-neutral-channels) / var(--glass-opacity-raised));
   color: white;
 }
 
@@ -587,7 +587,7 @@ button.media-action:hover:not(:disabled) {
 }
 
 .media-overlay-button:hover:not(:disabled) {
-  background: rgb(43 43 43);
+  background: var(--glass-control-hover);
 }
 
 .media-overlay-button:disabled {
@@ -646,7 +646,7 @@ button.media-action:hover:not(:disabled) {
 .media-card-actions--overlay .media-grip {
   position: absolute;
   border-radius: 10px;
-  background: rgb(16 16 16 / 85%);
+  background: rgb(var(--glass-neutral-channels) / var(--glass-opacity-raised));
   pointer-events: auto;
 }
 
@@ -698,7 +698,7 @@ button.media-action:hover:not(:disabled) {
   padding: 3px 6px 3px 14px;
   border: 1px solid var(--color-line);
   border-radius: 12px;
-  background: rgb(41 41 41);
+  background: var(--glass-control);
   color: var(--color-soft);
   font-size: 0.875rem;
 }

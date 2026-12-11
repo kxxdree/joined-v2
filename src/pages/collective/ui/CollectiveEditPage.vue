@@ -92,7 +92,7 @@ useHead({ title: 'Редактор объединения — Joined' })
 
 <template>
   <div class="mx-auto w-full max-w-[56rem] px-4 pt-8 sm:px-6 sm:pt-12 lg:pt-16">
-    <p v-if="!form" class="card glass-neutral p-6 text-soft" role="status">Загружаем данные объединения…</p>
+    <p v-if="!form" class="card glass-neutral glass-loading p-6 text-soft" role="status">Загружаем данные объединения…</p>
     <template v-else>
       <header class="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
         <div class="min-w-0">
@@ -104,7 +104,7 @@ useHead({ title: 'Редактор объединения — Joined' })
           <span class="sr-only">(новая вкладка)</span>
         </NuxtLink>
       </header>
-      <p v-if="storageError" class="mb-4 rounded-xl border border-line bg-white/8 p-4 text-sm text-soft" role="alert">
+      <p v-if="storageError" class="glass-error mb-4 p-4 text-sm" role="alert">
         Не удалось загрузить часть сохранённых данных. Проверьте содержимое карточки перед сохранением.
       </p>
 
@@ -147,7 +147,7 @@ useHead({ title: 'Редактор объединения — Joined' })
         <section class="grid gap-4 p-4 sm:p-8" aria-labelledby="collective-members">
           <h2 id="collective-members" class="text-xl font-medium">Участники</h2>
           <p v-if="!form.members.length" class="text-sm text-muted">Участников пока нет</p>
-          <fieldset v-for="(member, index) in form.members" :key="index" :aria-label="member.name.trim() || 'Участник'" class="min-w-0 rounded-xl bg-white/5 p-3 sm:px-4">
+          <fieldset v-for="(member, index) in form.members" :key="index" :aria-label="member.name.trim() || 'Участник'" class="glass-item min-w-0 p-3 sm:px-4">
             <div class="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
               <UiEditorField label="Имя" required>
                 <input v-model="member.name" class="field" required maxlength="120">
@@ -183,9 +183,9 @@ useHead({ title: 'Редактор объединения — Joined' })
         </section>
 
         <div class="grid gap-3 p-4 sm:p-8">
-          <p v-if="error" ref="errorBox" tabindex="-1" role="alert" class="rounded-xl border border-line bg-white/8 p-3 text-sm text-accent-text">{{ error }}</p>
+          <p v-if="error" ref="errorBox" tabindex="-1" role="alert" class="glass-error p-3 text-sm">{{ error }}</p>
           <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p role="status" class="text-sm text-muted">{{ pendingUploads ? 'Обрабатываем фотографии…' : dirty ? 'Есть несохранённые изменения' : 'Все изменения сохранены в этом браузере' }}</p>
+            <p role="status" class="text-sm text-muted" :class="{ 'glass-loading': pendingUploads }">{{ pendingUploads ? 'Обрабатываем фотографии…' : dirty ? 'Есть несохранённые изменения' : 'Все изменения сохранены в этом браузере' }}</p>
             <button type="submit" class="btn-primary min-h-11 text-ink" :disabled="!dirty || !!pendingUploads">Сохранить</button>
           </div>
         </div>

@@ -10,7 +10,7 @@
   --color-ink: #161316;
   --color-surface: rgb(26 21 22 / 0.75);
   --color-line: rgb(255 255 255 / 0.1);
-  --color-muted: #bababa;
+  --color-muted: #d0cace;
   --color-soft: #e6e1df;
   --color-accent: #ff6d29;
   --color-accent-hover: #ff8a52;
@@ -23,18 +23,46 @@
   --ease-liquid: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ============================================================
-   Liquid Glass - базовые параметры
-   ============================================================ */
+/* Стеклянные поверхности и состояния элементов управления. */
 :root {
-  /* тёплое дымчатое стекло - в тонах палитры (#161316 / #453027) */
-  --lg-tint: rgb(22 19 22 / 0.5);
-  --lg-blur: 24px;
-  --lg-saturate: 110%;
-  /* кромка: едва заметная волосяная линия, освещённая сверху */
-  --lg-rim: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.035) 30%, rgb(255 255 255 / 0.015) 70%, rgb(255 255 255 / 0.04));
-  --lg-sheen: linear-gradient(150deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.015) 55%, transparent);
-  --lg-shadow: inset 0 0 30px rgb(255 255 255 / 0.02), inset 0 -24px 40px -28px rgb(0 0 0 / 0.5), 0 24px 60px -24px rgb(0 0 0 / 0.8);
+  --glass-ambient:
+    radial-gradient(ellipse at 9% 0%, rgb(181 83 48 / 0.26), transparent 52%),
+    radial-gradient(ellipse at 100% 30%, rgb(113 79 135 / 0.21), transparent 50%),
+    linear-gradient(160deg, #21181b, #121013 78%);
+  --glass-channels: 30 23 30;
+  --glass-neutral-channels: 26 23 29;
+  --glass-opacity: 0.68;
+  --glass-opacity-raised: 0.90;
+  --glass-opacity-auth: 0.78;
+  --glass-opacity-fallback: 0.97;
+  --glass-blur: 10px;
+  --glass-blur-raised: 16px;
+  --glass-blur-scrim: 5px;
+  --glass-saturation: 122%;
+  --glass-edge: rgb(255 235 240 / 0.16);
+  --glass-edge-bright: rgb(255 230 222 / 0.25);
+  --glass-sheen: linear-gradient(145deg, rgb(255 236 229 / 0.10), rgb(255 240 247 / 0.03) 70%, rgb(255 180 158 / 0.05));
+  --glass-sheen-raised: linear-gradient(145deg, rgb(255 226 215 / 0.12), transparent 65%), var(--glass-sheen);
+  --glass-shadow: inset 0 1px 0 rgb(255 244 237 / 0.08), 0 16px 36px -24px rgb(0 0 0 / 0.8);
+  --glass-shadow-raised: inset 0 1px 0 rgb(255 242 231 / 0.13), 0 24px 56px -16px rgb(0 0 0 / 0.75);
+  --glass-control: rgb(255 237 242 / 0.08);
+  --glass-control-hover: rgb(255 236 239 / 0.15);
+  --glass-control-active: rgb(255 218 198 / 0.20);
+  --glass-input: rgb(10 7 11 / 0.36);
+  --glass-input-hover: rgb(10 7 11 / 0.54);
+  --glass-selection: #ffe1d1;
+  --glass-focus: #ffd0a9;
+  --glass-error: #ffb8bd;
+  --glass-error-bg: rgb(126 38 62 / 0.25);
+  --glass-error-edge: rgb(255 138 152 / 0.58);
+  --glass-scrim: rgb(12 8 13 / 0.80);
+  --glass-scrim-filtered: rgb(12 8 13 / 0.62);
+  --glass-media: rgb(21 15 22 / 0.87);
+  --glass-media-hover: rgb(42 29 40 / 0.95);
+  --glass-accent-active: #fa601a;
+  --glass-radius-control: 0.75rem;
+  --glass-radius-overlay: 1.25rem;
+  --glass-transition: 180ms;
 }
 
 /* Оба семейства используют один переменный файл Bounded. */
@@ -77,17 +105,10 @@
     @apply bg-accent text-white;
   }
 
-  input,
-  select,
-  textarea,
-  input:focus-visible,
-  select:focus-visible,
-  textarea:focus-visible {
-    outline: none;
-  }
+
 
   select option {
-    background: #1a1517;
+    background: rgb(var(--glass-neutral-channels));
   }
 
   input[type="date"]::-webkit-calendar-picker-indicator,
@@ -117,8 +138,8 @@
   }
 
   :focus-visible {
-    outline: 2px solid rgb(255 255 255 / 0.7);
-    outline-offset: 2px;
+    outline: 2px solid var(--glass-focus);
+    outline-offset: 3px;
   }
 }
 
@@ -127,38 +148,27 @@
     @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-12;
   }
 
-  /* ---------- Стеклянные поверхности ---------- */
+  /* Панели, поверхности поверх фото и всплывающие элементы. */
+  .glass,
+  .card,
+  .glass-strong,
+  .glass-flat,
+  .glass-header::before {
+    --surface-channels: var(--glass-channels);
+    --surface-opacity: var(--glass-opacity);
+    --surface-blur: var(--glass-blur);
+    --surface-sheen: var(--glass-sheen);
+    --surface-edge: var(--glass-edge);
+    --surface-shadow: var(--glass-shadow);
+    background-color: rgb(var(--surface-channels) / var(--glass-opacity-fallback));
+    background-image: var(--surface-sheen);
+    box-shadow: inset 0 0 0 1px var(--surface-edge), var(--surface-shadow);
+  }
+
   .glass,
   .card,
   .glass-strong {
     position: relative;
-    isolation: isolate;
-    background: var(--lg-sheen), var(--lg-tint);
-    -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate));
-    backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate));
-    box-shadow: var(--lg-shadow);
-  }
-
-  /* Кромка - градиентная рамка через маску. .rim можно повесить на любой элемент */
-  .rim {
-    position: relative;
-    isolation: isolate;
-  }
-  .glass::before,
-  .card::before,
-  .glass-strong::before,
-  .rim::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    border-radius: inherit;
-    padding: 1px;
-    background: var(--lg-rim);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
   }
 
   .card {
@@ -166,156 +176,281 @@
   }
 
   .glass-strong {
-    --lg-tint: rgb(26 21 22 / 0.72);
-    --lg-blur: 36px;
+    --surface-opacity: var(--glass-opacity-raised);
+    --surface-blur: var(--glass-blur-raised);
+    --surface-edge: var(--glass-edge-bright);
+    --surface-sheen: var(--glass-sheen-raised);
+    --surface-shadow: var(--glass-shadow-raised);
+    border-radius: var(--glass-radius-overlay);
   }
 
   .glass-neutral {
-    --lg-tint: rgb(18 18 18 / 0.96);
-    --lg-sheen: none;
+    --surface-channels: var(--glass-neutral-channels);
   }
 
-  /* Прозрачное объёмное стекло (вместе с .glass, лучше + .lg-refract): фон отчётливо просвечивает, только размыт.
-     Тонировка - градиент: сверху темнее под заголовок, книзу почти прозрачно.
-     Объём: блик в верхнем левом углу, светлый верхний край, внутреннее свечение и затемнение снизу,
-     кромка ловит свет с двух углов, глубокая двойная тень снаружи */
   .glass-clear {
-    --lg-tint: linear-gradient(180deg, rgb(12 9 9 / 0.15), rgb(12 9 9 / 0.04) 55%, rgb(255 255 255 / 0.03));
-    --lg-sheen:
-      radial-gradient(120% 60% at 10% -10%, rgb(255 255 255 / 0.22), transparent 55%),
-      linear-gradient(150deg, rgb(255 255 255 / 0.1), transparent 40%, rgb(255 255 255 / 0.04) 80%, rgb(255 255 255 / 0.08));
-    --lg-blur: 16px;
-    --lg-saturate: 160%;
-    --lg-refract-blur: 14px;
-    --lg-rim: linear-gradient(155deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.1) 30%, rgb(255 255 255 / 0.04) 60%, rgb(255 255 255 / 0.35));
-    --lg-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.3),
-      inset 0 0 24px rgb(255 255 255 / 0.06),
-      0 40px 90px -30px rgb(0 0 0 / 0.7),
-      0 10px 30px -10px rgb(0 0 0 / 0.4);
+    --surface-opacity: var(--glass-opacity-auth);
+    --surface-blur: var(--glass-blur-raised);
+    --surface-sheen: var(--glass-sheen-raised);
+    --surface-edge: var(--glass-edge-bright);
   }
 
-  /* Стекло модалки (UiModal glass, поверх .glass-strong): подложка заметно легче; страницу размывает слой-затемнение, текст
-     страницы под ней не читается. Блик сверху слева, тёплый отсвет снизу справа, кромка ловит свет, глубокая тень */
-  .glass-modal {
-    --lg-tint: linear-gradient(180deg, rgb(22 17 17 / 0.62), rgb(22 17 17 / 0.48) 60%, rgb(22 17 17 / 0.56));
-    --lg-blur: 44px;
-    --lg-saturate: 170%;
-    --lg-refract-blur: 36px;
-    --lg-sheen:
-      radial-gradient(90% 50% at 15% 0%, rgb(255 255 255 / 0.14), transparent 60%),
-      radial-gradient(70% 40% at 100% 100%, rgb(255 109 41 / 0.1), transparent 70%),
-      linear-gradient(160deg, rgb(255 255 255 / 0.06), transparent 40%);
-    --lg-rim: linear-gradient(155deg, rgb(255 255 255 / 0.45), rgb(255 255 255 / 0.08) 30%, rgb(255 255 255 / 0.03) 65%, rgb(255 196 163 / 0.25));
-    --lg-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.18),
-      inset 0 0 40px rgb(255 255 255 / 0.03),
-      0 40px 100px -30px rgb(0 0 0 / 0.75),
-      0 12px 32px -12px rgb(0 0 0 / 0.5);
+  .glass-header {
+    position: relative;
+    isolation: isolate;
   }
 
-  /* ---------- Кнопки ---------- */
-  /* сплошная серая заливка без рамки, небольшое скругление, обычный регистр; без теней и градиентов */
+  .glass-header::before {
+    --surface-opacity: var(--glass-opacity-raised);
+    --surface-blur: var(--glass-blur);
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .glass-scrim {
+    background-color: var(--glass-scrim);
+  }
+
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass,
+    .card,
+    .glass-strong,
+    .glass-flat,
+    .glass-header::before {
+      background-color: rgb(var(--surface-channels) / var(--surface-opacity));
+    }
+
+    .glass,
+    .card,
+    .glass-strong,
+    .glass-header::before {
+      -webkit-backdrop-filter: var(--glass-filter-override, blur(var(--surface-blur)) saturate(var(--glass-saturation)));
+      backdrop-filter: var(--glass-filter-override, blur(var(--surface-blur)) saturate(var(--glass-saturation)));
+    }
+
+    /* Для диалога достаточно размытия подложки. */
+    .glass-dialog,
+    :is(.card, .glass, .glass-strong) :is(.card, .glass) {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .glass-scrim {
+      background-color: var(--glass-scrim-filtered);
+      -webkit-backdrop-filter: var(--glass-filter-override, blur(var(--glass-blur-scrim)));
+      backdrop-filter: var(--glass-filter-override, blur(var(--glass-blur-scrim)));
+    }
+  }
+
+  .rim {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .rim::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--glass-edge);
+    pointer-events: none;
+  }
+
+  .glass-item {
+    border-radius: var(--glass-radius-control);
+    background-color: var(--glass-control);
+    box-shadow: inset 0 0 0 1px var(--glass-edge);
+  }
+
+  .glass-option {
+    transition: background-color var(--glass-transition), color var(--glass-transition);
+  }
+
+  .glass-option:hover:not(:disabled),
+  .glass-option:focus-visible,
+  .glass-interactive:hover,
+  .glass-interactive:focus-visible {
+    background-color: var(--glass-control-hover);
+  }
+
+  .glass-option:is([aria-current="page"], [aria-current="true"], [aria-selected="true"], [aria-expanded="true"]),
+  .pill[aria-expanded="true"] {
+    background-color: var(--glass-control-active);
+    color: var(--glass-selection);
+  }
+
+  .glass-data > div + div {
+    border-top: 1px solid var(--glass-edge);
+  }
+
+  .glass-error {
+    border-radius: var(--glass-radius-control);
+    background-color: var(--glass-error-bg);
+    box-shadow: inset 0 0 0 1px var(--glass-error-edge);
+    color: var(--glass-error);
+  }
+
+  .glass-loading::before,
+  button[aria-busy="true"]::before {
+    content: "";
+    display: inline-block;
+    width: 0.875rem;
+    height: 0.875rem;
+    flex: none;
+    margin-inline-end: 0.4em;
+    border: 2px solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    vertical-align: -0.1em;
+    animation: glass-spin 850ms linear infinite;
+  }
+
+  @keyframes glass-spin {
+    to { transform: rotate(1turn); }
+  }
+
+  /* Кнопки и переключатели без дополнительного размытия. */
   .btn-primary,
   .btn-dark,
   .btn-ghost,
   .pill {
-    @apply relative inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-white/10 px-4 py-2 text-sm font-semibold text-white select-none disabled:cursor-not-allowed disabled:opacity-50;
-    transition: background 0.2s, color 0.2s;
+    @apply relative inline-flex shrink-0 items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-white select-none;
   }
-  .btn-dark:hover:not(:disabled) {
-    @apply bg-white/15;
+
+  .btn-primary,
+  .btn-dark,
+  .btn-ghost,
+  .pill,
+  .btn-icon {
+    border-radius: var(--glass-radius-control);
+    background-color: var(--glass-control);
+    box-shadow: inset 0 0 0 1px var(--glass-edge), 0 5px 15px -11px rgb(0 0 0 / 0.7);
+    transition: background-color var(--glass-transition), color var(--glass-transition), box-shadow var(--glass-transition);
+  }
+
+  :is(.btn-dark, .btn-ghost, .pill, .btn-icon):not(:disabled, [aria-disabled="true"]):hover {
+    background-color: var(--glass-control-hover);
+    box-shadow: inset 0 0 0 1px var(--glass-edge-bright), 0 5px 15px -11px rgb(0 0 0 / 0.7);
+  }
+
+  :is(.btn-dark, .btn-ghost, .pill, .btn-icon):not(:disabled, [aria-disabled="true"]):active {
+    background-color: var(--glass-control-active);
   }
 
   .btn-dark-solid {
-    background-color: rgb(43 43 43);
-  }
-  .btn-dark-solid:hover:not(:disabled) {
-    background-color: rgb(55 55 55);
+    background-color: rgb(var(--glass-neutral-channels) / 0.92);
+    background-image: var(--glass-sheen);
   }
 
   .btn-load-more {
     @apply min-h-14 w-full px-8 text-base sm:w-auto;
-    background: #222225;
-  }
-  .btn-load-more:hover:not(:disabled) {
-    background: #303033;
   }
 
-  /* акцентная: сплошной оранжевый */
   .btn-primary {
-    @apply bg-accent;
+    background-color: var(--color-accent);
+    background-image: linear-gradient(150deg, rgb(255 234 217 / 0.25), transparent 72%);
+    box-shadow: inset 0 1px 0 rgb(255 244 235 / 0.44), 0 8px 20px -10px rgb(255 109 41 / 0.7);
+    color: var(--color-ink);
   }
-  .btn-primary:hover:not(:disabled) {
-    @apply bg-accent-hover;
+
+  .btn-primary:not(:disabled, [aria-disabled="true"]):hover {
+    background-color: var(--color-accent-hover);
+  }
+
+  .btn-primary:not(:disabled, [aria-disabled="true"]):active {
+    background-color: var(--glass-accent-active);
   }
 
   .btn-ghost {
-    @apply bg-transparent;
-  }
-  .btn-ghost:hover:not(:disabled) {
-    @apply bg-white/10;
+    background-color: transparent;
+    box-shadow: none;
   }
 
-  /* Фильтры: размытие фона как у кнопок лайка и «Поделиться»; выбранная - белая заливка */
   .pill {
     @apply font-medium;
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-  }
-  .pill:hover {
-    @apply bg-white/20;
-  }
-  .pill-active,
-  .pill-active:hover {
-    @apply bg-white text-ink;
   }
 
-  /* Квадратная иконка-кнопка; размытие, чтобы читалась поверх фото */
+  .pill.pill-active,
+  .pill.pill-active:hover {
+    background-color: var(--glass-selection);
+    color: var(--color-ink);
+  }
+
   .btn-icon {
-    @apply relative grid size-11 shrink-0 place-items-center rounded-lg bg-white/10 text-white disabled:cursor-not-allowed disabled:opacity-50;
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    transition: background 0.2s;
-  }
-  .btn-icon:hover:not(:disabled) {
-    @apply bg-white/20;
+    @apply relative grid size-11 shrink-0 place-items-center text-white;
   }
 
-  /* ---------- Сегментный переключатель ---------- */
-  .segmented {
-    @apply relative inline-grid auto-cols-fr grid-flow-col gap-1 rounded-lg bg-white/10 p-1;
+  .glass-on-media {
+    background-color: var(--glass-media);
   }
+
+  .glass-on-media:where(:hover, :focus-visible),
+  :is(.btn-dark, .btn-icon).glass-on-media:not(:disabled):hover {
+    background-color: var(--glass-media-hover);
+  }
+
+  :is(.btn-primary, .btn-dark, .btn-ghost, .pill, .btn-icon, .field):is(:disabled, [aria-disabled="true"]) {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .segmented {
+    @apply relative inline-grid auto-cols-fr grid-flow-col gap-1 p-1;
+    border-radius: var(--glass-radius-control);
+    background-color: var(--glass-input);
+    box-shadow: inset 0 0 0 1px var(--glass-edge);
+  }
+
   .segmented > button,
   .segmented > a {
     @apply flex items-center justify-center gap-2 rounded-md px-4 py-1.5 text-sm font-medium text-muted transition-colors hover:text-white;
   }
+
   .segmented > button[aria-pressed="true"],
   .segmented > a[aria-current="page"] {
-    @apply bg-white text-ink;
+    background-color: var(--glass-selection);
+    color: var(--color-ink);
   }
 
-  /* ---------- Поля ввода ---------- */
   .field {
-    @apply w-full rounded-lg bg-white/10 px-4 py-3 text-sm text-white placeholder:text-muted;
-    transition: background 0.2s, box-shadow 0.2s;
-  }
-  .field:hover {
-    @apply bg-white/[0.13];
-  }
-  .field:focus {
-    box-shadow: inset 0 0 0 1px rgb(255 196 163 / 0.5);
+    @apply w-full px-4 py-3 text-sm text-white placeholder:text-muted;
+    border-radius: var(--glass-radius-control);
+    background-color: var(--glass-input);
+    box-shadow: inset 0 0 0 1px var(--glass-edge);
+    transition: background-color var(--glass-transition), box-shadow var(--glass-transition);
   }
 
-  /* Строка поиска: поле + кнопки в одной серой плашке */
-  .search-bar {
-    @apply rounded-xl bg-white/10;
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
-    transition: box-shadow 0.2s;
+  .field:hover:not(:disabled),
+  .field:focus {
+    background-color: var(--glass-input-hover);
   }
+
+  .field:focus {
+    box-shadow: inset 0 0 0 1px var(--glass-focus);
+  }
+
+  .field:is([aria-invalid="true"], :user-invalid) {
+    box-shadow: inset 0 0 0 1px var(--glass-error-edge);
+  }
+
+  .search-bar {
+    @apply rounded-xl;
+    background-color: var(--glass-input);
+    background-image: var(--glass-sheen);
+    box-shadow: inset 0 0 0 1px var(--glass-edge), var(--glass-shadow);
+  }
+
   .search-bar:focus-within {
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
+    box-shadow: inset 0 0 0 1px var(--glass-focus), var(--glass-shadow);
+  }
+
+  .search-bar input:focus-visible {
+    outline-offset: -2px;
   }
 
   .label {
@@ -348,16 +483,34 @@
   }
 }
 
-/* ============================================================
-   Преломление (настоящий liquid glass) - только Chromium,
-   класс html.lg-refraction ставит плагин liquid-glass.client
-   ============================================================ */
-.lg-refraction .lg-refract {
-  -webkit-backdrop-filter: blur(var(--lg-refract-blur, 8px)) url(#lg-refract) saturate(185%) brightness(1.06);
-  backdrop-filter: blur(var(--lg-refract-blur, 8px)) url(#lg-refract) saturate(185%) brightness(1.06);
+@media (width < 40rem) {
+  :root {
+    --glass-blur: 6px;
+    --glass-blur-raised: 10px;
+    --glass-blur-scrim: 3px;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-opacity: 1;
+    --glass-opacity-raised: 1;
+    --glass-opacity-auth: 1;
+    --glass-filter-override: none;
+    --glass-scrim-filtered: var(--glass-scrim);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .glass-loading::before,
+  button[aria-busy="true"]::before {
+    animation: none;
+  }
+
   *,
   *::before,
   *::after {

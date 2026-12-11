@@ -6,8 +6,8 @@ const background = useImageAssetUrl(backgroundImage);
 </script>
 
 <template>
-  <div class="pointer-events-none fixed inset-0 -z-20 overflow-hidden bg-ink transform-[translateZ(0)]" aria-hidden="true">
-    <img :src="background" alt="" decoding="async" class="page-texture absolute inset-0 h-full w-full object-cover" />
+  <div class="pointer-events-none fixed inset-0 -z-20 overflow-hidden bg-(image:--glass-ambient)" aria-hidden="true">
+    <img :src="background" alt="" decoding="async" class="page-texture absolute inset-0 h-full w-full object-cover opacity-20" />
   </div>
 </template>
 

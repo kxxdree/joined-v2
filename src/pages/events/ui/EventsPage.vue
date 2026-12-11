@@ -208,7 +208,7 @@ useHead({ title: "Афиша - Joined" });
 
     <section class="container-x">
       <!-- Афиша-постер: крупная дата слева, события дня справа -->
-      <div v-if="eventsByDate.length" class="events-poster card p-5 sm:p-10">
+      <div v-if="eventsByDate.length" class="glass-flat rounded-card p-5 sm:p-10">
         <div class="mb-6 flex items-start justify-between gap-4 text-xs tracking-widest uppercase sm:mb-8">
           <span class="text-soft">Афиша<br />{{ city.name }}</span>
         </div>
@@ -282,7 +282,7 @@ useHead({ title: "Афиша - Joined" });
 }
 
 .event-filters :deep(.pill-active) {
-  background: var(--color-soft);
+  background: var(--glass-selection);
   color: var(--color-ink);
 }
 
@@ -305,11 +305,5 @@ useHead({ title: "Афиша - Joined" });
   .event-filters :deep(.pill) {
     transition: none;
   }
-}
-
-.event-filters.glass,
-.events-poster {
-  --lg-tint: rgb(22 19 22 / 0.2);
-  --lg-blur: 8px;
 }
 </style>

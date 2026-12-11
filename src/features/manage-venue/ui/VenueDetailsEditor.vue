@@ -161,7 +161,7 @@ onBeforeUnmount(() => emit("mapStatus", "ready"));
         v-if="mapLinkError || resolvingMapLink"
         :id="mapLinkHintId"
         class="mt-2 text-sm"
-        :class="mapLinkError ? 'text-white' : 'text-muted'"
+        :class="mapLinkError ? 'text-(--glass-error)' : 'glass-loading text-muted'"
         aria-live="polite"
       >
         {{ mapLinkError || "Определяем точку…" }}

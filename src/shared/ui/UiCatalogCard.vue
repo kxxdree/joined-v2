@@ -22,7 +22,7 @@ const titleId = useId()
     <NuxtLink
       :to="to"
       :aria-labelledby="titleId"
-      class="catalog-cover group relative isolate flex flex-col justify-end rounded-lg focus-visible:outline-sand"
+      class="catalog-cover rim group relative isolate flex flex-col justify-end rounded-lg focus-visible:outline-sand"
       :class="[
         variant === 'portrait' ? 'aspect-3/4 focus-visible:outline-offset-3' : 'aspect-4/3',
         $slots.actions ? 'pt-14' : 'pt-5',
@@ -60,7 +60,7 @@ const titleId = useId()
         </div>
         <span
           v-if="variant === 'portrait'"
-          class="grid size-10 shrink-0 place-items-center rounded-lg bg-ink/75 text-accent-text group-hover:bg-ink/95 group-hover:text-sand group-focus-visible:bg-ink/95 group-focus-visible:text-sand group-active:bg-ink motion-safe:transition-colors sm:size-8 lg:size-10"
+          class="glass-item glass-on-media grid size-10 shrink-0 place-items-center text-accent-text group-hover:text-sand group-focus-visible:text-sand motion-safe:transition-colors sm:size-8 lg:size-10"
         >
           <UiIcon name="arrow-up-right" :size="20" />
         </span>
@@ -78,11 +78,11 @@ const titleId = useId()
 }
 
 .catalog-cover-caption {
-  background: linear-gradient(to top, rgb(0 0 0 / 94%), rgb(0 0 0 / 83%) calc(100% - 2.25rem), transparent);
+  background: linear-gradient(to top, rgb(var(--glass-channels) / 0.99), rgb(var(--glass-channels) / 0.92) calc(100% - 2.25rem), transparent);
 }
 
 .catalog-cover-caption--portrait {
-  background: linear-gradient(to top, rgb(0 0 0 / 94%), rgb(0 0 0 / 82%) var(--catalog-caption-dark-stop, 42%), transparent);
+  background: linear-gradient(to top, rgb(var(--glass-channels) / 0.99), rgb(var(--glass-channels) / 0.92) var(--catalog-caption-dark-stop, 42%), transparent);
 }
 
 .catalog-cover-caption--with-eyebrow {

@@ -59,16 +59,16 @@ useHead(() => ({ title: `${collective.value?.name ?? 'Объединение'} -
   <div v-if="collective">
     <section class="container-x pt-6">
       <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
-        <NuxtLink to="/collectives" class="btn-dark min-h-11 bg-[#222225] pl-3 hover:bg-[#303033]"><UiIcon name="chevron-left" :size="16" /> Все объединения</NuxtLink>
+        <NuxtLink to="/collectives" class="btn-dark min-h-11 pl-3"><UiIcon name="chevron-left" :size="16" /> Все объединения</NuxtLink>
         <NuxtLink v-if="canEdit" :to="`/collectives/edit/${collective.slug}`" class="btn-dark btn-dark-solid min-h-11">
           <UiIcon name="edit" :size="16" /> Редактировать объединение
         </NuxtLink>
       </div>
-      <article class="rim relative overflow-hidden rounded-4xl bg-ink">
+      <article class="glass-flat relative overflow-hidden rounded-4xl">
         <div class="relative aspect-4/5 sm:aspect-video lg:aspect-21/9">
           <UiPhoto :src="collective.photo" :alt="collective.name" class="absolute inset-0 h-full w-full" />
           <div class="pointer-events-none absolute inset-0 bg-black/30" />
-          <div class="pointer-events-none absolute inset-0 bg-linear-to-b from-black/10 via-transparent to-ink" />
+          <div class="pointer-events-none absolute inset-0 bg-linear-to-b from-black/10 via-transparent to-ink/75" />
         </div>
         <div class="p-6 sm:px-10 sm:pb-10 lg:px-14">
           <div class="flex items-start justify-between gap-4">
@@ -87,8 +87,8 @@ useHead(() => ({ title: `${collective.value?.name ?? 'Объединение'} -
       <div class="card overflow-hidden rounded-2xl">
         <div ref="tabTrack" role="tablist" aria-label="Разделы объединения" class="relative flex gap-1 overflow-x-auto overscroll-x-contain p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <button v-for="(item, index) in tabs" :id="`collective-tab-${item.id}`" :key="item.id" type="button" role="tab" :aria-selected="tab === item.id" aria-controls="collective-tab-panel" :tabindex="tab === item.id ? 0 : -1"
-            class="relative flex min-h-12 shrink-0 items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold whitespace-nowrap transition-colors duration-200 focus-visible:outline-offset-[-3px] motion-reduce:transition-none sm:flex-1 sm:px-4"
-            :class="tab === item.id ? 'bg-white/6 text-white' : 'text-white/55 hover:bg-white/4 hover:text-white'" @click="selectTab(item.id)" @keydown="onTabKeydown($event, index)">{{ item.name }}</button>
+            class="glass-option relative flex min-h-12 shrink-0 items-center justify-center rounded-xl text-muted px-5 py-3 text-sm font-semibold whitespace-nowrap transition-colors duration-200 focus-visible:outline-offset-[-3px] motion-reduce:transition-none sm:flex-1 sm:px-4"
+            @click="selectTab(item.id)" @keydown="onTabKeydown($event, index)">{{ item.name }}</button>
         </div>
       </div>
     </nav>

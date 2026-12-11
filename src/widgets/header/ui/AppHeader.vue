@@ -103,32 +103,29 @@ watch(open, (visible) => {
 
 <template>
   <header class="sticky top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4" @keydown="onMenuKeydown">
-    <!-- Минималистичная шапка: название слева, ссылки простым текстом справа, без кнопок и капсулы.
-         Над первым экраном без фона; при прокрутке - лёгкая тёмная размытая подложка, чтобы текст читался.
-         Высота и отступы прежние (h-16 + pt-3/sm:pt-4): страницы, заезжающие под шапку, сдвинуты ровно на неё -->
     <div
-      class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 rounded-2xl px-4 transition-[background-color,backdrop-filter] duration-500 sm:px-5"
-      :class="scrolled ? 'bg-ink/60 backdrop-blur-xl' : ''"
+      class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 rounded-2xl px-4 sm:px-5"
+      :class="{ 'glass-header': scrolled || route.path !== '/' }"
     >
       <!-- Название без иконки, обычными буквами - как «Joined©» на главной -->
       <NuxtLink to="/" class="text-2xl font-medium tracking-[-0.04em] transition-opacity duration-300 hover:opacity-70" aria-label="Joined - на главную">Joined</NuxtLink>
 
-      <div class="flex items-center gap-4 xl:gap-7">
-        <nav class="hidden items-center gap-4 text-base xl:gap-7" :class="compactOnTablet ? 'lg:flex' : 'md:flex'" aria-label="Основная навигация">
+      <div class="flex items-center gap-4 xl:gap-5">
+        <nav class="hidden items-center gap-1 text-sm lg:text-base xl:gap-2" :class="compactOnTablet ? 'lg:flex' : 'md:flex'" aria-label="Основная навигация">
           <NuxtLink
             v-for="l in links"
             :key="l.to"
             :to="l.to"
-            class="transition-colors"
-            :class="isActive(l.to) ? 'text-white' : 'text-white/70 hover:text-white'"
+            class="glass-option whitespace-nowrap rounded-lg px-2 py-2 text-soft hover:text-white"
+            :aria-current="isActive(l.to) ? 'page' : undefined"
           >
             {{ l.label }}
           </NuxtLink>
           <NuxtLink
             v-if="!user"
             to="/login"
-            class="transition-colors"
-            :class="isActive('/login') ? 'text-white' : 'text-white/70 hover:text-white'"
+            class="glass-option rounded-lg px-2 py-2 text-soft hover:text-white"
+            :aria-current="isActive('/login') ? 'page' : undefined"
           >
             Войти
           </NuxtLink>
@@ -138,7 +135,7 @@ watch(open, (visible) => {
           <button
             ref="accountButton"
             type="button"
-            class="flex min-h-11 items-center gap-1.5 whitespace-nowrap text-sm text-white/80 transition-colors hover:text-white sm:text-base"
+            class="glass-option flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-sm text-soft hover:text-white sm:text-base"
             :aria-expanded="accountOpen"
             :aria-controls="accountOpen ? accountMenuId : undefined"
             @click="open = false; accountOpen = !accountOpen"
@@ -150,28 +147,28 @@ watch(open, (visible) => {
             v-if="accountOpen"
             :id="accountMenuId"
             aria-label="Профиль"
-            class="card glass-neutral absolute -right-13 top-full mt-2 grid w-52 gap-1 rounded-xl p-1.5"
+            class="glass-strong absolute -right-13 top-full mt-2 grid w-52 gap-1 rounded-xl p-1.5"
             :class="compactOnTablet ? 'lg:right-0' : 'md:right-0'"
           >
-            <NuxtLink :to="{ path: profilePath, hash: '#favorites' }" class="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm hover:bg-white/10" @click="accountOpen = false">
+            <NuxtLink :to="{ path: profilePath, hash: '#favorites' }" class="glass-option flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm" @click="accountOpen = false">
               <UiIcon name="heart" :size="16" /> Избранное
             </NuxtLink>
-            <NuxtLink :to="{ path: profilePath, hash: '#settings' }" class="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm hover:bg-white/10" @click="accountOpen = false">
+            <NuxtLink :to="{ path: profilePath, hash: '#settings' }" class="glass-option flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm" @click="accountOpen = false">
               <UiIcon name="settings" :size="16" /> Настройки
             </NuxtLink>
-            <NuxtLink v-if="venuePath" :to="venuePath" class="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm hover:bg-white/10" @click="accountOpen = false">
+            <NuxtLink v-if="venuePath" :to="venuePath" class="glass-option flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm" @click="accountOpen = false">
               <UiIcon name="pin" :size="16" /> Моё заведение
             </NuxtLink>
-            <NuxtLink v-if="collectiveSlug" :to="`/collectives/${collectiveSlug}`" class="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm hover:bg-white/10" @click="accountOpen = false">
+            <NuxtLink v-if="collectiveSlug" :to="`/collectives/${collectiveSlug}`" class="glass-option flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm" @click="accountOpen = false">
               <UiIcon name="users" :size="16" /> Моё объединение
             </NuxtLink>
-            <button type="button" class="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm text-muted hover:bg-white/10 hover:text-white" @click="accountOpen = false; logout()">
+            <button type="button" class="glass-option flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm text-muted hover:text-white" @click="accountOpen = false; logout()">
               <UiIcon name="logout" :size="16" /> Выйти
             </button>
           </nav>
         </div>
 
-        <button ref="menuButton" type="button" class="-mr-1 grid size-10 place-items-center text-white/80 transition-colors hover:text-white" :class="compactOnTablet ? 'lg:hidden' : 'md:hidden'" :aria-expanded="open" :aria-controls="open ? menuId : undefined" aria-label="Меню" @click="accountOpen = false; open = !open; menuButton?.focus()">
+        <button ref="menuButton" type="button" class="glass-option -mr-1 grid size-10 place-items-center rounded-lg text-soft hover:text-white" :class="compactOnTablet ? 'lg:hidden' : 'md:hidden'" :aria-expanded="open" :aria-controls="open ? menuId : undefined" aria-label="Меню" @click="accountOpen = false; open = !open; menuButton?.focus()">
           <UiIcon :name="open ? 'x' : 'menu'" :size="22" />
         </button>
       </div>
@@ -179,7 +176,7 @@ watch(open, (visible) => {
 
     <!-- Подложка под мобильным меню: затемняет экран, тап вне меню закрывает его -->
     <Transition enter-active-class="transition duration-300" enter-from-class="opacity-0" leave-active-class="transition duration-200" leave-to-class="opacity-0">
-      <div v-if="open" class="fixed inset-0 -z-10 bg-black/60 backdrop-blur-sm" :class="compactOnTablet ? 'lg:hidden' : 'md:hidden'" aria-hidden="true" @click="open = false" />
+      <div v-if="open" class="glass-scrim fixed inset-0 -z-10" :class="compactOnTablet ? 'lg:hidden' : 'md:hidden'" aria-hidden="true" @click="open = false" />
     </Transition>
 
     <!-- Мобильное меню: стеклянный лист -->
@@ -195,8 +192,8 @@ watch(open, (visible) => {
             v-for="l in links"
             :key="l.to"
             :to="l.to"
-            class="flex items-center rounded-lg px-4 py-3.5 text-xl font-medium tracking-tight transition-colors"
-            :class="isActive(l.to) ? 'bg-soft text-ink' : 'text-white/75 hover:bg-white/10'"
+            class="glass-option flex items-center rounded-lg px-4 py-3.5 text-xl font-medium tracking-tight text-soft"
+            :aria-current="isActive(l.to) ? 'page' : undefined"
           >
             {{ l.label }}
           </NuxtLink>

@@ -40,9 +40,9 @@ const socialUrl = (account: string, platform: 'telegram' | 'instagram') => {
           <span class="text-soft">График<br />работы</span>
           <span class="text-right text-sm tracking-normal normal-case">{{ venue.name }}</span>
         </div>
-        <dl>
-          <div v-for="(h, i) in venue.hours" :key="h.day" class="flex items-center justify-between gap-4 border-t border-line py-2.5">
-            <dt class="h-display text-4xl leading-[0.85] uppercase" :class="i === todayWeekdayIndex ? 'text-sand' : ''">{{ h.day }}</dt>
+        <dl class="glass-data glass-item px-3 sm:px-4">
+          <div v-for="(h, i) in venue.hours" :key="h.day" class="flex items-center justify-between gap-4 py-2.5">
+            <dt class="h-display text-3xl sm:text-4xl leading-[0.85] uppercase" :class="i === todayWeekdayIndex ? 'text-sand' : ''">{{ h.day }}</dt>
             <dd class="text-right">
               <span v-if="i === todayWeekdayIndex" class="block text-xs tracking-widest text-accent-text uppercase">сегодня</span>
               <span class="text-sm tracking-wider uppercase tabular-nums" :class="i === todayWeekdayIndex ? '' : 'text-soft'">{{ h.time }}</span>

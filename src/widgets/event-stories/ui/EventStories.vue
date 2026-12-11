@@ -108,7 +108,7 @@ const share = async () => {
       push('Ссылка на мероприятие скопирована')
     }
   } catch (error) {
-    if (!(error instanceof DOMException && error.name === 'AbortError')) push('Не удалось поделиться ссылкой')
+    if (!(error instanceof DOMException && error.name === 'AbortError')) push('Не удалось поделиться ссылкой', 'error')
   }
 }
 
@@ -159,7 +159,7 @@ onBeforeUnmount(() => { if (import.meta.client) unlock() })
 <template>
   <Teleport to="body">
     <Transition enter-active-class="transition duration-200 motion-reduce:transition-none" enter-from-class="opacity-0" leave-active-class="transition duration-150 motion-reduce:transition-none" leave-to-class="opacity-0">
-      <div v-if="event" ref="dialog" role="dialog" aria-modal="true" :aria-label="`Афиша: ${event.title}`" tabindex="-1" class="fixed inset-0 z-100 flex flex-col items-center justify-center gap-3 bg-black/85 px-3 py-4 backdrop-blur-xl sm:px-16 lg:px-20" @click.self="close">
+      <div v-if="event" ref="dialog" role="dialog" aria-modal="true" :aria-label="`Афиша: ${event.title}`" tabindex="-1" class="glass-scrim fixed inset-0 z-100 flex flex-col items-center justify-center gap-3 px-3 py-4 sm:px-16 lg:px-20" @click.self="close">
         <button ref="closeButton" type="button" class="btn-icon absolute top-3 right-3 z-20 size-10 bg-[#222225] hover:bg-[#303033]" aria-label="Закрыть афишу" @click="close"><UiIcon name="x" :size="22" /></button>
 
         <!-- Внешние стрелки всегда переключают мероприятия, внутренние — только фото. -->
@@ -187,7 +187,7 @@ onBeforeUnmount(() => { if (import.meta.client) unlock() })
                 </template>
               </div>
             </div>
-            <span v-if="images.length > 1" class="pointer-events-none absolute top-4 left-4 rounded-full border border-white/10 bg-black/65 px-3 py-1.5 text-xs font-semibold tabular-nums backdrop-blur-md">{{ photoIndex + 1 }} / {{ images.length }}</span>
+            <span v-if="images.length > 1" class="pointer-events-none absolute top-4 left-4 glass-item glass-on-media rounded-full px-3 py-1.5 text-xs font-semibold tabular-nums">{{ photoIndex + 1 }} / {{ images.length }}</span>
             <button v-if="photoIndex > 0" type="button" class="btn-icon absolute top-1/2 left-3 size-9 -translate-y-1/2 rounded-full bg-black/65 hover:bg-black/85" aria-label="Предыдущее фото" @click="goPhoto(photoIndex - 1)"><UiIcon name="chevron-left" :size="20" /></button>
             <button v-if="photoIndex < images.length - 1" type="button" class="btn-icon absolute top-1/2 right-3 size-9 -translate-y-1/2 rounded-full bg-black/65 hover:bg-black/85" aria-label="Следующее фото" @click="goPhoto(photoIndex + 1)"><UiIcon name="chevron-right" :size="20" /></button>
           </div>

@@ -17,7 +17,7 @@ const modes = [
       <div class="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-b from-transparent to-ink" />
     </div>
 
-    <div class="glass glass-clear lg-refract w-full max-w-md min-w-0 rounded-[2.5rem] p-6 sm:p-8">
+    <div class="glass glass-clear w-full max-w-md min-w-0 rounded-[2.5rem] p-6 sm:p-8">
       <!-- Шапка: назад, переключатель «Вход | Регистрация», закрыть -->
       <div class="mb-8 flex items-center justify-between gap-2">
         <NuxtLink to="/" class="btn-icon size-9 bg-transparent" aria-label="Назад на главную"><UiIcon name="chevron-left" :size="20" /></NuxtLink>

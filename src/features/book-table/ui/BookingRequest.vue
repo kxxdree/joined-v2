@@ -62,7 +62,7 @@ const submit = () => {
         <span class="label">Номер телефона</span>
         <UiRussianPhoneInput v-model="form.phone" name="phone" autocomplete="off" class="field text-base" required :aria-invalid="!!error || undefined" aria-describedby="booking-request-description booking-request-error" />
       </label>
-      <p v-if="error" id="booking-request-error" role="alert" class="text-sm text-accent-text">{{ error }}</p>
+      <p v-if="error" id="booking-request-error" role="alert" class="glass-error px-3 py-2.5 text-sm">{{ error }}</p>
       <button type="submit" class="btn-primary w-full py-3.5">Проверить данные</button>
       <p v-if="notice" role="status" class="text-sm text-soft">{{ notice }}</p>
     </form>

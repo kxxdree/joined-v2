@@ -79,8 +79,8 @@ onBeforeUnmount(() => { if (import.meta.client && current.value !== null) unlock
 <template>
   <Teleport to="body">
     <Transition enter-active-class="transition-opacity duration-200 motion-reduce:transition-none" enter-from-class="opacity-0" leave-active-class="transition-opacity duration-150 motion-reduce:transition-none" leave-to-class="opacity-0">
-      <div v-if="current !== null" ref="dialog" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/85" role="dialog" aria-modal="true" :aria-label="label" @click.self="close">
-        <button ref="closeButton" type="button" class="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] z-10 grid size-11 place-items-center rounded-full bg-black/70 text-white/90 hover:text-white" aria-label="Закрыть" @click="close">
+      <div v-if="current !== null" ref="dialog" class="glass-scrim fixed inset-0 z-[100] flex items-center justify-center" role="dialog" aria-modal="true" :aria-label="label" @click.self="close">
+        <button ref="closeButton" type="button" class="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] z-10 btn-icon glass-on-media rounded-full" aria-label="Закрыть" @click="close">
           <UiIcon name="x" :size="26" />
         </button>
 
@@ -115,7 +115,7 @@ onBeforeUnmount(() => { if (import.meta.client && current.value !== null) unlock
             <UiIcon name="chevron-right" :size="16" />
           </button>
 
-          <span v-if="photos.length > 1" class="pointer-events-none absolute top-3 right-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white tabular-nums">
+          <span v-if="photos.length > 1" class="pointer-events-none absolute top-3 right-3 glass-item glass-on-media rounded-full px-2.5 py-1 text-xs font-medium text-white tabular-nums">
             {{ current + 1 }}/{{ photos.length }}
           </span>
         </div>

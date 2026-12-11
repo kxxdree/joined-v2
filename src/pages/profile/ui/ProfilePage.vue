@@ -68,7 +68,7 @@ useHead({ title: "Профиль - Joined" });
               :aria-invalid="!!errors.name || undefined"
               :aria-describedby="errors.name ? 'profile-name-error' : undefined"
             />
-            <span v-if="errors.name" id="profile-name-error" role="alert" class="mt-2 block text-xs text-accent-text">{{ errors.name }}</span>
+            <span v-if="errors.name" id="profile-name-error" role="alert" class="mt-2 block text-xs text-(--glass-error)">{{ errors.name }}</span>
           </label>
           <label>
             <span class="label">Номер телефона</span>
@@ -79,7 +79,7 @@ useHead({ title: "Профиль - Joined" });
               :aria-invalid="!!errors.phone || undefined"
               :aria-describedby="errors.phone ? 'profile-phone-error' : undefined"
             />
-            <span v-if="errors.phone" id="profile-phone-error" role="alert" class="mt-2 block text-xs text-accent-text">{{ errors.phone }}</span>
+            <span v-if="errors.phone" id="profile-phone-error" role="alert" class="mt-2 block text-xs text-(--glass-error)">{{ errors.phone }}</span>
           </label>
           <label>
             <span class="label">Email</span>
@@ -95,7 +95,7 @@ useHead({ title: "Профиль - Joined" });
               :aria-invalid="!!errors.email || undefined"
               :aria-describedby="errors.email ? 'profile-email-error' : undefined"
             />
-            <span v-if="errors.email" id="profile-email-error" role="alert" class="mt-2 block text-xs text-accent-text">{{ errors.email }}</span>
+            <span v-if="errors.email" id="profile-email-error" role="alert" class="mt-2 block text-xs text-(--glass-error)">{{ errors.email }}</span>
           </label>
           <div class="grid gap-2 border-t border-line pt-5">
             <button type="submit" class="btn-primary w-full py-3.5 disabled:cursor-default disabled:opacity-40" :disabled="!dirty">Сохранить изменения</button>
@@ -114,7 +114,7 @@ useHead({ title: "Профиль - Joined" });
           <div v-for="venue in favoriteVenues" :key="venue.slug" class="min-w-0">
             <VenueCard :venue="venue" variant="guide">
               <template #actions>
-                <FavoriteButton kind="venues" :id="venue.slug" class="size-10 bg-black/60 backdrop-blur-md" />
+                <FavoriteButton kind="venues" :id="venue.slug" class="size-10 glass-on-media" />
               </template>
             </VenueCard>
             <p class="mt-2 text-xs text-muted">{{ cityName(venue.city) }}</p>

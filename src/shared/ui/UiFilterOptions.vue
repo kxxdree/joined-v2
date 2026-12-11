@@ -59,10 +59,6 @@ watch(open, async (isOpen) => {
 </template>
 
 <style scoped>
-.filter-options.glass {
-  --lg-tint: rgb(22 19 22 / 0.2);
-  --lg-blur: 8px;
-}
 .filter-label {
   color: var(--color-muted);
   font-size: 0.625rem;
@@ -75,7 +71,7 @@ watch(open, async (isOpen) => {
   white-space: nowrap;
 }
 .filter-options :deep(.pill-active) {
-  background: var(--color-soft);
+  background: var(--glass-selection);
   color: var(--color-ink);
 }
 .filter-options :deep(.pill-active:hover) {

@@ -69,7 +69,7 @@ useHead(() => ({ title: `${title.value} — Joined` }))
         <UiEditorField label="Email для ответа" required>
           <input v-model.trim="form.email" type="email" class="field" autocomplete="email" required maxlength="254">
         </UiEditorField>
-        <p v-if="error" role="alert" class="text-sm text-accent-text">{{ error }}</p>
+        <p v-if="error" role="alert" class="glass-error px-3 py-2.5 text-sm">{{ error }}</p>
         <button type="submit" class="btn-primary min-h-11 text-ink">Подготовить заявку</button>
       </form>
 

@@ -31,7 +31,7 @@ const model = defineModel<VenueFilterState>({ required: true })
   min-height: 2.75rem;
 }
 .venue-filter-options :deep(.pill-active) {
-  background: var(--color-soft);
+  background: var(--glass-selection);
   color: var(--color-ink);
 }
 .venue-filter-options :deep(.pill-active:hover) {

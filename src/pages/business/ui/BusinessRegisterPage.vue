@@ -47,24 +47,24 @@ const editRequest = async () => {
     <form v-if="!details" class="grid gap-4" @submit.prevent="prepareRequest">
       <label>
         <span class="label">Название заведения</span>
-        <input ref="venueInput" v-model.trim="form.venue" class="field focus-visible:ring-2 focus-visible:ring-sand" name="venue" autocomplete="organization" required minlength="2" maxlength="120" />
+        <input ref="venueInput" v-model.trim="form.venue" class="field" name="venue" autocomplete="organization" required minlength="2" maxlength="120" />
       </label>
       <label>
         <span class="label">Город</span>
-        <input v-model.trim="form.city" class="field focus-visible:ring-2 focus-visible:ring-sand" name="city" autocomplete="address-level2" required minlength="2" maxlength="80" />
+        <input v-model.trim="form.city" class="field" name="city" autocomplete="address-level2" required minlength="2" maxlength="80" />
       </label>
       <label>
         <span class="label">Email для ответа</span>
-        <input v-model.trim="form.email" class="field focus-visible:ring-2 focus-visible:ring-sand" name="email" type="email" autocomplete="email" required maxlength="254" />
+        <input v-model.trim="form.email" class="field" name="email" type="email" autocomplete="email" required maxlength="254" />
       </label>
-      <p v-if="error" role="alert" class="text-sm text-accent-text">{{ error }}</p>
+      <p v-if="error" role="alert" class="glass-error px-3 py-2.5 text-sm">{{ error }}</p>
       <button type="submit" class="btn-primary mt-2 min-h-12">Подготовить заявку</button>
     </form>
 
     <div v-else class="grid gap-4">
       <h2 ref="confirmation" tabindex="-1" class="text-xl font-semibold">Письмо готово к отправке</h2>
       <p class="text-sm leading-relaxed text-muted">Откройте письмо в почтовом приложении, проверьте данные и отправьте его. Если приложение не открылось, скопируйте текст и отправьте на <span class="text-soft">{{ contactEmail }}</span>.</p>
-      <textarea :value="details" aria-label="Текст заявки" class="field min-h-36 resize-y focus-visible:ring-2 focus-visible:ring-sand" readonly />
+      <textarea :value="details" aria-label="Текст заявки" class="field min-h-36 resize-y" readonly />
       <a :href="mailto" class="btn-primary min-h-12 text-ink">Открыть письмо</a>
       <button type="button" class="btn-ghost min-h-11" @click="editRequest">Изменить данные</button>
     </div>
