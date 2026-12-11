@@ -9,13 +9,13 @@ defineProps<{ event: EventItem; artistNames: string[]; expanded?: boolean }>()
 </script>
 
 <template>
-  <div class="text-poster">
+  <div class="text-poster" :class="{ 'text-poster--preview': !expanded }">
     <UiPhoto :src="lineupPoster" alt="" class="poster-photo" />
     <div class="poster-shade" aria-hidden="true" />
 
     <div class="poster-content">
     <div class="poster-main">
-      <h3 class="poster-title" :class="expanded ? 'text-[clamp(1.75rem,4vw,2rem)]' : 'text-[clamp(1.15rem,2.1vw,1.6rem)] max-[479px]:text-[1.75rem]'">{{ event.title }}</h3>
+      <h3 class="poster-title" :class="expanded ? 'text-[clamp(1.75rem,4vw,2rem)]' : ''">{{ event.title }}</h3>
       <p class="poster-date" :class="expanded ? 'text-lg' : 'text-base'"><time :datetime="`${event.date}T${event.time}`">{{ formatDay(event.date) }}</time></p>
       <p class="poster-time" :class="expanded ? 'text-xl' : 'text-lg'">{{ event.time }}</p>
       <ul v-if="event.artists.length" class="poster-artists" :class="expanded ? 'text-base' : 'text-sm'">
@@ -99,5 +99,38 @@ defineProps<{ event: EventItem; artistNames: string[]; expanded?: boolean }>()
 
 @media (max-width: 479px) {
   .poster-content { padding: 1.75rem; }
+}
+
+.text-poster--preview {
+  container-type: inline-size;
+}
+
+.text-poster--preview .poster-content {
+  padding: clamp(0.5rem, 6cqw, 1.25rem);
+}
+
+.text-poster--preview .poster-main {
+  padding-block: 0;
+}
+
+.text-poster--preview .poster-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: clamp(0.875rem, 8cqw, 1.75rem);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.text-poster--preview :is(.poster-date, .poster-time, .poster-artists, .poster-genres) {
+  font-size: clamp(0.625rem, 5cqw, 1rem);
+}
+
+.text-poster--preview :is(.poster-date, .poster-artists, .poster-genres) {
+  margin-top: clamp(0.375rem, 4cqw, 1rem);
+}
+
+.text-poster--preview :is(.poster-artists, .poster-genres) {
+  max-height: 3.2em;
+  overflow: hidden;
 }
 </style>

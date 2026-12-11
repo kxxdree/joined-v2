@@ -168,7 +168,7 @@ useHead(() => ({ title: venue.value ? `${venue.value.name} - Joined` : "Заве
     <section id="venue-tab-panel" role="tabpanel" :aria-labelledby="`venue-tab-${tab}`" class="container-x pt-8">
       <div v-if="tab === 'schedule'">
         <h2 class="h-display mb-8 text-4xl sm:text-5xl">Мероприятия</h2>
-        <EventPosters :events="venueEvents" compact @open="storyId = $event" />
+        <EventPosters :events="venueEvents" @open="storyId = $event" />
       </div>
 
       <VenueAbout v-else-if="tab === 'about'" :venue="venue" />
