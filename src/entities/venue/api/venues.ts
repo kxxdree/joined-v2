@@ -1,6 +1,10 @@
-import { ph } from '@shared/lib'
+import { demoImageIndex, ph } from '@shared/lib'
 import { cities } from '@entities/city'
 import type { Venue } from '../model/types'
+
+const venuePhotos = Object.values(import.meta.glob<string>('@shared/assets/images/venues/*.jpg', {
+  eager: true, import: 'default', query: '?url',
+}))
 
 const weekHours = (weekday: string, weekend: string) => [
   { day: 'Пн', time: weekday },
@@ -54,7 +58,9 @@ const gallery = (seed: number) => [
   ph('neon,sign', seed + 11),
 ]
 
-export const venues: Venue[] = [
+type DemoVenue = Omit<Venue, 'photo'>
+
+const demoVenues: DemoVenue[] = [
   {
     slug: 'red-velvet',
     name: 'Red Velvet',
@@ -70,7 +76,6 @@ export const venues: Venue[] = [
     description: 'Камерный бар в духе нью-йоркских спикизи 20-х: бархат, приглушённый свет и живой джаз семь дней в неделю. Авторская коктейльная карта меняется каждый сезон, а по пятницам здесь играют лучшие джем-сейшены города',
     phone: '+7 (495) 123-45-67', instagram: '@redvelvet.bar', telegram: '@redvelvet',
     hours: weekHours('18:00 - 02:00', '18:00 - 05:00'),
-    photo: ph('cocktail,bar', 11),
     gallery: gallery(100),
     menu: menuPhotos(0),
     booking: baseBooking(1500),
@@ -91,7 +96,6 @@ export const venues: Venue[] = [
     description: 'Индустриальное пространство с мощным звуком и сценой, на которой выступали десятки главных инди- и рок-групп страны. Днём - бар с крафтом и бургерами, вечером - концерты и вечеринки',
     phone: '+7 (495) 765-43-21', instagram: '@garagehall', telegram: '@garagehall_live',
     hours: weekHours('16:00 - 00:00', '16:00 - 04:00'),
-    photo: ph('concert,crowd', 12),
     gallery: gallery(110),
     menu: menuPhotos(5),
     booking: baseBooking(1000),
@@ -112,7 +116,6 @@ export const venues: Venue[] = [
     description: 'Лаунж на высоте 240 метров: панорамные окна, deep house и диско по выходным, ужин от бренд-шефа и коктейли на домашних настойках.',
     phone: '+7 (495) 555-12-12', instagram: '@neonlounge', telegram: '@neonlounge',
     hours: weekHours('12:00 - 01:00', '12:00 - 06:00'),
-    photo: ph('lounge,neon', 13),
     gallery: gallery(120),
     menu: menuPhotos(10),
     booking: baseBooking(3000),
@@ -133,7 +136,6 @@ export const venues: Venue[] = [
     description: 'Настоящий ирландский паб: 20 кранов, фиш-энд-чипс и живая музыка от кавер-бэндов с четверга по воскресенье. Трансляции матчей и квизы по вторникам.',
     phone: '+7 (495) 222-33-44', instagram: '@dubliner.msk', telegram: '@dubliner',
     hours: weekHours('12:00 - 02:00', '12:00 - 04:00'),
-    photo: ph('pub,beer', 14),
     gallery: gallery(130),
     menu: menuPhotos(15),
     booking: baseBooking(1000),
@@ -154,7 +156,6 @@ export const venues: Venue[] = [
     description: 'Струнные квартеты, фортепианные вечера и неоклассика при свечах. 300 позиций в винной карте и сомелье, который подберёт вино под программу вечера.',
     phone: '+7 (495) 909-09-09', instagram: '@philbar', telegram: '@philbar',
     hours: weekHours('17:00 - 00:00', '17:00 - 02:00'),
-    photo: ph('wine,candle', 15),
     gallery: gallery(140),
     menu: menuPhotos(20),
     booking: baseBooking(2000),
@@ -175,7 +176,6 @@ export const venues: Venue[] = [
     description: 'Тёплый бар с маленькой сценой у окна: акустика, инди и молодые петербургские группы. Крафт с локальных пивоварен и коктейли за разумные деньги.',
     phone: '+7 (812) 123-00-11', instagram: '@fonarik.bar', telegram: '@fonarik',
     hours: weekHours('16:00 - 02:00', '16:00 - 06:00'),
-    photo: ph('bar,lights', 16),
     gallery: gallery(150),
     menu: menuPhotos(25),
     booking: baseBooking(800),
@@ -196,7 +196,6 @@ export const venues: Venue[] = [
     description: 'Зал с историей с 1989 года: биг-бенды, вокалисты, трибьюты классикам и концерты при свечах. Столики у сцены лучше бронировать заранее.',
     phone: '+7 (812) 764-85-65', instagram: '@jazzhall.spb', telegram: '@jazzhall',
     hours: weekHours('18:00 - 23:30', '18:00 - 01:00'),
-    photo: ph('jazz,saxophone', 17),
     gallery: gallery(160),
     menu: menuPhotos(30),
     booking: baseBooking(2000),
@@ -217,7 +216,6 @@ export const venues: Venue[] = [
     description: 'Саундсистема Funktion-One, тёмный танцпол и барная стойка на 20 метров. Резиденты по пятницам, гостевые диджеи - по субботам.',
     phone: '+7 (812) 900-80-70', instagram: '@basscave', telegram: '@basscave',
     hours: weekHours('20:00 - 03:00', '22:00 - 08:00'),
-    photo: ph('dj,club', 18),
     gallery: gallery(170),
     menu: menuPhotos(35),
     booking: baseBooking(1500),
@@ -238,7 +236,6 @@ export const venues: Venue[] = [
     description: 'Гитары на стенах, винил за баром и живые концерты каждые выходные. Здесь начинали многие казанские группы.',
     phone: '+7 (843) 200-20-20', instagram: '@rnrbar.kzn', telegram: '@rnrbar',
     hours: weekHours('14:00 - 02:00', '14:00 - 05:00'),
-    photo: ph('rock,guitar', 19),
     gallery: gallery(180),
     menu: menuPhotos(40),
     booking: baseBooking(700),
@@ -259,7 +256,6 @@ export const venues: Venue[] = [
     description: 'Площадка на 500 человек с лучшим звуком в городе. Концерты, презентации альбомов и вечеринки по выходным.',
     phone: '+7 (343) 300-30-30', instagram: '@uralsound', telegram: '@uralsound',
     hours: weekHours('18:00 - 00:00', '18:00 - 04:00'),
-    photo: ph('stage,lights', 20),
     gallery: gallery(190),
     menu: menuPhotos(45),
     booking: baseBooking(800),
@@ -280,7 +276,6 @@ export const venues: Venue[] = [
     description: 'Уютный джаз-клуб с живыми выступлениями со среды по воскресенье и коктейлями на сибирских травах.',
     phone: '+7 (383) 400-40-40', instagram: '@siberiajazz', telegram: '@siberiajazz',
     hours: weekHours('18:00 - 01:00', '18:00 - 03:00'),
-    photo: ph('jazz,club', 21),
     gallery: gallery(200),
     menu: menuPhotos(50),
     booking: baseBooking(1200),
@@ -301,7 +296,6 @@ export const venues: Venue[] = [
     description: 'Книжные полки до потолка, коктейли по мотивам русской прозы и маленькая сцена для джазовых трио и инди-акустики. По средам - открытый микрофон.',
     phone: '+7 (473) 250-10-10', instagram: '@platonov.bar', telegram: '@platonovbar',
     hours: weekHours('17:00 - 01:00', '17:00 - 04:00'),
-    photo: ph('bar,interior', 22),
     gallery: gallery(210),
     menu: menuPhotos(55),
     booking: baseBooking(1000),
@@ -322,7 +316,6 @@ export const venues: Venue[] = [
     description: 'Главная сцена Воронежа для туров рок- и хип-хоп-артистов. Мощный звук, балкон с видом на сцену и бар с крафтом от местных пивоварен.',
     phone: '+7 (473) 260-20-20', instagram: '@arena.zvuk', telegram: '@arenazvuk',
     hours: weekHours('18:00 - 00:00', '18:00 - 04:00'),
-    photo: ph('concert,stage', 23),
     gallery: gallery(220),
     menu: menuPhotos(60),
     booking: baseBooking(800),
@@ -343,7 +336,6 @@ export const venues: Venue[] = [
     description: 'Паб в индустриальном стиле: металл, кирпич и 12 кранов крафта. Местные рок- и блюз-группы по пятницам, кавер-вечеринки по субботам.',
     phone: '+7 (4742) 50-30-30', instagram: '@truba.pub', telegram: '@trubapub',
     hours: weekHours('15:00 - 01:00', '15:00 - 04:00'),
-    photo: ph('pub,rock', 24),
     gallery: gallery(230),
     menu: menuPhotos(65),
     booking: baseBooking(600),
@@ -364,7 +356,6 @@ export const venues: Venue[] = [
     description: 'Панорамная терраса над центром Липецка, deep house по выходным, авторская кухня и коктейли на сезонных ягодах.',
     phone: '+7 (4742) 70-40-40', instagram: '@sky.lipetsk', telegram: '@skylipetsk',
     hours: weekHours('12:00 - 00:00', '12:00 - 03:00'),
-    photo: ph('lounge,neon', 25),
     gallery: gallery(240),
     menu: menuPhotos(70),
     booking: baseBooking(1500),
@@ -385,7 +376,6 @@ export const venues: Venue[] = [
     description: 'Тёмный зал, мощный звук и резиденты локальной сцены: хип-хоп лайнапы, электроника и вечеринки до утра.',
     phone: '+7 (910) 257-00-31', instagram: '@salut.lipetsk', telegram: '@salutlipetsk',
     hours: weekHours('18:00 - 02:00', '20:00 - 06:00'),
-    photo: ph('nightclub', 26),
     gallery: gallery(250),
     menu: menuPhotos(75),
     booking: baseBooking(1000),
@@ -395,7 +385,7 @@ export const venues: Venue[] = [
 
 // Дополнительные вымышленные площадки для проверки каталога и порционной выдачи.
 // Общие поля берём из пяти московских демопрофилей разных форматов.
-const moscowTemplates = venues.filter(v => v.city === 'moscow')
+const moscowTemplates = demoVenues.filter(v => v.city === 'moscow')
 const moscowDemoNames = [
   { slug: 'medny-svet', name: 'Медный свет' },
   { slug: 'perron-live', name: 'Перрон Live' },
@@ -430,7 +420,7 @@ const moscowDemoNames = [
   { slug: 'nochnaya-smena', name: 'Ночная смена' },
 ]
 
-venues.push(...moscowDemoNames.map(({ slug, name }, i): Venue => {
+demoVenues.push(...moscowDemoNames.map(({ slug, name }, i): DemoVenue => {
   const template = moscowTemplates[i % moscowTemplates.length]!
   const seed = 300 + i * 12
   return {
@@ -439,7 +429,6 @@ venues.push(...moscowDemoNames.map(({ slug, name }, i): Venue => {
     name,
     description: `Демонстрационная площадка «${name}». ${template.description}`,
     popularity: 180 + (i * 73) % 1000,
-    photo: ph(['bar,interior', 'concert,stage', 'lounge,neon', 'pub,beer', 'jazz,piano'][i % 5]!, i + 30),
     gallery: gallery(seed),
     menu: menuPhotos(seed),
   }
@@ -522,20 +511,20 @@ const regionalVenues: Record<string, { phoneCode: string; places: RegionalVenue[
   ] },
 }
 
-const regionalProfiles: (Pick<Venue, 'format' | 'genres' | 'drinks' | 'short' | 'description'> & { image: string; deposit: number })[] = [
-  { format: 'bar', genres: ['jazz', 'blues', 'live'], drinks: ['cocktails', 'wine', 'snacks'], image: 'cocktail,bar', deposit: 1000,
+const regionalProfiles: (Pick<Venue, 'format' | 'genres' | 'drinks' | 'short' | 'description'> & { deposit: number })[] = [
+  { format: 'bar', genres: ['jazz', 'blues', 'live'], drinks: ['cocktails', 'wine', 'snacks'], deposit: 1000,
     short: 'Коктейльный бар с джазом и виниловыми вечерами',
     description: 'Камерный зал с мягким светом, авторские коктейли и коллекция винила. По средам играют джазовые трио, по выходным проходят блюзовые джемы.' },
-  { format: 'concert', genres: ['rock', 'indie', 'live'], drinks: ['craft', 'kitchen', 'snacks'], image: 'concert,stage', deposit: 800,
+  { format: 'concert', genres: ['rock', 'indie', 'live'], drinks: ['craft', 'kitchen', 'snacks'], deposit: 800,
     short: 'Живая сцена для рок-концертов и инди-фестивалей',
     description: 'Просторный зал со сценой и отдельной барной зоной. В программе выступления местных групп, презентации альбомов и небольшие фестивали; на кухне готовят бургеры и горячие закуски.' },
-  { format: 'lounge', genres: ['electronic', 'pop', 'classical'], drinks: ['cocktails', 'wine', 'kitchen'], image: 'lounge,interior', deposit: 1800,
+  { format: 'lounge', genres: ['electronic', 'pop', 'classical'], drinks: ['cocktails', 'wine', 'kitchen'], deposit: 1800,
     short: 'Лаунж с ужинами, фортепиано и вечерними DJ-сетами',
     description: 'Мягкие диваны, сезонное меню и большая винная карта. В будни звучит фортепиано, а по пятницам и субботам резиденты играют спокойную электронику и диско.' },
-  { format: 'pub', genres: ['rock', 'blues', 'open'], drinks: ['craft', 'kitchen', 'snacks'], image: 'pub,beer', deposit: 600,
+  { format: 'pub', genres: ['rock', 'blues', 'open'], drinks: ['craft', 'kitchen', 'snacks'], deposit: 600,
     short: 'Крафтовый паб с рок-кавер-сетами и открытым микрофоном',
     description: 'Деревянная стойка, краны с локальным крафтом и сытная кухня. По четвергам собираются участники открытого микрофона, по выходным выступают кавер-группы.' },
-  { format: 'club', genres: ['electronic', 'hiphop', 'pop'], drinks: ['cocktails', 'craft', 'snacks'], image: 'nightclub,dj', deposit: 1200,
+  { format: 'club', genres: ['electronic', 'hiphop', 'pop'], drinks: ['cocktails', 'craft', 'snacks'], deposit: 1200,
     short: 'Ночной клуб с электроникой и хип-хоп-вечеринками',
     description: 'Танцпол с мощной звуковой системой, световыми инсталляциями и отдельной зоной отдыха. Локальные диджеи играют хаус, хип-хоп и танцевальные хиты до утра.' },
 ]
@@ -543,8 +532,8 @@ const regionalProfiles: (Pick<Venue, 'format' | 'genres' | 'drinks' | 'short' | 
 for (const [cityId, { phoneCode, places }] of Object.entries(regionalVenues)) {
   const city = cities.find(c => c.id === cityId)!
   const cityIndex = cities.indexOf(city)
-  venues.push(...places.map(([localSlug, name, address], i): Venue => {
-    const { image, deposit, ...profile } = regionalProfiles[i % regionalProfiles.length]!
+  demoVenues.push(...places.map(([localSlug, name, address], i): DemoVenue => {
+    const { deposit, ...profile } = regionalProfiles[i % regionalProfiles.length]!
     const slug = `${cityId}-${localSlug}`
     const seed = 1000 + cityIndex * 200 + i * 12
     return {
@@ -559,7 +548,6 @@ for (const [cityId, { phoneCode, places }] of Object.entries(regionalVenues)) {
       instagram: `@${slug.replaceAll('-', '.')}`,
       telegram: `@${slug.replaceAll('-', '_')}`,
       hours: profile.format === 'club' ? weekHours('20:00 - 02:00', '22:00 - 06:00') : weekHours('16:00 - 00:00', '16:00 - 03:00'),
-      photo: ph(image, seed),
       gallery: gallery(seed),
       menu: menuPhotos(seed),
       booking: baseBooking(deposit + Math.floor(i / 5) * 200),
@@ -567,5 +555,10 @@ for (const [cityId, { phoneCode, places }] of Object.entries(regionalVenues)) {
     }
   }))
 }
+
+export const venues: Venue[] = demoVenues.map(venue => ({
+  ...venue,
+  photo: venuePhotos[demoImageIndex(venue.slug, venuePhotos.length)]!,
+}))
 
 export const getVenue = (slug: string) => venues.find(v => v.slug === slug)

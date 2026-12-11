@@ -41,3 +41,12 @@ export const ph = (keywords: string, photoSeed: number, widthPx = 900, heightPx 
   const photoId = categoryPhotoIds[photoSeed % categoryPhotoIds.length]
   return `https://images.unsplash.com/photo-${photoId}?w=${widthPx}&h=${heightPx}&fit=crop&q=70&auto=format`
 }
+
+// Стабильный выбор картинки по идентификатору для SSR и клиента.
+export const demoImageIndex = (id: string, imageCount: number) => {
+  let hash = 2166136261
+  for (let index = 0; index < id.length; index++) {
+    hash = Math.imul(hash ^ id.charCodeAt(index), 16777619)
+  }
+  return (hash >>> 0) % imageCount
+}
