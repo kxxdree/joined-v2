@@ -55,16 +55,19 @@ const periods = [
   { id: "week", name: "Неделя" },
   { id: "month", name: "Месяц" },
 ] as const;
+
 type EventPeriodId = (typeof periods)[number]["id"];
 const period = ref<EventPeriodId | "">("");
 const filterSheetOpen = ref(false);
 const activeFilter = ref<"date" | "genre">("genre");
 const filterSheetContent = ref<HTMLElement>();
 const selectedPeriodName = computed(() => periods.find((option) => option.id === period.value)?.name ?? "Любая дата");
+
 const openFilterSheet = (filter: "date" | "genre") => {
   activeFilter.value = filter;
   filterSheetOpen.value = true;
 };
+
 const resetFilters = () => {
   genre.value = "";
   period.value = "";
