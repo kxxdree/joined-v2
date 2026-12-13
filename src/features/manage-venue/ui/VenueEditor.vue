@@ -3,7 +3,7 @@ import { useEventCatalog } from "@entities/event";
 import { canManageVenue, useSession } from "@entities/session";
 import { useVenueCatalog } from "@entities/venue";
 import { useToast } from "@shared/lib";
-import { UiEditorMedia as EditorMedia, UiEditorField as EditorField, UiIcon } from "@shared/ui";
+import { UiEditorMedia as EditorMedia, UiIcon } from "@shared/ui";
 import { cloneContent, editorSections, validateContent, type ContentIssue, type EditorSection, type VenueContent } from "../model/content";
 import { useVenueWorkspace } from "../model/workspace";
 import EditorList from "./EditorList.vue";
@@ -318,20 +318,14 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
             </div>
           </div>
 
-          <div v-if="activeSection === 'booking'" class="space-y-5">
-            <EditorField label="Депозит на гостя, ₽" hint="0 — без депозита" required class="sm:max-w-xs">
-              <input v-model.number="formContent.venue.booking.deposit" type="number" min="0" class="field" aria-required="true" />
-            </EditorField>
+          <div v-if="activeSection === 'booking'">
+            <h3 class="mb-3 text-sm font-medium">Условия бронирования</h3>
 
-            <div>
-              <h3 class="mb-3 text-sm font-medium">Условия бронирования</h3>
-
-              <EditorList
-                v-model="formContent.venue.booking.conditions"
-                label="Условие"
-                placeholder="Например, бронь сохраняется 15 минут после указанного времени"
-              />
-            </div>
+            <EditorList
+              v-model="formContent.venue.booking.conditions"
+              label="Условие"
+              placeholder="Например, бронь сохраняется 15 минут после указанного времени"
+            />
           </div>
 
           <VenueEventsEditor v-show="activeSection === 'events'" v-model="formContent.events" :venue-slug="formContent.venue.slug" />
