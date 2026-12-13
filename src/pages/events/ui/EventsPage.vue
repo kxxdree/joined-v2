@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { useCurrentCity } from "@entities/city";
-import { byDateTime, type EventItem, useEventCatalog, isUpcoming, minPrice } from "@entities/event";
+import { byDateTime, type EventItem, useEventCatalog, isUpcoming } from "@entities/event";
 import { useVenueCatalog } from "@entities/venue";
 import { CitySelect } from "@features/select-city";
 import { type GenreId, genreName, genres } from "@shared/config";
-import { addDays, dayNumber, formatPrice, formatWeekdayLong, isWeekend, monthShort, plural, todayISO } from "@shared/lib";
+import { addDays, dayNumber, formatWeekdayLong, isWeekend, monthShort, plural, todayISO } from "@shared/lib";
 import { UiEmpty, UiIcon, UiModal, UiPills } from "@shared/ui";
 import { EventStories } from "@widgets/event-stories";
 
@@ -236,16 +236,13 @@ useHead({ title: "Афиша - Joined" });
               v-for="eventItem in expandedDates.has(date) ? dayEvents : dayEvents.slice(0, PER_DAY)"
               :key="eventItem.id"
               :href="`/events?event=${encodeURIComponent(eventItem.id)}`"
-              class="group flex items-baseline justify-between gap-4"
+              class="group block"
               @click="openEvent($event, eventItem.id)"
             >
-              <div class="min-w-0">
-                <p class="font-medium uppercase transition-colors group-hover:text-sand">{{ eventItem.title }}</p>
-                <p class="mt-0.5 text-xs tracking-wider text-muted uppercase">
-                  {{ getVenue(eventItem.venue)?.name }} · {{ eventItem.time }}
-                </p>
-              </div>
-              <span class="shrink-0 text-sm tabular-nums">от {{ formatPrice(minPrice(eventItem)) }}</span>
+              <p class="font-medium wrap-break-word uppercase transition-colors group-hover:text-sand">{{ eventItem.title }}</p>
+              <p class="mt-0.5 text-xs tracking-wider text-muted uppercase">
+                {{ getVenue(eventItem.venue)?.name }} · {{ eventItem.time }}
+              </p>
             </a>
             <button
               v-if="!expandedDates.has(date) && dayEvents.length > PER_DAY"

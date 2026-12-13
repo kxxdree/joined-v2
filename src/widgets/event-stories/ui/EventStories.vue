@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { getArtist } from '@entities/artist'
-import { EventTextPoster, minPrice, type EventItem } from '@entities/event'
+import { EventTextPoster, type EventItem } from '@entities/event'
 import { useVenueCatalog, type Venue } from '@entities/venue'
 import { BookingRequest } from '@features/book-table'
 import { genreName } from '@shared/config'
-import { formatDate, formatPrice, lockBodyScroll, useToast } from '@shared/lib'
+import { formatDate, lockBodyScroll, useToast } from '@shared/lib'
 import { UiIcon } from '@shared/ui'
 
 const { getVenue } = useVenueCatalog()
@@ -167,9 +167,11 @@ onBeforeUnmount(() => { if (import.meta.client) unlock() })
               <p class="text-sm leading-relaxed whitespace-pre-line text-soft">{{ event.description }}</p>
               <p v-if="artistNames.length" class="text-sm leading-relaxed"><span class="text-muted">На сцене: </span>{{ artistNames.join(', ') }}</p>
             </div>
-            <footer class="space-y-4 border-t border-white/10 p-5 lg:p-6">
-              <div class="flex items-center justify-between gap-4"><p class="text-sm text-soft">Вход<span class="ml-1 font-semibold text-white">от {{ formatPrice(minPrice(event)) }}</span></p><button type="button" class="btn-icon size-10 bg-[#282429] hover:bg-[#353036]" aria-label="Поделиться мероприятием" @click="share"><UiIcon name="share" :size="18" /></button></div>
-              <button v-if="venue" type="button" class="btn-primary w-full py-3.5" @click="openBooking">Забронировать</button>
+            <footer class="flex items-center gap-3 border-t border-white/10 p-5 lg:p-6">
+              <button v-if="venue" type="button" class="btn-primary min-w-0 flex-1 px-2 py-3.5" @click="openBooking">Забронировать</button>
+              <button type="button" class="btn-icon ml-auto size-11 shrink-0 bg-[#282429] hover:bg-[#353036]" aria-label="Поделиться мероприятием" @click="share">
+                <UiIcon name="share" :size="18" />
+              </button>
             </footer>
           </aside>
         </article>

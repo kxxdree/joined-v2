@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { canManageVenue, managedCollectiveSlug, useSession, userProfilePath } from "@entities/session";
-import { useVenueCatalog } from "@entities/venue";
+import { useVenueCatalog, venueDashboardPath } from "@entities/venue";
 import { lockBodyScroll } from "@shared/lib";
 import { UiIcon } from "@shared/ui";
 
@@ -31,11 +31,11 @@ const links = [
 const profilePath = computed(() => userProfilePath(profileId.value));
 const collectiveSlug = computed(() => managedCollectiveSlug(user.value));
 
-const venuePath = computed(() => {
+const managedVenuePath = computed(() => {
   const assignment = user.value?.venueSlug;
   if (!assignment || !canManageVenue(user.value, assignment)) return undefined;
   const venue = getVenue(assignment);
-  if (venue) return `/venues/${encodeURIComponent(venue.slug)}`;
+  if (venue) return venueDashboardPath(venue.slug);
 });
 
 const isActive = (to: string) => route.path === to || route.path.startsWith(`${to}/`);
@@ -174,8 +174,8 @@ watch(open, (visible) => {
               <UiIcon name="settings" :size="16" /> Настройки
             </NuxtLink>
             <NuxtLink
-              v-if="venuePath"
-              :to="venuePath"
+              v-if="managedVenuePath"
+              :to="managedVenuePath"
               class="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm hover:bg-white/10"
               @click="accountOpen = false"
             >
