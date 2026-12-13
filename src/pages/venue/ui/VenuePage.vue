@@ -104,7 +104,7 @@ useHead(() => ({ title: venue.value ? `${venue.value.name} - Joined` : "Заве
 
         <!-- Описание под фото, на чёрном - чтобы не сливалось с изображением -->
         <div class="p-6 sm:px-10 sm:pb-10 lg:px-14">
-          <h1 class="h-display mb-4 text-4xl font-bold wrap-break-word lowercase sm:text-6xl lg:text-7xl">{{ venue.name }}</h1>
+          <h1 class="h-display mb-4 text-4xl font-bold wrap-break-word sm:text-6xl lg:text-7xl">{{ venue.name }}</h1>
           <p class="max-w-2xl text-white/85 sm:text-lg">{{ venue.short }}</p>
           <p class="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold tracking-wider uppercase">
             <span class="text-accent-text">{{ formatName(venue.format) }}</span>
