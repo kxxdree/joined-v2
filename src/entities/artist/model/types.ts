@@ -1,11 +1,11 @@
 import type { GenreId } from '@shared/config'
 
-export interface Member {
+interface Member {
   name: string
   role: string
 }
 
-export interface Track {
+interface Track {
   title: string
   album: string
   year: number
@@ -22,7 +22,6 @@ export interface Artist {
   founded: number
   followers: number
   photo: string
-  /** ссылки на соцсети; кнопка показывается, только если ссылка задана */
   socials?: { instagram?: string; telegram?: string }
   members: Member[]
   tracks: Track[]

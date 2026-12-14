@@ -8,11 +8,10 @@ import { BookingRequest } from "@features/book-table";
 import { ShareButton } from "@features/share";
 import { genreName } from "@shared/config";
 import { weekdayIndex } from "@shared/lib";
-import { UiIcon, UiPhoto } from "@shared/ui";
+import { UiIcon, UiPhoto, UiPhotoGallery } from "@shared/ui";
 import { EventPosters } from "@widgets/event-posters";
 import { EventStories } from "@widgets/event-stories";
 import VenueAbout from "./VenueAbout.vue";
-import VenueGallery from "./VenueGallery.vue";
 import VenueMenu from "./VenueMenu.vue";
 
 const { getVenue } = useVenueCatalog();
@@ -179,7 +178,7 @@ useHead(() => ({
 
       <VenueAbout v-else-if="tab === 'about'" :venue="venue" />
       <VenueMenu v-else-if="tab === 'menu'" :venue="venue" />
-      <VenueGallery v-else-if="tab === 'gallery'" :photos="venue.gallery" />
+      <UiPhotoGallery v-else-if="tab === 'gallery'" :photos="venue.gallery" :mobile-columns="2" />
 
       <div v-else-if="tab === 'booking'" ref="bookingBlock" class="card scroll-mt-40 p-6 sm:scroll-mt-44 sm:p-10">
         <h2 class="h-display mb-6 text-[clamp(1.5rem,7vw,2.25rem)] sm:text-5xl">Условия бронирования</h2>

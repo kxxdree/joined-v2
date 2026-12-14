@@ -1,5 +1,7 @@
 <script setup lang="ts">
-/** Фото со стеклянным бликом; при ошибке загрузки остаётся градиент */
+import { useImageAssetResolver } from '../lib/media'
+
+const resolveImageAsset = useImageAssetResolver()
 const props = withDefaults(defineProps<{ src: string; alt?: string }>(), { alt: '' })
 const failed = ref(false)
 const img = ref<HTMLImageElement>()
@@ -16,13 +18,12 @@ watch(() => props.src, () => { failed.value = false })
     <img
       v-if="!failed"
       ref="img"
-      :src="src"
+      :src="resolveImageAsset(src)"
       :alt="alt"
       loading="lazy"
       class="absolute inset-0 h-full w-full object-cover text-transparent"
       @error="failed = true"
     >
-    <!-- стеклянный блик сверху -->
     <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(255_255_255/0.14),transparent_35%)]" />
     <slot />
   </div>

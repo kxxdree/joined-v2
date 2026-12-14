@@ -37,7 +37,6 @@ export const useSession = () => {
     user.value = null
   }
 
-  /** Требует вход: если пользователя нет - уводит на логин и возвращает false */
   const requireAuth = () => {
     if (user.value) return true
     router.push({ path: '/login', query: { redirect: router.currentRoute.value.fullPath } })

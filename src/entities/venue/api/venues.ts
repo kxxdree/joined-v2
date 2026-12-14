@@ -1,4 +1,4 @@
-import { demoImageIndex, ph } from '@shared/lib'
+import { demoImageIndex, demoPhotoUrl } from '@shared/lib'
 import { cities } from '@entities/city'
 import type { Venue } from '../model/types'
 
@@ -16,8 +16,7 @@ const weekHours = (weekday: string, weekend: string) => [
   { day: 'Вс', time: weekday },
 ]
 
-// Меню - фото страниц (вертикальные, как лист меню). Первая страница - настоящее меню из public/menu, дальше - заглушки
-const menuPage = (keywords: string, photoSeed: number) => ph(keywords, photoSeed, 700, 990)
+const menuPage = (keywords: string, photoSeed: number) => demoPhotoUrl(keywords, photoSeed, 700, 990)
 const menuPhotos = (seed: number) => ({
   bar: ['/menu/bar.jpg', menuPage('cocktail', seed), menuPage('wine', seed + 1), menuPage('beer', seed + 2)],
   kitchen: ['/menu/kitchen.jpg', menuPage('candle', seed + 3), menuPage('whiskey', seed + 4)],
@@ -44,18 +43,18 @@ const baseBooking = (deposit: number) => ({
 })
 
 const gallery = (seed: number) => [
-  ph('bar,interior', seed),
-  ph('cocktail', seed + 1),
-  ph('concert,stage', seed + 2),
-  ph('bartender', seed + 3),
-  ph('nightclub', seed + 4),
-  ph('guitar,live', seed + 5),
-  ph('dj,party', seed + 6),
-  ph('piano', seed + 7),
-  ph('wine,bar', seed + 8),
-  ph('saxophone', seed + 9),
-  ph('crowd,concert', seed + 10),
-  ph('neon,sign', seed + 11),
+  demoPhotoUrl('bar,interior', seed),
+  demoPhotoUrl('cocktail', seed + 1),
+  demoPhotoUrl('concert,stage', seed + 2),
+  demoPhotoUrl('bartender', seed + 3),
+  demoPhotoUrl('nightclub', seed + 4),
+  demoPhotoUrl('guitar,live', seed + 5),
+  demoPhotoUrl('dj,party', seed + 6),
+  demoPhotoUrl('piano', seed + 7),
+  demoPhotoUrl('wine,bar', seed + 8),
+  demoPhotoUrl('saxophone', seed + 9),
+  demoPhotoUrl('crowd,concert', seed + 10),
+  demoPhotoUrl('neon,sign', seed + 11),
 ]
 
 type DemoVenue = Omit<Venue, 'photo'>
@@ -434,7 +433,6 @@ demoVenues.push(...moscowDemoNames.map(({ slug, name }, i): DemoVenue => {
   }
 }))
 
-// Вымышленные региональные площадки: по десять новых профилей в каждом городе.
 type RegionalVenue = [slug: string, name: string, address: string]
 const regionalVenues: Record<string, { phoneCode: string; places: RegionalVenue[] }> = {
   spb: { phoneCode: '812', places: [

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { getArtist } from '@entities/artist'
 import { byDateTime, EventTextPoster, type EventItem } from '@entities/event'
-import { addDays, formatDate, todayISO } from '@shared/lib'
+import { addDays, formatDate, todayISO, useImageAssetResolver } from '@shared/lib'
 import { UiEmpty, UiIcon, UiPills } from '@shared/ui'
+
+const resolveImageAsset = useImageAssetResolver()
 
 const props = withDefaults(defineProps<{ events: EventItem[]; emptyText?: string }>(), { emptyText: 'В эти даты заведение работает в обычном режиме' })
 const emit = defineEmits<{ open: [id: string] }>()
@@ -73,7 +75,7 @@ const openEvent = (mouse: MouseEvent, id: string) => {
           <div v-for="(src, index) in getEventPosters(event)" :key="index" class="poster-slide">
             <img
               v-if="src && !failedPosters[src]"
-              :src="src"
+              :src="resolveImageAsset(src)"
               :alt="`Афиша: ${event.title} — фото ${index + 1} из ${getEventPosters(event).length}`"
               loading="lazy"
               decoding="async"

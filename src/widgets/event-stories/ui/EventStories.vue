@@ -4,8 +4,10 @@ import { EventTextPoster, type EventItem } from '@entities/event'
 import { useVenueCatalog, type Venue } from '@entities/venue'
 import { BookingRequest } from '@features/book-table'
 import { genreName } from '@shared/config'
-import { formatDate, lockBodyScroll, useToast } from '@shared/lib'
+import { formatDate, lockBodyScroll, useImageAssetResolver, useToast } from '@shared/lib'
 import { UiIcon } from '@shared/ui'
+
+const resolveImageAsset = useImageAssetResolver()
 
 const { getVenue } = useVenueCatalog()
 const props = defineProps<{ events: EventItem[] }>()
@@ -142,8 +144,8 @@ onBeforeUnmount(() => { if (import.meta.client) unlock() })
               <div v-for="(imageSrc, index) in images" :key="index" class="relative h-full w-full shrink-0 snap-center snap-always overflow-hidden">
                 <EventTextPoster v-if="!imageSrc || failedPosters[imageSrc]" :event="event" :artist-names="artistNames" expanded />
                 <template v-else>
-                  <img :src="imageSrc" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-2xl" draggable="false" loading="lazy">
-                  <img :src="imageSrc" :alt="`${event.title} — фото ${index + 1} из ${images.length}`" class="relative h-full w-full object-contain" draggable="false" loading="lazy" @error="onImageError">
+                  <img :src="resolveImageAsset(imageSrc)" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-2xl" draggable="false" loading="lazy">
+                  <img :src="resolveImageAsset(imageSrc)" :alt="`${event.title} — фото ${index + 1} из ${images.length}`" class="relative h-full w-full object-contain" draggable="false" loading="lazy" @error="onImageError">
                 </template>
               </div>
             </div>

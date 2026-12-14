@@ -3,14 +3,16 @@ import { CitySelect } from '@features/select-city'
 import collectivesImage from '@shared/assets/images/content/collectives.jpg'
 import eventsImage from '@shared/assets/images/content/events.jpg'
 import venueImage from '@shared/assets/images/content/venue.jpg'
-import { useImageAssetUrl } from '@shared/lib'
+import { useImageAssetResolver } from '@shared/lib'
 import { UiCatalogCard } from '@shared/ui'
 import UpcomingEvents from './UpcomingEvents.vue'
 
+const resolveImageAsset = useImageAssetResolver()
+
 const sections = [
-  { to: '/venues', label: 'Места', image: useImageAssetUrl(venueImage) },
-  { to: '/events', label: 'Афиша', image: useImageAssetUrl(eventsImage) },
-  { to: '/collectives', label: 'Объединения', image: useImageAssetUrl(collectivesImage) },
+  { to: '/venues', label: 'Места', image: resolveImageAsset(venueImage) },
+  { to: '/events', label: 'Афиша', image: resolveImageAsset(eventsImage) },
+  { to: '/collectives', label: 'Объединения', image: resolveImageAsset(collectivesImage) },
 ]
 
 useHead({ title: 'Разделы - Joined' })

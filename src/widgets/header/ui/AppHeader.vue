@@ -109,14 +109,10 @@ watch(open, (visible) => {
 
 <template>
   <header class="sticky top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4" @keydown="onMenuKeydown">
-    <!-- Минималистичная шапка: название слева, ссылки простым текстом справа, без кнопок и капсулы.
-         Над первым экраном без фона; при прокрутке - лёгкая тёмная размытая подложка, чтобы текст читался.
-         Высота и отступы прежние (h-16 + pt-3/sm:pt-4): страницы, заезжающие под шапку, сдвинуты ровно на неё -->
     <div
       class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 rounded-2xl px-4 transition-[background-color,backdrop-filter] duration-500 sm:px-5"
       :class="scrolled ? 'bg-ink/60 backdrop-blur-xl' : ''"
     >
-      <!-- Название без иконки, обычными буквами - как «Joined©» на главной -->
       <NuxtLink to="/" class="text-2xl font-medium tracking-[-0.04em] transition-opacity duration-300 hover:opacity-70" aria-label="Joined - на главную"
         >Joined</NuxtLink
       >
@@ -221,7 +217,6 @@ watch(open, (visible) => {
       </div>
     </div>
 
-    <!-- Подложка под мобильным меню: затемняет экран, тап вне меню закрывает его -->
     <Transition
       enter-active-class="transition duration-300"
       enter-from-class="opacity-0"
@@ -237,7 +232,6 @@ watch(open, (visible) => {
       />
     </Transition>
 
-    <!-- Мобильное меню: стеклянный лист -->
     <Transition
       enter-active-class="transition duration-400 ease-[var(--ease-liquid)]"
       enter-from-class="opacity-0 -translate-y-3 scale-[0.98]"

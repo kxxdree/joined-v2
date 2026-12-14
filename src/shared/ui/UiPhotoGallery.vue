@@ -27,7 +27,6 @@ const current = ref<number | null>(null)
         @click="current = i"
       >
         <UiPhoto :src="src" :alt="`Фото ${i + 1}`" class="absolute! inset-0" />
-        <!-- затемнение при наведении, как в Instagram -->
         <span class="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-150 group-hover:bg-black/40 group-focus-visible:bg-black/40" />
       </button>
     </div>

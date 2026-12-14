@@ -1,13 +1,16 @@
 <script setup lang="ts">
+import { useImageAssetResolver } from '@shared/lib'
 import background from '@shared/assets/images/business-auth-bg.jpg'
 import { UiIcon, UiLogo } from '@shared/ui'
+
+const resolveImageAsset = useImageAssetResolver()
 
 defineProps<{ title: string; description: string; actionTo: string; actionLabel: string }>()
 </script>
 
 <template>
   <main class="relative isolate min-h-dvh bg-ink px-4 py-6 sm:px-8 sm:py-10">
-    <img :src="background" alt="" fetchpriority="high" decoding="async" class="pointer-events-none absolute inset-0 -z-10 size-full object-cover object-bottom" />
+    <img :src="resolveImageAsset(background)" alt="" fetchpriority="high" decoding="async" class="pointer-events-none absolute inset-0 -z-10 size-full object-cover object-bottom" />
 
     <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4">
       <UiLogo />

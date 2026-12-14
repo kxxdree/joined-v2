@@ -2,7 +2,6 @@
 import { UiIcon } from '@shared/ui'
 import { type FavoriteKind, useFavorites } from '../model/favorites'
 
-/** Кнопка-сердечко. variant="label" - широкая кнопка с подписью */
 const props = withDefaults(defineProps<{ kind: FavoriteKind; id: string; variant?: 'icon' | 'label' }>(), {
   variant: 'icon',
 })

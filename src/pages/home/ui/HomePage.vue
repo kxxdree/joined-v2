@@ -3,11 +3,13 @@ import { useCurrentCity } from "@entities/city";
 import { CitySelect } from "@features/select-city";
 import artistsImage from "@shared/assets/images/background-welcome.jpg";
 import textureImage from "@shared/assets/images/background-texture.jpg";
-import { useImageAssetUrl } from "@shared/lib";
+import { useImageAssetResolver } from "@shared/lib";
+
+const resolveImageAsset = useImageAssetResolver();
 
 const { city } = useCurrentCity();
-const backgroundArtists = useImageAssetUrl(artistsImage);
-const backgroundTexture = useImageAssetUrl(textureImage);
+const backgroundArtists = resolveImageAsset(artistsImage);
+const backgroundTexture = resolveImageAsset(textureImage);
 
 useHead({ title: "Joined" });
 </script>
