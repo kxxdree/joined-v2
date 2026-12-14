@@ -1,37 +1,28 @@
 <script setup lang="ts">
 import { useCurrentCity } from '@entities/city'
-import { isPhone, useToast } from '@shared/lib'
+import { useResponsivePopup, useToast } from '@shared/lib'
 import { UiIcon, UiModal } from '@shared/ui'
 
-// inline - без «пилюли», для встраивания в строку поиска; на телефоне выбор открывается нижней модалкой (sheet: false - всегда выпадашка,
-// modal - всегда модалка, и на десктопе)
-const props = withDefaults(defineProps<{ inline?: boolean; sheet?: boolean; modal?: boolean }>(), { sheet: true })
+const props = defineProps<{ inline?: boolean; modal?: boolean }>()
 
 const { cityId, city, cities, detect, locating } = useCurrentCity()
 const { push } = useToast()
-const open = ref(false)
-const isSheet = ref(false)
-const root = ref<HTMLElement>()
+const { open, isSheet, toggle } = useResponsivePopup(() => props.modal)
 const input = ref<HTMLInputElement>()
 const trigger = ref<HTMLButtonElement>()
 const searchQuery = ref('')
-let detection = 0
+let detectionAttempt = 0
 
 const filteredCities = computed(() => {
   const normalizedSearchQuery = searchQuery.value.trim().toLowerCase()
   return normalizedSearchQuery ? cities.filter(c => c.name.toLowerCase().includes(normalizedSearchQuery)) : cities
 })
 
-const toggle = () => {
-  isSheet.value = props.modal || (props.sheet && isPhone())
-  open.value = !open.value
-}
-
 // при открытии - фокус в поиск (в модалке на телефоне - нет, чтобы не выскакивала клавиатура), при закрытии - сброс запроса
-watch(open, (v) => {
-  if (v && !isSheet.value) nextTick(() => input.value?.focus())
-  else if (!v) {
-    detection++
+watch(open, (isOpen) => {
+  if (isOpen && !isSheet.value) nextTick(() => input.value?.focus())
+  else if (!isOpen) {
+    detectionAttempt++
     searchQuery.value = ''
   }
 })
@@ -42,11 +33,11 @@ const selectCity = (id: string) => {
   if (!isSheet.value) trigger.value?.focus()
 }
 
-const onDetect = async () => {
+const detectCity = async () => {
   if (locating.value) return
-  const attempt = ++detection
+  const attempt = ++detectionAttempt
   const id = await detect()
-  if (attempt !== detection || !open.value) return
+  if (attempt !== detectionAttempt || !open.value) return
   if (id) selectCity(id)
   push(id ? `Ваш город: ${city.value.name}` : 'Не удалось определить геолокацию')
 }
@@ -55,13 +46,6 @@ const closeDropdown = () => {
   open.value = false
   trigger.value?.focus()
 }
-
-// модалка телепортирована в body - клики в ней не должны закрывать её как «клик снаружи»
-const onDocumentClick = (e: MouseEvent) => {
-  if (!isSheet.value && root.value && !root.value.contains(e.target as Node)) open.value = false
-}
-onMounted(() => document.addEventListener('click', onDocumentClick))
-onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
 </script>
 
 <template>
@@ -80,7 +64,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
       leave-to-class="opacity-0 scale-95"
     >
       <div v-if="open && !isSheet" class="absolute top-full z-40 mt-2 w-64 origin-top rounded-xl bg-[#241b1a] p-1 shadow-[0_16px_40px_-12px_rgb(0_0_0/0.8)]" :class="inline ? 'left-0' : 'left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0'">
-        <button type="button" class="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-accent-text hover:bg-white/10 disabled:opacity-50" :disabled="locating" @click="onDetect">
+        <button type="button" class="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-accent-text hover:bg-white/10 disabled:opacity-50" :disabled="locating" @click="detectCity">
           <UiIcon name="locate" :size="16" />
           {{ locating ? 'Определяем…' : 'Определить автоматически' }}
         </button>
@@ -113,10 +97,9 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
       </div>
     </Transition>
 
-    <!-- Телефон (или modal): выбор в модалке, пункты крупнее; modal (hero на главной) - лёгкое стекло (glass) -->
-    <UiModal v-if="sheet || modal" :model-value="open && isSheet" title="Город" :glass="modal" :panel-class="modal ? '' : '[--lg-tint:rgb(26_21_22/0.92)]'" @update:model-value="open = $event">
+    <UiModal :model-value="open && isSheet" title="Город" :glass="modal" :panel-class="modal ? '' : '[--lg-tint:rgb(26_21_22/0.92)]'" @update:model-value="open = $event">
       <div class="-mx-2">
-        <button type="button" class="flex w-full items-center gap-2 rounded-lg px-3 py-3.5 text-left text-base text-accent-text hover:bg-white/10 disabled:opacity-50" :disabled="locating" @click="onDetect">
+        <button type="button" class="flex w-full items-center gap-2 rounded-lg px-3 py-3.5 text-left text-base text-accent-text hover:bg-white/10 disabled:opacity-50" :disabled="locating" @click="detectCity">
           <UiIcon name="locate" :size="18" />
           {{ locating ? 'Определяем…' : 'Определить автоматически' }}
         </button>
@@ -131,7 +114,6 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
             @keydown.enter.prevent="filteredCities[0] && selectCity(filteredCities[0].id)"
           >
         </label>
-        <!-- фиксированная высота: окно не ужимается при фильтрации -->
         <div class="h-[min(24rem,50dvh)] overflow-y-auto">
           <button
             v-for="cityOption in filteredCities"

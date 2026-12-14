@@ -28,7 +28,6 @@ const demoEvents: DemoEvent[] = [
   { id: 'e14', title: 'Disco Sunset', venue: 'neon-lounge', artists: [], genres: ['electronic', 'pop'], date: day(13), time: '19:00', description: 'Диско и ню-диско на закате с видом на Сити.', tickets: [standardTicket(1500), tableTicket(18000, 6)] },
   { id: 'e15', title: 'Indie Weekend Fest', venue: 'garage-hall', artists: ['orange-sunset', 'velvet-drive'], genres: ['indie', 'rock'], date: day(19), time: '17:00', description: 'Однодневный фестиваль: 6 групп на одной сцене, фудкорт и маркет мерча.', tickets: [standardTicket(3200, 600), vipTicket(7500, 50)] },
   { id: 'e16', title: 'Bach & Bourbon', venue: 'philharmonia-bar', artists: ['string-theory'], genres: ['classical'], date: day(24), time: '20:00', description: 'Баховские сюиты и дегустация бурбонов от бренд-амбассадора.', tickets: [standardTicket(3500, 30)] },
-  // Воронеж и Липецк
   { id: 'e17', title: 'Чернозём - «Степь» тур', venue: 'voronezh-arena', artists: ['chernozem'], genres: ['rock', 'indie'], date: day(4), time: '20:00', description: 'Большой домашний концерт: альбом «Степь» целиком, новые песни и гости с соседних сцен.', tickets: [standardTicket(1400, 400), vipTicket(3500)] },
   { id: 'e18', title: 'Jazz & Books', venue: 'platonov-bar', artists: [], genres: ['jazz', 'live'], date: day(6), time: '20:30', description: 'Джазовое трио и чтения любимой прозы между сетами. Камерный вечер на 50 гостей.', tickets: [standardTicket(700, 50), tableTicket(4500)] },
   { id: 'e19', title: 'Чернозём: акустика', venue: 'platonov-bar', artists: ['chernozem'], genres: ['indie', 'live'], date: day(13), time: '21:00', description: 'Акустический сет без барабанов и усилителей - песни в новых аранжировках.', tickets: [standardTicket(900, 60)] },
@@ -38,10 +37,8 @@ const demoEvents: DemoEvent[] = [
   { id: 'e23', title: 'Салют', venue: 'lipetsk-salut', artists: [], genres: ['hiphop', 'electronic'], date: day(3), time: '22:00', description: 'Лайнап: WNBG, CINUZ, Artyom Makeev, Timis. Вход до 22:00 свободный, после 22:00 - 500 ₽.', tickets: [standardTicket(500, 150)] },
   { id: 'e24', title: 'Бывшие', venue: 'lipetsk-salut', artists: [], genres: ['pop', 'electronic'], date: day(4), time: '22:00', description: 'Тематическая вечеринка «Бывшие». За пультом MIRA и MAKEEV.', tickets: [standardTicket(500, 150)] },
   { id: 'e25', title: 'Ночь резидентов', venue: 'lipetsk-salut', artists: [], genres: ['hiphop', 'electronic'], date: day(5), time: '23:00', description: 'Ночь хип-хопа и электронной музыки от резидентов «Салюта».', tickets: [standardTicket(500, 150)] },
-  // Прошедшие события - для истории и профилей групп
   { id: 'p1', title: 'Orange Sunset - летний open-air', venue: 'garage-hall', artists: ['orange-sunset'], genres: ['indie'], date: day(-21), time: '19:00', description: 'Летний концерт во дворе площадки.', tickets: [standardTicket(1800, 0)] },
   { id: 'p3', title: 'KINETIC b2b Residents', venue: 'bass-cave', artists: ['kinetic'], genres: ['electronic'], date: day(-8), time: '23:00', description: 'Ночь резидентов.', tickets: [standardTicket(1000, 0)] },
-  // Выступления вымышленных DJ-объединений на существующих демоплощадках.
   ...[
     { slug: 'signal', name: 'Сигнал', venue: 'neon-lounge', genres: ['electronic'] as EventItem['genres'] },
     { slug: 'signal', name: 'Сигнал', venue: 'garage-hall', genres: ['electronic'] as EventItem['genres'] },
@@ -153,5 +150,3 @@ export const events: EventItem[] = demoEvents.map(({ posterCount = 1, ...event }
   )
   return { ...event, photo: posters[0]!, posters }
 })
-
-export const getEvent = (id: string) => events.find(e => e.id === id)

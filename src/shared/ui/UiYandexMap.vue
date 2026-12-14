@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/** Точка на Яндекс Картах (виджет, без API-ключа, тёмная тема) */
 const props = withDefaults(defineProps<{ lat: number; lng: number; title?: string; zoom?: number }>(), { zoom: 16 })
 
 const point = computed(() => `${props.lng},${props.lat}`)

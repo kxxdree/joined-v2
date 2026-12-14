@@ -1,5 +1,4 @@
-import heroImage from '@shared/assets/images/venue.jpg'
-import { ph } from '@shared/lib'
+import { demoPhotoUrl } from '@shared/lib'
 
 export interface BusinessMedia {
   src: string
@@ -13,22 +12,10 @@ export interface BusinessFeature {
   description: string
 }
 
-export const businessLanding: {
-  heroImage: string
-  registrationImage: string | null
-  registrationTo: string
-  exampleVenue: string
-} = {
-  heroImage,
-  registrationImage: null,
-  registrationTo: '/business/register',
-  exampleVenue: 'red-velvet',
-}
-
 export const galleryMedia: BusinessMedia[] = [
-  { src: ph('bar,interior', 100, 800, 1000), alt: 'Интерьер бара' },
-  { src: ph('cocktail', 101, 800, 1000), alt: 'Коктейли' },
-  { src: ph('concert,stage', 102, 800, 1000), alt: 'Концерт' },
+  { src: demoPhotoUrl('bar,interior', 100, 800, 1000), alt: 'Интерьер бара' },
+  { src: demoPhotoUrl('cocktail', 101, 800, 1000), alt: 'Коктейли' },
+  { src: demoPhotoUrl('concert,stage', 102, 800, 1000), alt: 'Концерт' },
 ]
 
 export const posterMedia: BusinessMedia = { src: '/posters/lineup-1.jpg', alt: 'Пример афиши мероприятия' }
@@ -36,7 +23,7 @@ export const menuExamples = [
   { src: '/menu/bar.jpg', label: 'Барная карта', width: 736, height: 1104 },
   { src: '/menu/kitchen.jpg', label: 'Меню кухни', width: 736, height: 1039 },
 ]
-export const venueMedia: BusinessMedia = { src: ph('bar,lounge', 101, 1000, 750), alt: 'Зал бара' }
+export const venueMedia: BusinessMedia = { src: demoPhotoUrl('bar,lounge', 101, 1000, 750), alt: 'Зал бара' }
 
 export const businessFeatures = {
   gallery: {

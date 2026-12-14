@@ -1,5 +1,3 @@
-export const formatPrice = (value: number) => `${value.toLocaleString('ru-RU')} ₽`
-
 /** plural(5, ['билет', 'билета', 'билетов']) → «билетов» */
 export const plural = (value: number, forms: [string, string, string]) => {
   const lastDigit = value % 10

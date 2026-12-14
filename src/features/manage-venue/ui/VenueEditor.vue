@@ -20,10 +20,8 @@ const { push } = useToast();
 const { user } = useSession();
 
 const formContent = ref<VenueContent>();
-const savedSnapshot = ref("");
-const savedVenueName = ref("");
-const savedVenueSlug = ref("");
-const dirty = computed(() => !!formContent.value && JSON.stringify(formContent.value) !== savedSnapshot.value);
+const lastSaved = ref<{ snapshot: string; venueName: string; venueSlug: string }>();
+const dirty = computed(() => !!formContent.value && JSON.stringify(formContent.value) !== lastSaved.value?.snapshot);
 
 const activeSection = ref<EditorSection>("events");
 const sectionHeading = ref<HTMLElement>();
@@ -68,15 +66,22 @@ const saveStatus = computed(() => {
 
 provide("editor-upload-count", pendingUploads);
 
+const applySavedContent = (content: VenueContent) => {
+  lastSaved.value = {
+    snapshot: JSON.stringify(content),
+    venueName: content.venue.name,
+    venueSlug: content.venue.slug,
+  };
+  formContent.value = content;
+};
+
 const initialize = () => {
   if (!canManageVenue(user.value, props.slug)) return;
   const venue = getVenue(props.slug);
   if (!venue) return;
-  const content = { venue: cloneContent(venue), events: cloneContent(events.value.filter((event) => event.venue === venue.slug)) };
-  savedSnapshot.value = JSON.stringify(content);
-  savedVenueName.value = content.venue.name;
-  savedVenueSlug.value = content.venue.slug;
-  formContent.value = content;
+  const venueEvents = events.value.filter((event) => event.venue === venue.slug);
+  const content = { venue: cloneContent(venue), events: cloneContent(venueEvents) };
+  applySavedContent(content);
 };
 
 watch(
@@ -118,21 +123,19 @@ const saveChanges = async () => {
   issues.value = validateContent(content);
   const existingVenue = getVenue(content.venue.slug);
 
-  if (existingVenue && existingVenue.slug !== savedVenueSlug.value)
+  if (existingVenue && existingVenue.slug !== lastSaved.value?.venueSlug)
     issues.value.unshift({ section: "overview", message: "Этот адрес страницы уже занят. Выберите другой." });
 
-  if (issues.value.length) {
-    await showSection(issues.value[0]!.section, true);
+  const firstIssue = issues.value[0];
+  if (firstIssue) {
+    await showSection(firstIssue.section, true);
     return;
   }
 
   try {
-    const slugChanged = content.venue.slug !== savedVenueSlug.value;
+    const slugChanged = content.venue.slug !== lastSaved.value?.venueSlug;
     save(content, props.slug);
-    savedSnapshot.value = JSON.stringify(content);
-    savedVenueName.value = content.venue.name;
-    savedVenueSlug.value = content.venue.slug;
-    formContent.value = content;
+    applySavedContent(content);
     push("Изменения сохранены");
     if (slugChanged) emit("slugChanged", content.venue.slug);
   } catch {
@@ -160,7 +163,7 @@ onBeforeUnmount(() => {
   window.removeEventListener("beforeunload", beforeUnload);
 });
 
-useHead({ title: computed(() => `${savedVenueName.value || "Заведение"} · Кабинет — Joined`) });
+useHead({ title: computed(() => `${lastSaved.value?.venueName || "Заведение"} · Кабинет — Joined`) });
 </script>
 
 <template>
@@ -173,10 +176,10 @@ useHead({ title: computed(() => `${savedVenueName.value || "Заведение"}
     <header class="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 sm:mb-8">
       <div class="min-w-0">
         <p class="mb-2 text-sm text-muted">Кабинет заведения</p>
-        <h1 class="h-display text-3xl leading-tight! wrap-anywhere! sm:text-5xl">{{ savedVenueName || "Новое место" }}</h1>
+        <h1 class="h-display text-3xl leading-tight! wrap-anywhere! sm:text-5xl">{{ lastSaved?.venueName || "Новое место" }}</h1>
       </div>
 
-      <NuxtLink :to="`/venues/${savedVenueSlug}`" target="_blank" class="btn-dark btn-dark-solid min-h-11 max-w-full whitespace-normal">
+      <NuxtLink :to="`/venues/${lastSaved?.venueSlug ?? ''}`" target="_blank" class="btn-dark btn-dark-solid min-h-11 max-w-full whitespace-normal">
         Открыть публичную страницу
         <UiIcon name="arrow-up-right" :size="16" />
         <span class="sr-only">(новая вкладка)</span>

@@ -32,9 +32,9 @@ watch(open, async (isOpen) => {
 </script>
 
 <template>
-  <div class="filter-options glass glass-subtle mt-4 rounded-xl p-4 sm:p-5">
+  <div class="filter-pills glass glass-subtle mt-4 rounded-xl p-4 sm:p-5">
     <div class="hidden min-w-0 items-start gap-4 sm:grid sm:grid-cols-[3.5rem_minmax(0,1fr)]">
-      <span :id="labelId" class="filter-label pt-4">{{ label }}</span>
+      <span :id="labelId" class="filter-pills-label pt-4">{{ label }}</span>
       <UiPills v-model="model" :options="options" :multiple="multiple" :all-label="allLabel" :aria-labelledby="labelId" />
     </div>
     <button
@@ -50,45 +50,10 @@ watch(open, async (isOpen) => {
       <UiIcon name="chevron-down" :size="16" class="shrink-0 opacity-60" />
     </button>
     <UiModal v-model="open" :title="title">
-      <div ref="content" class="filter-options">
-        <UiPills v-model="model" :options="options" :multiple="multiple" :all-label="allLabel" class="sheet-options" :aria-label="label" />
+      <div ref="content" class="filter-pills">
+        <UiPills v-model="model" :options="options" :multiple="multiple" :all-label="allLabel" class="filter-pills-sheet" :aria-label="label" />
         <button type="button" class="btn-primary mt-6 min-h-12 w-full" @click="open = false">{{ actionLabel }}</button>
       </div>
     </UiModal>
   </div>
 </template>
-
-<style scoped>
-.filter-label {
-  color: var(--color-muted);
-  font-size: 0.625rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.filter-options :deep(.pill) {
-  min-height: 2.75rem;
-  white-space: nowrap;
-}
-.filter-options :deep(.pill-active) {
-  background: var(--color-soft);
-  color: var(--color-ink);
-}
-.filter-options :deep(.pill-active:hover) {
-  background: white;
-}
-.filter-options :deep(.pill:focus-visible) {
-  outline-offset: -3px;
-}
-.filter-options :deep(.sheet-options) {
-  margin-inline: 0;
-  flex-wrap: wrap;
-  overflow: visible;
-  padding-inline: 0;
-}
-@media (prefers-reduced-motion: reduce) {
-  .filter-options :deep(.pill) {
-    transition: none;
-  }
-}
-</style>

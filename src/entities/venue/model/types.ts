@@ -25,7 +25,6 @@ export interface Venue {
   hours: { day: string; time: string }[]
   photo: string
   gallery: string[]
-  /** меню - фотографии страниц, которые загружает заведение */
   menu: { bar: string[]; kitchen: string[] }
   booking: { deposit: number; minGuests: number; maxGuests: number; conditions: string[] }
   rules: string[]

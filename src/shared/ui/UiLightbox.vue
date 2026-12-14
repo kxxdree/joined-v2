@@ -3,8 +3,6 @@ import { lockBodyScroll } from '../lib/bodyScrollLock'
 import UiIcon from './UiIcon.vue'
 import UiPhoto from './UiPhoto.vue'
 
-/** Просмотр фото как в Instagram: кадр 3:4, свайп со снапом, круглые стрелки поверх фото, счётчик.
- * v-model - индекс открытого фото (null - закрыт); contain - показывать фото целиком, без обрезки (меню) */
 const props = withDefaults(defineProps<{ photos: string[]; alt?: (i: number) => string; contain?: boolean; label?: string }>(), {
   alt: (i: number) => `Фото ${i + 1}`,
   contain: false,

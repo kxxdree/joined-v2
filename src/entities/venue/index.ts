@@ -1,6 +1,6 @@
-export type { DrinkId, FormatId, Venue } from './model/types'
+export type { Venue } from './model/types'
 export { drinkName, drinks, formatName, formats } from './model/dictionaries'
-export { getVenue, venues } from './api/venues'
+export { getVenue } from './api/venues'
 export { default as VenueCard } from './ui/VenueCard.vue'
 export { useVenueCatalog } from './model/catalog'
 export { venueDashboardPath } from './model/dashboardPath'

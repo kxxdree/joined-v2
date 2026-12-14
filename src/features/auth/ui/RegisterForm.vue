@@ -7,8 +7,6 @@ type RegistrationRole = Exclude<Role, 'admin'>
 const route = useRoute()
 const { login } = useSession()
 
-// Публично - только регистрация слушателя. Заведение регистрируется по прямой ссылке /register?role=venue
-// (позже - персональная ссылка-приглашение с кодом). Музыканты временно закрыты вместе с разделом артистов
 const allowedLinkRoles: RegistrationRole[] = ['venue']
 const requestedRole = allowedLinkRoles.find(r => r === route.query.role)
 
@@ -44,7 +42,6 @@ const submit = async () => {
 
 <template>
   <div>
-    <!-- Переключателя типа нет: по ссылке для заведений - пометка, что это регистрация заведения -->
     <p v-if="form.role === 'venue'" class="mb-5 text-sm text-accent-text">Регистрация заведения</p>
 
     <form class="grid gap-2.5" novalidate @submit.prevent="submit">
