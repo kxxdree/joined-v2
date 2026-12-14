@@ -170,6 +170,11 @@
     --lg-blur: 36px;
   }
 
+  .glass-subtle {
+    --lg-tint: rgb(22 19 22 / 0.2);
+    --lg-blur: 8px;
+  }
+
   .glass-neutral {
     --lg-tint: rgb(18 18 18 / 0.96);
     --lg-sheen: none;

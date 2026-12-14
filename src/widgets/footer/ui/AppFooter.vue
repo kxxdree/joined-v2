@@ -5,13 +5,11 @@ const links = [
   { to: "/venues", label: "Места" },
   { to: "/events", label: "Афиша" },
   { to: '/collectives', label: 'Объединения' },
+];
+const secondaryLinks = [
   { to: "/about", label: "О нас" },
   { to: "/business", label: "Бизнесу" },
   { to: "/collectives/connect", label: "Объединениям" },
-];
-const legal = [
-  { to: "/rules", label: "Условия демоверсии" },
-  { to: "/rules#privacy", label: "Хранение данных" },
 ];
 </script>
 
@@ -36,8 +34,8 @@ const legal = [
       </div>
 
       <div class="relative mt-10 flex flex-col justify-between gap-4 px-6 text-[11px] leading-relaxed text-white/55 sm:mt-12 sm:flex-row sm:items-end sm:gap-8 sm:px-10 lg:px-12">
-        <nav class="flex flex-wrap gap-x-5 gap-y-2" aria-label="Правовая информация">
-          <NuxtLink v-for="link in legal" :key="link.to" :to="link.to" class="transition-colors hover:text-white">{{ link.label }}</NuxtLink>
+        <nav class="flex flex-wrap gap-x-5 gap-y-2" aria-label="Дополнительные ссылки">
+          <NuxtLink v-for="link in secondaryLinks" :key="link.to" :to="link.to" class="transition-colors hover:text-white">{{ link.label }}</NuxtLink>
         </nav>
         <span>© {{ new Date().getFullYear() }} Joined · 18+</span>
       </div>

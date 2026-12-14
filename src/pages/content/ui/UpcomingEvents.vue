@@ -33,13 +33,13 @@ const upcomingEvents = computed(() => events.value
       <li v-for="{ event, venue } in upcomingEvents" :key="event.id">
         <NuxtLink
           :to="{ path: '/events', query: { event: event.id } }"
-          class="group flex h-full items-center gap-3 rounded-lg border border-line bg-[#222225]/95 p-4 transition-colors hover:border-sand/30 hover:bg-[#303033] focus-visible:outline-sand"
+          class="group glass glass-subtle flex h-full items-center gap-3 rounded-lg p-4 focus-visible:outline-sand"
         >
           <div class="min-w-0 flex-1">
             <time :datetime="`${event.date}T${event.time}`" class="block text-xs font-medium text-sand">
               {{ formatDay(event.date) }} · {{ event.time }}
             </time>
-            <p class="mt-1 leading-snug font-medium wrap-break-word">{{ event.title }}</p>
+            <p class="mt-1 leading-snug font-medium wrap-break-word motion-safe:transition-colors group-hover:text-sand">{{ event.title }}</p>
             <p class="mt-1 text-xs wrap-break-word text-muted">{{ venue.name }}</p>
           </div>
           <UiIcon name="arrow-up-right" :size="18" class="text-muted transition-colors group-hover:text-sand" />
