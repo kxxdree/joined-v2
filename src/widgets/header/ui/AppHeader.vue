@@ -29,6 +29,9 @@ const links = [
   { to: "/collectives", label: "Объединения" },
 ];
 const profilePath = computed(() => userProfilePath(profileId.value));
+const profileColumns = ref(false);
+const profileLink = (section: "favorites" | "settings") =>
+  profileColumns.value ? profilePath.value : `${profilePath.value}#${section}`;
 const collectiveSlug = computed(() => managedCollectiveSlug(user.value));
 
 const managedVenuePath = computed(() => {
@@ -78,6 +81,16 @@ const onMenuKeydown = (event: KeyboardEvent) => {
 const onScroll = () => {
   scrolled.value = window.scrollY > 12;
 };
+watch(accountOpen, (visible, _, onCleanup) => {
+  if (!visible || !import.meta.client) return;
+  const columns = window.matchMedia("(min-width: 64rem)");
+  const update = () => {
+    profileColumns.value = columns.matches;
+  };
+  update();
+  columns.addEventListener("change", update);
+  onCleanup(() => columns.removeEventListener("change", update));
+});
 onMounted(() => {
   onScroll();
   window.addEventListener("scroll", onScroll, { passive: true });
@@ -156,14 +169,14 @@ watch(open, (visible) => {
             :class="compactOnTablet ? 'lg:right-0' : 'md:right-0'"
           >
             <NuxtLink
-              :to="{ path: profilePath, hash: '#favorites' }"
+              :to="profileLink('favorites')"
               class="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm hover:bg-white/10"
               @click="accountOpen = false"
             >
               <UiIcon name="heart" :size="16" /> Избранное
             </NuxtLink>
             <NuxtLink
-              :to="{ path: profilePath, hash: '#settings' }"
+              :to="profileLink('settings')"
               class="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm hover:bg-white/10"
               @click="accountOpen = false"
             >
