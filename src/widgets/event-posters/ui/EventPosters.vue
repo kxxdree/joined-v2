@@ -86,7 +86,7 @@ const openEvent = (mouse: MouseEvent, id: string) => {
             <EventTextPoster v-else :event="event" :artist-names="artistNames(event)" />
           </div>
         </a>
-        <span class="poster-shade pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-150 group-hover:bg-black/40 group-focus-within:bg-black/40 motion-reduce:transition-none" aria-hidden="true" />
+        <span class="poster-shade pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-150 group-hover:bg-black/40 motion-reduce:transition-none" aria-hidden="true" />
         <span v-if="event.posters && event.posters.length > 1" class="pointer-events-none absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-1.5 text-xs font-semibold backdrop-blur-md" aria-hidden="true"><UiIcon name="image" :size="14" />{{ (photoIndexes[event.id] ?? 0) + 1 }} / {{ event.posters.length }}</span>
       </div>
     </div>
