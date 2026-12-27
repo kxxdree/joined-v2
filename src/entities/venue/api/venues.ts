@@ -426,7 +426,6 @@ demoVenues.push(...moscowDemoNames.map(({ slug, name }, i): DemoVenue => {
     ...template,
     slug,
     name,
-    description: `Демонстрационная площадка «${name}». ${template.description}`,
     popularity: 180 + (i * 73) % 1000,
     gallery: gallery(seed),
     menu: menuPhotos(seed),

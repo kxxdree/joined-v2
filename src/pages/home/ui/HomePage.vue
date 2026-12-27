@@ -67,8 +67,8 @@ useHead({ title: "Joined" });
     >
       <span>© {{ new Date().getFullYear() }} Joined</span>
       <nav class="flex flex-wrap items-center gap-x-5 gap-y-2" aria-label="Ссылки внизу страницы">
-        <NuxtLink to="/rules">Условия сервиса</NuxtLink>
-        <NuxtLink to="/rules#privacy">Хранение данных</NuxtLink>
+        <NuxtLink to="/">Условия сервиса</NuxtLink>
+        <NuxtLink to="/">Хранение данных</NuxtLink>
         <span>18+</span>
       </nav>
     </footer>

@@ -39,7 +39,7 @@ const submit = () => {
     error.value = 'Проверьте номер телефона'
     return
   }
-  notice.value = 'Данные проверены. Заявка не отправлена: в демоверсии отправка недоступна.'
+  notice.value = 'Данные проверены. Заявка не отправлена.'
 }
 </script>
 
@@ -52,7 +52,7 @@ const submit = () => {
     <form class="grid gap-5" autocomplete="off" novalidate @input="notice = ''" @submit.prevent="submit">
       <div>
         <p class="mb-2 text-sm font-medium">{{ venue.name }}</p>
-        <p id="booking-request-description" class="text-sm leading-relaxed text-soft">В демоверсии можно проверить имя и телефон. Данные не отправляются заведению.</p>
+        <p id="booking-request-description" class="text-sm leading-relaxed text-soft">Онлайн-бронирование пока недоступно. Чтобы забронировать стол, свяжитесь с заведением напрямую.</p>
       </div>
       <label>
         <span class="label">Имя</span>
