@@ -51,7 +51,7 @@ const submit = async () => {
 
       <label class="mt-2 flex items-start gap-3 px-1 text-sm text-soft">
         <input v-model="form.agree" type="checkbox" class="mt-0.5 size-4 accent-white">
-        <span>Принимаю <NuxtLink to="/rules" class="text-white underline-offset-2 hover:underline">условия демоверсии</NuxtLink> и ознакомлен с <NuxtLink to="/rules#privacy" class="text-white underline-offset-2 hover:underline">хранением данных</NuxtLink></span>
+        <span>Принимаю <NuxtLink to="/rules" class="text-white underline-offset-2 hover:underline">условия сервиса</NuxtLink> и ознакомлен с <NuxtLink to="/rules#privacy" class="text-white underline-offset-2 hover:underline">правилами хранения данных</NuxtLink></span>
       </label>
       <p v-if="error" role="alert" class="px-1 text-sm text-accent-text">{{ error }}</p>
       <button class="btn-primary mt-4 h-12" type="submit" :disabled="submitting">Создать аккаунт</button>

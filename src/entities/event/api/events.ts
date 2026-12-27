@@ -106,11 +106,23 @@ function fillVenueSchedules() {
 // Демо: плотная московская афиша (8–14 событий в день на 3 недели), чтобы проверить большие списки
 function moscowFiller(): DemoEvent[] {
   const venues = ['red-velvet', 'garage-hall', 'neon-lounge', 'dubliner', 'philharmonia-bar']
-  const shows: [string, EventItem['genres']][] = [
-    ['Open Mic', ['live']], ['Jazz Jam', ['jazz', 'live']], ['Rock Covers', ['rock']], ['Deep House Night', ['electronic']],
-    ['Pop Hits Party', ['pop']], ['Indie Showcase', ['indie']], ['Hip-Hop Cypher', ['hiphop']], ['Blues Evening', ['blues']],
-    ['Струнный квартет', ['classical']], ['Акустический вечер', ['live', 'indie']], ['Soul & Funk', ['jazz', 'pop']], ['Techno Rave', ['electronic']],
-    ['Панк-рок марафон', ['rock']], ['Lo-Fi Session', ['electronic', 'indie']], ['Караоке-вечеринка', ['pop', 'live']], ['Свинг-танцы', ['jazz']],
+  const shows: [string, EventItem['genres'], string][] = [
+    ['Open Mic', ['live'], 'Открытый микрофон для тех, кто хочет сыграть свои песни или послушать новых исполнителей.'],
+    ['Jazz Jam', ['jazz', 'live'], 'Джазовые стандарты и импровизации в свободном формате джем-сейшена.'],
+    ['Rock Covers', ['rock'], 'Знакомые рок-хиты в живом исполнении кавер-групп.'],
+    ['Deep House Night', ['electronic'], 'Ночь дип-хауса с мягкими басовыми линиями и глубоким грувом.'],
+    ['Pop Hits Party', ['pop'], 'Танцевальный вечер под поп-хиты разных лет.'],
+    ['Indie Showcase', ['indie'], 'Новые имена инди-сцены с короткими концертными сетами.'],
+    ['Hip-Hop Cypher', ['hiphop'], 'Участники по очереди читают свои куплеты под общий бит.'],
+    ['Blues Evening', ['blues'], 'Электрогитара, блюзовые риффы и неспешные соло.'],
+    ['Струнный квартет', ['classical'], 'Камерная программа для двух скрипок, альта и виолончели.'],
+    ['Акустический вечер', ['live', 'indie'], 'Авторские песни в акустических аранжировках.'],
+    ['Soul & Funk', ['jazz', 'pop'], 'Соул и фанк с упругим басом и синкопированными ритмами.'],
+    ['Techno Rave', ['electronic'], 'Ночные техно-сеты с плотным басом и ровным битом.'],
+    ['Панк-рок марафон', ['rock'], 'Несколько панк-групп сменят друг друга на одной сцене.'],
+    ['Lo-Fi Session', ['electronic', 'indie'], 'Спокойные биты и тёплое звучание лоу-фай электроники.'],
+    ['Караоке-вечеринка', ['pop', 'live'], 'Выбирайте любимые песни и пойте соло или вместе с друзьями.'],
+    ['Свинг-танцы', ['jazz'], 'Джазовый вечер для любителей линди-хопа и других свинговых танцев.'],
   ]
   const times = ['18:00', '19:00', '19:30', '20:00', '20:30', '21:00', '22:00', '23:00']
   const generatedEvents: DemoEvent[] = []
@@ -126,7 +138,7 @@ function moscowFiller(): DemoEvent[] {
       }
 
       const eventSeed = dayOffset * 16 + i
-      const [title, genres] = shows[(dayOffset * 3 + i) % shows.length]!
+      const [title, genres, description] = shows[(dayOffset * 3 + i) % shows.length]!
       generatedEvents.push({
         id: `m${eventSeed}`,
         title,
@@ -135,7 +147,7 @@ function moscowFiller(): DemoEvent[] {
         genres,
         date: day(dayOffset),
         time: times[(i * 3 + dayOffset) % times.length]!,
-        description: 'Демо-событие для проверки длинной афиши.',
+        description,
         tickets: [standardTicket(500 + ((eventSeed * 300) % 2500))],
       })
     }
