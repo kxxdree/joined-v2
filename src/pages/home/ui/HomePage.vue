@@ -1,14 +1,14 @@
 ﻿<script setup lang="ts">
 import { useCurrentCity } from "@entities/city";
 import { CitySelect } from "@features/select-city";
-import artistsImage from "@shared/assets/images/background-welcome.jpg";
+import welcomeImage from "@shared/assets/images/background-welcome-edit.png";
 import textureImage from "@shared/assets/images/background-texture.jpg";
 import { useImageAssetResolver } from "@shared/lib";
 
 const resolveImageAsset = useImageAssetResolver();
 
 const { city } = useCurrentCity();
-const backgroundArtists = resolveImageAsset(artistsImage);
+const backgroundWelcome = resolveImageAsset(welcomeImage);
 const backgroundTexture = resolveImageAsset(textureImage);
 
 useHead({ title: "Joined" });
@@ -24,7 +24,7 @@ useHead({ title: "Joined" });
       aria-hidden="true"
     >
       <img
-        :src="backgroundArtists"
+        :src="backgroundWelcome"
         alt=""
         fetchpriority="high"
         decoding="async"
@@ -55,7 +55,7 @@ useHead({ title: "Joined" });
           </div>
           <p class="mt-2 font-display text-[clamp(1.5rem,3vw,2.5rem)] leading-[1.2] wrap:anywhere" aria-live="polite">{{ city.name }}</p>
           <div class="mt-6 flex flex-wrap gap-3">
-            <NuxtLink to="/content" class="btn-primary min-h-14 min-w-36 px-7 py-3.5 text-base"> Начать </NuxtLink>
+            <NuxtLink to="/content" class="btn-primary min-h-14 min-w-36 px-7 py-3.5 text-base text-black"> Начать </NuxtLink>
             <NuxtLink to="/events" class="btn-dark min-h-14 min-w-36 px-7 py-3.5 text-base bg-[#222225] hover:bg-[#303033]"> Афиша </NuxtLink>
           </div>
         </div>
