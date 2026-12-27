@@ -11,4 +11,3 @@ export const cities: City[] = [
 ]
 
 export const cityName = (id: string) => cities.find(c => c.id === id)?.name ?? id
-export const getCity = (id: string) => cities.find(c => c.id === id)

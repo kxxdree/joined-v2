@@ -4,8 +4,10 @@ import { EventTextPoster, type EventItem } from '@entities/event'
 import { useVenueCatalog, type Venue } from '@entities/venue'
 import { BookingRequest } from '@features/book-table'
 import { genreName } from '@shared/config'
-import { formatDate, lockBodyScroll, useToast } from '@shared/lib'
+import { formatDate, lockBodyScroll, useImageAssetResolver, useToast } from '@shared/lib'
 import { UiIcon } from '@shared/ui'
+
+const resolveImageAsset = useImageAssetResolver()
 
 const { getVenue } = useVenueCatalog()
 const props = defineProps<{ events: EventItem[] }>()
@@ -20,7 +22,6 @@ const failedPosters = ref<Record<string, boolean>>({})
 const artistNames = computed(() => (event.value?.artists ?? []).map(id => getArtist(id)?.name).filter((name): name is string => !!name))
 const { push } = useToast()
 const dialog = ref<HTMLElement>()
-const closeButton = ref<HTMLButtonElement>()
 const details = ref<HTMLElement>()
 const bookingVenue = shallowRef<Venue>()
 const bookingOpen = ref(false)
@@ -41,13 +42,18 @@ watch(bookingOpen, async (isOpen) => {
   if (!bookingOpen.value) bookingVenue.value = undefined
 })
 
+const scrollBehavior = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+const showDetails = () => {
+  details.value?.focus({ preventScroll: true })
+  details.value?.scrollIntoView({ block: 'start', behavior: scrollBehavior() })
+}
 const goPhoto = (index: number) => {
   const track = photoTrack.value
   if (!track) return
   const targetPhotoIndex = Math.max(0, Math.min(index, images.value.length - 1))
   track.scrollTo({
     left: targetPhotoIndex * track.clientWidth,
-    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    behavior: scrollBehavior(),
   })
 }
 const onPhotoScroll = () => {
@@ -120,7 +126,7 @@ watch(() => !!event.value, async (isOpen) => {
     if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true })
   }
   await nextTick()
-  if (event.value) closeButton.value?.focus({ preventScroll: true })
+  if (event.value) dialog.value?.focus({ preventScroll: true })
 }, { immediate: true })
 onBeforeUnmount(() => { if (import.meta.client) unlock() })
 </script>
@@ -128,8 +134,8 @@ onBeforeUnmount(() => { if (import.meta.client) unlock() })
 <template>
   <Teleport to="body">
     <Transition enter-active-class="transition duration-200 motion-reduce:transition-none" enter-from-class="opacity-0" leave-active-class="transition duration-150 motion-reduce:transition-none" leave-to-class="opacity-0">
-      <div v-if="event" ref="dialog" role="dialog" aria-modal="true" :aria-label="`Афиша: ${event.title}`" tabindex="-1" class="fixed inset-0 z-100 flex flex-col items-center justify-center gap-3 bg-black/85 px-3 py-4 backdrop-blur-xl sm:px-16 lg:px-20" @click.self="close">
-        <button ref="closeButton" type="button" class="btn-icon absolute top-3 right-3 z-20 size-10 bg-[#222225] hover:bg-[#303033]" aria-label="Закрыть афишу" @click="close"><UiIcon name="x" :size="22" /></button>
+      <div v-if="event" ref="dialog" role="dialog" aria-modal="true" :aria-label="`Афиша: ${event.title}`" tabindex="-1" class="fixed inset-0 z-100 flex flex-col items-center justify-center gap-3 bg-black/85 px-3 py-4 outline-none backdrop-blur-xl sm:px-16 lg:px-20" @click.self="close">
+        <button type="button" class="btn-icon absolute top-3 right-3 z-20 size-10 bg-[#222225] hover:bg-[#303033]" aria-label="Закрыть афишу" @click="close"><UiIcon name="x" :size="22" /></button>
 
         <article class="relative flex max-h-[calc(100dvh-6rem)] w-full max-w-6xl flex-col overflow-y-auto rounded-3xl border border-white/10 bg-[#1c191c] shadow-2xl lg:grid lg:max-h-[86dvh] lg:grid-cols-[minmax(0,1fr)_22rem] lg:overflow-hidden">
           <div class="relative isolate h-[calc(100dvh-6rem)] w-full min-w-0 shrink-0 overflow-hidden bg-ink select-none sm:aspect-4/5 sm:h-auto sm:max-h-[58dvh] lg:aspect-auto lg:h-[min(82dvh,48rem)] lg:max-h-none" aria-roledescription="карусель" aria-label="Фотографии афиши" @dragstart.prevent>
@@ -142,17 +148,20 @@ onBeforeUnmount(() => { if (import.meta.client) unlock() })
               <div v-for="(imageSrc, index) in images" :key="index" class="relative h-full w-full shrink-0 snap-center snap-always overflow-hidden">
                 <EventTextPoster v-if="!imageSrc || failedPosters[imageSrc]" :event="event" :artist-names="artistNames" expanded />
                 <template v-else>
-                  <img :src="imageSrc" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-2xl" draggable="false" loading="lazy">
-                  <img :src="imageSrc" :alt="`${event.title} — фото ${index + 1} из ${images.length}`" class="relative h-full w-full object-contain" draggable="false" loading="lazy" @error="onImageError">
+                  <img :src="resolveImageAsset(imageSrc)" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-2xl" draggable="false" loading="lazy">
+                  <img :src="resolveImageAsset(imageSrc)" :alt="`${event.title} — фото ${index + 1} из ${images.length}`" class="relative h-full w-full object-contain" draggable="false" loading="lazy" @error="onImageError">
                 </template>
               </div>
             </div>
             <span v-if="images.length > 1" class="pointer-events-none absolute top-4 left-4 rounded-full border border-white/10 bg-black/65 px-3 py-1.5 text-xs font-semibold tabular-nums backdrop-blur-md">{{ photoIndex + 1 }} / {{ images.length }}</span>
             <button v-if="photoIndex > 0" type="button" class="btn-icon absolute top-1/2 left-3 size-9 -translate-y-1/2 rounded-full bg-black/65 hover:bg-black/85" aria-label="Предыдущее фото" @click="goPhoto(photoIndex - 1)"><UiIcon name="chevron-left" :size="20" /></button>
             <button v-if="photoIndex < images.length - 1" type="button" class="btn-icon absolute top-1/2 right-3 size-9 -translate-y-1/2 rounded-full bg-black/65 hover:bg-black/85" aria-label="Следующее фото" @click="goPhoto(photoIndex + 1)"><UiIcon name="chevron-right" :size="20" /></button>
+            <button type="button" class="btn-icon absolute right-3 bottom-3 size-11 rounded-full border border-white/15 bg-black/65 hover:bg-black/85 sm:hidden" aria-label="Перейти к подробностям мероприятия" @click="showDetails">
+              <UiIcon name="chevron-down" :size="24" />
+            </button>
           </div>
 
-          <aside ref="details" class="flex min-h-0 flex-col lg:overflow-y-auto">
+          <aside ref="details" tabindex="-1" class="flex min-h-0 flex-col outline-none lg:overflow-y-auto">
             <div class="flex flex-1 flex-col gap-5 p-5 lg:p-6">
               <div><p class="mb-2 text-xs font-semibold tracking-wider text-accent-text uppercase">{{ event.genres.map(genreName).join(' / ') }}</p><h2 class="font-display text-2xl leading-tight font-bold wrap-break-word">{{ event.title }}</h2></div>
               <div class="space-y-2">

@@ -20,7 +20,6 @@ export const useVenueWorkspace = () => {
     try {
       const records = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Record<string, VenueContent>
       for (const [sourceSlug, content] of Object.entries(records)) {
-        // Не переносим повреждённые записи в публичный каталог.
         if (isVenueContent(content) && content.venue.slug) {
           apply({ ...content, events: restoreVenueEvents(content, sourceSlug, demoEvents) }, sourceSlug)
         }

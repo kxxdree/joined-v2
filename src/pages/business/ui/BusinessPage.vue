@@ -1,21 +1,26 @@
 <script setup lang="ts">
+import { useImageAssetResolver } from '@shared/lib'
 import { getVenue } from '@entities/venue'
+import heroImage from '@shared/assets/images/venue.jpg'
 import { UiIcon, UiLogo } from '@shared/ui'
-import { businessFeatures, businessLanding, galleryMedia, menuExamples, posterMedia, sampleEvents, venueMedia } from '../model/landing'
+import { businessFeatures, galleryMedia, menuExamples, posterMedia, sampleEvents, venueMedia } from '../model/landing'
 import BusinessFeatureSection from './BusinessFeatureSection.vue'
 import BusinessMediaTile from './BusinessMediaTile.vue'
 
-const exampleVenue = getVenue(businessLanding.exampleVenue)
+const resolveImageAsset = useImageAssetResolver()
+
+const exampleVenue = getVenue('red-velvet')
+const registrationPath = '/business/register'
 </script>
 
 <template>
   <main class="business-page" aria-labelledby="business-title">
     <section class="business-hero business-media">
-      <img v-if="businessLanding.heroImage" :src="businessLanding.heroImage" class="business-image" alt="" fetchpriority="high" />
+      <img :src="resolveImageAsset(heroImage)" class="business-image" alt="" fetchpriority="high" />
       <nav class="business-hero-actions" aria-label="Навигация">
         <NuxtLink to="/">Главная</NuxtLink>
         <NuxtLink
-          :to="businessLanding.registrationTo"
+          :to="registrationPath"
           class="business-hero-register"
         >
           Регистрация
@@ -95,10 +100,9 @@ const exampleVenue = getVenue(businessLanding.exampleVenue)
     </div>
 
     <section id="business-registration" class="business-registration business-media" aria-labelledby="business-registration-title" tabindex="-1">
-      <img v-if="businessLanding.registrationImage" :src="businessLanding.registrationImage" class="business-image" alt="" loading="lazy" decoding="async" />
       <div class="business-registration-content">
         <h2 id="business-registration-title">Добавьте своё заведение в Joined</h2>
-        <NuxtLink :to="businessLanding.registrationTo" class="btn-primary business-cta">
+        <NuxtLink :to="registrationPath" class="btn-primary business-cta">
           Регистрация
         </NuxtLink>
       </div>

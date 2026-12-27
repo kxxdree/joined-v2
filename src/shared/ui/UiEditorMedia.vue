@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Ref } from 'vue'
+import { prepareEditorImage } from '../lib/editorImage'
 import UiIcon from './UiIcon.vue'
 import UiLightbox from './UiLightbox.vue'
 
@@ -120,39 +121,6 @@ const allowFileDrop = (event: DragEvent) => {
   event.dataTransfer.dropEffect = isUploading.value ? 'none' : 'copy'
 }
 
-const readImage = (file: File) =>
-  new Promise<string>((resolve, reject) => {
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
-      reject(new Error(`${file.name}: нужен JPG, PNG или WebP до 10 МБ.`))
-      return
-    }
-    const url = URL.createObjectURL(file)
-    const image = new Image()
-    image.onload = () => {
-      try {
-        const scale = Math.min(1, 2000 / Math.max(image.width, image.height))
-        const canvas = document.createElement('canvas')
-        canvas.width = Math.max(1, Math.round(image.width * scale))
-        canvas.height = Math.max(1, Math.round(image.height * scale))
-        const context = canvas.getContext('2d')
-        if (!context) throw new Error('Не удалось обработать изображение.')
-        context.fillStyle = '#fff'
-        context.fillRect(0, 0, canvas.width, canvas.height)
-        context.drawImage(image, 0, 0, canvas.width, canvas.height)
-        resolve(canvas.toDataURL('image/jpeg', 0.82))
-      } catch {
-        reject(new Error(`${file.name}: не удалось обработать изображение.`))
-      } finally {
-        URL.revokeObjectURL(url)
-      }
-    }
-    image.onerror = () => {
-      URL.revokeObjectURL(url)
-      reject(new Error(`${file.name}: файл повреждён или не поддерживается.`))
-    }
-    image.src = url
-  })
-
 const uploadImages = async (files: File[]) => {
   if (!files.length || isUploading.value) return
   const batch = props.single ? files.slice(0, 1) : files
@@ -164,7 +132,7 @@ const uploadImages = async (files: File[]) => {
   try {
     for (const file of batch) {
       try {
-        uploaded.push(await readImage(file))
+        uploaded.push(await prepareEditorImage(file))
       } catch (cause) {
         errors.value.push(cause instanceof Error ? cause.message : `${file.name}: не удалось добавить изображение.`)
       }
@@ -727,10 +695,6 @@ button.media-action:hover:not(:disabled) {
 @media (hover: hover) and (pointer: fine) {
   .media-drop-hint {
     display: block;
-  }
-
-  .media-touch-hint {
-    display: none;
   }
 
   .media-grip {

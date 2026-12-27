@@ -3,8 +3,6 @@ import { lockBodyScroll } from '../lib/bodyScrollLock'
 import UiIcon from './UiIcon.vue'
 import UiPhoto from './UiPhoto.vue'
 
-/** Просмотр фото как в Instagram: кадр 3:4, свайп со снапом, круглые стрелки поверх фото, счётчик.
- * v-model - индекс открытого фото (null - закрыт); contain - показывать фото целиком, без обрезки (меню) */
 const props = withDefaults(defineProps<{ photos: string[]; alt?: (i: number) => string; contain?: boolean; label?: string }>(), {
   alt: (i: number) => `Фото ${i + 1}`,
   contain: false,
@@ -13,7 +11,6 @@ const props = withDefaults(defineProps<{ photos: string[]; alt?: (i: number) => 
 const current = defineModel<number | null>({ required: true })
 const track = ref<HTMLElement>()
 const dialog = ref<HTMLElement>()
-const closeButton = ref<HTMLButtonElement>()
 let opener: HTMLElement | null = null
 let unlockScroll: (() => void) | undefined
 
@@ -66,7 +63,7 @@ watch(() => current.value !== null, async (isOpen) => {
     window.addEventListener('keydown', onKey)
     await nextTick()
     if (track.value && current.value !== null) track.value.scrollLeft = current.value * track.value.clientWidth
-    closeButton.value?.focus({ preventScroll: true })
+    dialog.value?.focus({ preventScroll: true })
   } else {
     unlock()
     opener?.focus({ preventScroll: true })
@@ -79,9 +76,9 @@ onBeforeUnmount(() => { if (import.meta.client && current.value !== null) unlock
 <template>
   <Teleport to="body">
     <Transition enter-active-class="transition-opacity duration-200 motion-reduce:transition-none" enter-from-class="opacity-0" leave-active-class="transition-opacity duration-150 motion-reduce:transition-none" leave-to-class="opacity-0">
-      <div v-if="current !== null" ref="dialog" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/85" role="dialog" aria-modal="true" :aria-label="label" @click.self="close">
-        <button ref="closeButton" type="button" class="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] z-10 grid size-11 place-items-center rounded-full bg-black/70 text-white/90 hover:text-white" aria-label="Закрыть" @click="close">
-          <UiIcon name="x" :size="26" />
+      <div v-if="current !== null" ref="dialog" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 outline-none" role="dialog" aria-modal="true" :aria-label="label" tabindex="-1" @click.self="close">
+        <button type="button" class="btn-icon absolute top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] z-20 size-10 bg-[#222225] hover:bg-[#303033]" aria-label="Закрыть" @click="close">
+          <UiIcon name="x" :size="22" />
         </button>
 
         <div class="relative aspect-3/4 w-[min(100vw,calc(92dvh*3/4))] overflow-hidden bg-ink sm:rounded-md">
@@ -99,20 +96,20 @@ onBeforeUnmount(() => { if (import.meta.client && current.value !== null) unlock
           <button
             v-show="current > 0"
             type="button"
-            class="absolute top-1/2 left-3 grid size-7 -translate-y-1/2 place-items-center rounded-full bg-white/80 text-black shadow transition-colors hover:bg-white max-sm:hidden"
+            class="btn-icon absolute top-1/2 left-3 size-9 -translate-y-1/2 rounded-full bg-black/65 hover:bg-black/85 max-sm:hidden"
             aria-label="Предыдущее фото"
             @click="scrollToPhoto(current - 1)"
           >
-            <UiIcon name="chevron-left" :size="16" />
+            <UiIcon name="chevron-left" :size="20" />
           </button>
           <button
             v-show="current < photos.length - 1"
             type="button"
-            class="absolute top-1/2 right-3 grid size-7 -translate-y-1/2 place-items-center rounded-full bg-white/80 text-black shadow transition-colors hover:bg-white max-sm:hidden"
+            class="btn-icon absolute top-1/2 right-3 size-9 -translate-y-1/2 rounded-full bg-black/65 hover:bg-black/85 max-sm:hidden"
             aria-label="Следующее фото"
             @click="scrollToPhoto(current + 1)"
           >
-            <UiIcon name="chevron-right" :size="16" />
+            <UiIcon name="chevron-right" :size="20" />
           </button>
 
           <span v-if="photos.length > 1" class="pointer-events-none absolute top-3 right-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white tabular-nums">

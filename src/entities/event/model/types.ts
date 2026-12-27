@@ -1,8 +1,8 @@
 import type { GenreId } from '@shared/config'
 
-export type TicketTypeId = 'standard' | 'vip' | 'table'
+type TicketTypeId = 'standard' | 'vip' | 'table'
 
-export interface TicketType {
+interface TicketType {
   id: TicketTypeId
   name: string
   desc: string
@@ -22,7 +22,6 @@ export interface EventItem {
   time: string
   description: string
   photo: string
-  /** Афиши-картинки события (для соцсетей и историй, обычно 9:16) - показываются как есть, галереей в лайнапе */
   posters?: string[]
   tickets: TicketType[]
 }

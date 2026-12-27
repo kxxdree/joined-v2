@@ -2,7 +2,7 @@
 import { useCurrentCity } from "@entities/city";
 import { VenueCard, useVenueCatalog } from "@entities/venue";
 import { FavoriteButton } from "@features/favorites";
-import { applyVenueFilters, emptyFilters } from "@features/filter-venues";
+import { applyVenueFilters } from "@features/filter-venues";
 import { CitySelect } from "@features/select-city";
 import { type GenreId, genres } from "@shared/config";
 import { plural } from "@shared/lib";
@@ -32,7 +32,7 @@ const sortOptions = [
 const filteredVenues = computed(() => {
   const matchingVenues = applyVenueFilters(
     venues.value.filter((venue) => venue.city === cityId.value),
-    { ...emptyFilters(), q: searchQuery.value, genres: selectedGenres.value },
+    { searchQuery: searchQuery.value, genres: selectedGenres.value },
   );
   return sort.value === "name"
     ? matchingVenues.sort((a, b) => a.name.localeCompare(b.name, "ru") || a.slug.localeCompare(b.slug))
@@ -99,7 +99,6 @@ useHead({ title: "Места - Joined" });
       />
     </section>
 
-    <!-- Результаты: сетка карточек -->
     <section class="container-x">
       <template v-if="filteredVenues.length">
         <div class="mb-6 flex flex-wrap items-center justify-between gap-3">

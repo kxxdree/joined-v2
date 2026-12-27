@@ -14,7 +14,7 @@ useHead({ title: 'О нас - Joined' })
     </div>
     <div class="card mt-10 p-6 sm:p-8">
       <h2 class="text-xl font-medium">Для заведений</h2>
-      <p class="mt-3 text-soft">В кабинете можно редактировать карточку заведения и его афишу в демоверсии Joined.</p>
+      <p class="mt-3 text-soft">В личном кабинете можно обновлять информацию о заведении, добавлять фотографии и составлять афишу.</p>
       <NuxtLink to="/business" class="mt-4 inline-flex min-h-11 items-center text-soft underline hover:text-white">Для бизнеса</NuxtLink>
     </div>
   </section>

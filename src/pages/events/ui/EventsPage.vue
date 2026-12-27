@@ -1,42 +1,51 @@
 <script setup lang="ts">
 import { useCurrentCity } from "@entities/city";
-import { byDateTime, type EventItem, useEventCatalog, isUpcoming } from "@entities/event";
+import { byDateTime, isUpcoming, useEventCatalog, type EventItem } from "@entities/event";
 import { useVenueCatalog } from "@entities/venue";
 import { CitySelect } from "@features/select-city";
-import { type GenreId, genreName, genres } from "@shared/config";
-import { addDays, dayNumber, formatWeekdayLong, isWeekend, monthShort, plural, todayISO } from "@shared/lib";
+import { genreName, genres, type GenreId } from "@shared/config";
+import { dayNumber, formatWeekdayLong, isWeekend, monthShort, plural } from "@shared/lib";
 import { UiEmpty, UiIcon, UiModal, UiPills } from "@shared/ui";
 import { EventStories } from "@widgets/event-stories";
+import { eventPeriods, matchesEventPeriod, type EventPeriod } from "../model/period";
 
 const { getVenue } = useVenueCatalog();
 const { events, getEvent } = useEventCatalog();
 const route = useRoute();
 const { cityId, city } = useCurrentCity();
-// Общие события заведений: один список для афиши и просмотра фотографий.
-const cityEvents = computed(() => events.value.filter((e) => isUpcoming(e) && getVenue(e.venue)?.city === cityId.value).sort(byDateTime));
+const cityEvents = computed(() => events.value
+  .filter((event) => isUpcoming(event) && getVenue(event.venue)?.city === cityId.value)
+  .sort(byDateTime),
+);
+
+const linkedEvent = computed(() => {
+  const queryId = route.query.event;
+  if (typeof queryId !== "string") return;
+  const event = getEvent(queryId);
+  if (!event || !isUpcoming(event)) return;
+  const venue = getVenue(event.venue);
+  if (venue) return { event, venue };
+});
 
 const storyId = computed<string | null>({
-  get: () => {
-    const event = typeof route.query.event === "string" ? getEvent(route.query.event) : undefined;
-    return event && isUpcoming(event) && getVenue(event.venue) ? event.id : null;
-  },
+  get: () => linkedEvent.value?.event.id ?? null,
   set: (id) => {
     navigateTo({ query: { ...route.query, event: id ?? undefined } }, { replace: true });
   },
 });
 
-// Прямая ссылка на выступление открывает его даже при другом сохранённом городе.
+// Прямая ссылка открывает выступление даже при другом сохранённом городе.
 watch(
   storyId,
-  (id) => {
-    const venue = id ? getVenue(getEvent(id)!.venue) : undefined;
+  () => {
+    const venue = linkedEvent.value?.venue;
     if (venue) cityId.value = venue.city;
   },
   { immediate: true },
 );
 
-watch(cityId, (id) => {
-  if (storyId.value && getVenue(getEvent(storyId.value)!.venue)?.city !== id) storyId.value = null;
+watch(cityId, (city) => {
+  if (linkedEvent.value && linkedEvent.value.venue.city !== city) storyId.value = null;
 });
 
 const openEvent = (event: MouseEvent, id: string) => {
@@ -48,20 +57,11 @@ const openEvent = (event: MouseEvent, id: string) => {
 const genre = ref<GenreId | "">((route.query.genre as GenreId) ?? "");
 const searchQuery = ref("");
 
-const periods = [
-  { id: "today", name: "Сегодня" },
-  { id: "tomorrow", name: "Завтра" },
-  { id: "weekend", name: "Выходные" },
-  { id: "week", name: "Неделя" },
-  { id: "month", name: "Месяц" },
-] as const;
-
-type EventPeriodId = (typeof periods)[number]["id"];
-const period = ref<EventPeriodId | "">("");
+const period = ref<EventPeriod>("");
 const filterSheetOpen = ref(false);
 const activeFilter = ref<"date" | "genre">("genre");
 const filterSheetContent = ref<HTMLElement>();
-const selectedPeriodName = computed(() => periods.find((option) => option.id === period.value)?.name ?? "Любая дата");
+const selectedPeriodName = computed(() => eventPeriods.find((option) => option.id === period.value)?.name ?? "Любая дата");
 
 const openFilterSheet = (filter: "date" | "genre") => {
   activeFilter.value = filter;
@@ -80,33 +80,14 @@ watch(filterSheetOpen, async (open) => {
   if (filterSheetOpen.value) filterSheetContent.value?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
 });
 
-// Поиск по названию события или заведения.
-const matchesSearchQuery = (e: EventItem, normalizedSearchQuery: string) =>
-  [e.title, getVenue(e.venue)?.name ?? ""].some((s) => s.toLowerCase().includes(normalizedSearchQuery));
-
-const isInSelectedPeriod = (date: string) => {
-  const today = todayISO();
-  switch (period.value) {
-    case "today":
-      return date === today;
-    case "tomorrow":
-      return date === addDays(today, 1);
-    case "weekend":
-      return date <= addDays(today, 7) && isWeekend(date);
-    case "week":
-      return date <= addDays(today, 7);
-    case "month":
-      return date <= addDays(today, 31);
-    default:
-      return true;
-  }
-};
+const matchesSearchQuery = (event: EventItem, normalizedQuery: string) =>
+  [event.title, getVenue(event.venue)?.name ?? ""].some((text) => text.toLowerCase().includes(normalizedQuery));
 
 const eventsByDate = computed(() => {
   const normalizedSearchQuery = searchQuery.value.trim().toLowerCase();
   const filteredEvents = cityEvents.value
     .filter((e) => !genre.value || e.genres.includes(genre.value))
-    .filter((e) => isInSelectedPeriod(e.date))
+    .filter((event) => matchesEventPeriod(event.date, period.value))
     .filter((e) => !normalizedSearchQuery || matchesSearchQuery(e, normalizedSearchQuery));
   const eventsByDateMap = new Map<string, EventItem[]>();
   for (const event of filteredEvents) {
@@ -118,15 +99,14 @@ const eventsByDate = computed(() => {
 });
 const eventCount = computed(() => eventsByDate.value.reduce((count, [, events]) => count + events.length, 0));
 
-// Длинная афиша: дни подгружаются порциями, а длинный день свёрнут до первых событий
-const DAYS_STEP = 7;
-const PER_DAY = 5;
-const daysShown = ref(DAYS_STEP);
+const DAYS_PER_PAGE = 7;
+const INITIAL_EVENTS_PER_DAY = 5;
+const daysShown = ref(DAYS_PER_PAGE);
 const expandedDates = ref(new Set<string>());
 const visibleEventDays = computed(() => eventsByDate.value.slice(0, daysShown.value));
 const expandDate = (date: string) => (expandedDates.value = new Set(expandedDates.value).add(date));
 watch([genre, period, cityId, searchQuery], () => {
-  daysShown.value = DAYS_STEP;
+  daysShown.value = DAYS_PER_PAGE;
   expandedDates.value = new Set();
 });
 
@@ -135,13 +115,11 @@ useHead({ title: "Афиша - Joined" });
 
 <template>
   <div>
-    <!-- Поиск, быстрый выбор даты и жанры. -->
     <section class="container-x pt-10 pb-8 sm:pt-16 sm:pb-10">
       <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
         <h1 class="h-display text-6xl sm:text-7xl">Афиша</h1>
       </div>
 
-      <!-- Строка поиска, как на странице мест: стеклянная плашка, поле + город -->
       <div class="search-bar relative z-30 mt-6 flex flex-col gap-1 p-2 sm:flex-row">
         <label class="flex min-w-0 flex-1 items-center gap-3 px-3">
           <UiIcon name="search" class="shrink-0 text-white/60" :size="18" />
@@ -156,13 +134,13 @@ useHead({ title: "Афиша - Joined" });
         <CitySelect class="[&>button]:h-full [&>button]:w-full" />
       </div>
 
-      <div class="event-filters glass mt-4 rounded-xl p-4 sm:p-5">
+      <div class="filter-pills glass glass-subtle mt-4 rounded-xl p-4 sm:p-5">
         <div class="hidden min-w-0 gap-2 sm:grid sm:grid-cols-[3.5rem_minmax(0,1fr)] sm:items-start sm:gap-4">
-          <span id="event-date-label" class="filter-label sm:pt-4">Дата</span>
-          <UiPills v-model="period" :options="periods" all-label="Любая дата" aria-labelledby="event-date-label" />
+          <span id="event-date-label" class="filter-pills-label sm:pt-4">Дата</span>
+          <UiPills v-model="period" :options="eventPeriods" all-label="Любая дата" aria-labelledby="event-date-label" />
         </div>
         <div class="mt-4 hidden grid-cols-[3.5rem_minmax(0,1fr)] items-start gap-4 border-t border-line pt-4 sm:grid">
-          <span id="event-genre-label" class="filter-label pt-4">Жанр</span>
+          <span id="event-genre-label" class="filter-pills-label pt-4">Жанр</span>
           <UiPills v-model="genre" :options="genres" all-label="Все жанры" aria-labelledby="event-genre-label" />
         </div>
         <button
@@ -192,16 +170,16 @@ useHead({ title: "Афиша - Joined" });
       </div>
 
       <UiModal v-model="filterSheetOpen" :title="activeFilter === 'date' ? 'Дата события' : 'Жанр музыки'">
-        <div ref="filterSheetContent" class="event-filters">
+        <div ref="filterSheetContent" class="filter-pills">
           <UiPills
             v-if="activeFilter === 'date'"
             v-model="period"
-            :options="periods"
+            :options="eventPeriods"
             all-label="Любая дата"
-            class="filter-sheet-options"
+            class="filter-pills-sheet"
             aria-label="Дата события"
           />
-          <UiPills v-else v-model="genre" :options="genres" all-label="Все жанры" class="filter-sheet-options" aria-label="Жанр музыки" />
+          <UiPills v-else v-model="genre" :options="genres" all-label="Все жанры" class="filter-pills-sheet" aria-label="Жанр музыки" />
           <button type="button" class="btn-primary mt-6 min-h-12 w-full" @click="filterSheetOpen = false">
             Показать {{ eventCount }} {{ plural(eventCount, ["событие", "события", "событий"]) }}
           </button>
@@ -210,8 +188,7 @@ useHead({ title: "Афиша - Joined" });
     </section>
 
     <section class="container-x">
-      <!-- Афиша-постер: крупная дата слева, события дня справа -->
-      <div v-if="eventsByDate.length" class="events-poster card p-5 sm:p-10">
+      <div v-if="eventsByDate.length" class="card glass-subtle p-5 sm:p-10">
         <div class="mb-6 flex items-start justify-between gap-4 text-xs tracking-widest uppercase sm:mb-8">
           <span class="text-soft">Афиша<br />{{ city.name }}</span>
         </div>
@@ -233,7 +210,7 @@ useHead({ title: "Афиша - Joined" });
               {{ formatWeekdayLong(date) }}
             </p>
             <a
-              v-for="eventItem in expandedDates.has(date) ? dayEvents : dayEvents.slice(0, PER_DAY)"
+              v-for="eventItem in expandedDates.has(date) ? dayEvents : dayEvents.slice(0, INITIAL_EVENTS_PER_DAY)"
               :key="eventItem.id"
               :href="`/events?event=${encodeURIComponent(eventItem.id)}`"
               class="group block"
@@ -245,17 +222,17 @@ useHead({ title: "Афиша - Joined" });
               </p>
             </a>
             <button
-              v-if="!expandedDates.has(date) && dayEvents.length > PER_DAY"
+              v-if="!expandedDates.has(date) && dayEvents.length > INITIAL_EVENTS_PER_DAY"
               class="text-xs tracking-widest text-accent-text uppercase transition-colors hover:text-sand"
               @click="expandDate(date)"
             >
-              Ещё {{ dayEvents.length - PER_DAY }} {{ plural(dayEvents.length - PER_DAY, ["событие", "события", "событий"]) }}
+              Ещё {{ dayEvents.length - INITIAL_EVENTS_PER_DAY }} {{ plural(dayEvents.length - INITIAL_EVENTS_PER_DAY, ["событие", "события", "событий"]) }}
             </button>
           </div>
         </div>
 
         <div v-if="daysShown < eventsByDate.length" class="border-t border-line pt-6 text-center">
-          <button type="button" class="btn-dark btn-load-more" @click="daysShown += DAYS_STEP">Показать ещё</button>
+          <button type="button" class="btn-dark btn-load-more" @click="daysShown += DAYS_PER_PAGE">Показать ещё</button>
         </div>
       </div>
       <UiEmpty v-else icon="calendar" title="Событий не найдено" text="">
@@ -266,50 +243,3 @@ useHead({ title: "Афиша - Joined" });
     <EventStories v-model="storyId" :events="cityEvents" />
   </div>
 </template>
-
-<style scoped>
-.filter-label {
-  color: var(--color-muted);
-  font-size: 0.625rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.event-filters :deep(.pill) {
-  min-height: 2.75rem;
-  white-space: nowrap;
-}
-
-.event-filters :deep(.pill-active) {
-  background: var(--color-soft);
-  color: var(--color-ink);
-}
-
-.event-filters :deep(.pill-active:hover) {
-  background: white;
-}
-
-.event-filters :deep(.pill:focus-visible) {
-  outline-offset: -3px;
-}
-
-.event-filters :deep(.filter-sheet-options) {
-  margin-inline: 0;
-  flex-wrap: wrap;
-  overflow: visible;
-  padding-inline: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .event-filters :deep(.pill) {
-    transition: none;
-  }
-}
-
-.event-filters.glass,
-.events-poster {
-  --lg-tint: rgb(22 19 22 / 0.2);
-  --lg-blur: 8px;
-}
-</style>

@@ -1,6 +1,6 @@
 import type { GenreId } from '@shared/config'
 
-export interface CollectiveMember {
+interface CollectiveMember {
   name: string
   instagram?: string
 }

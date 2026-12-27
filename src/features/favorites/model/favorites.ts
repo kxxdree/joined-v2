@@ -1,7 +1,7 @@
 import { useSession } from '@entities/session'
 import { usePersisted } from '@shared/lib'
 
-export interface Favorites {
+interface Favorites {
   venues: string[]
   artists: string[]
 }

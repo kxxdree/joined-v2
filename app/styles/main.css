@@ -3,7 +3,6 @@
 @source "../../src";
 
 @theme {
-  /* Один шрифт на весь сайт - Bounded (Vlad Churkin, SIL OFL): переменный, вес 200-900; текст и заголовки отличаются начертанием */
   --font-sans: "Bounded Text", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Bounded", ui-sans-serif, system-ui, sans-serif;
 
@@ -23,21 +22,15 @@
   --ease-liquid: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ============================================================
-   Liquid Glass - базовые параметры
-   ============================================================ */
 :root {
-  /* тёплое дымчатое стекло - в тонах палитры (#161316 / #453027) */
   --lg-tint: rgb(22 19 22 / 0.5);
   --lg-blur: 24px;
   --lg-saturate: 110%;
-  /* кромка: едва заметная волосяная линия, освещённая сверху */
   --lg-rim: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.035) 30%, rgb(255 255 255 / 0.015) 70%, rgb(255 255 255 / 0.04));
   --lg-sheen: linear-gradient(150deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.015) 55%, transparent);
   --lg-shadow: inset 0 0 30px rgb(255 255 255 / 0.02), inset 0 -24px 40px -28px rgb(0 0 0 / 0.5), 0 24px 60px -24px rgb(0 0 0 / 0.8);
 }
 
-/* Оба семейства используют один переменный файл Bounded. */
 @font-face {
   font-family: "Bounded";
   src: url("/fonts/bounded/Bounded-Variable.ttf") format("truetype");
@@ -46,8 +39,7 @@
   font-display: swap;
 }
 
-/* Тот же файл для обычного текста: Bounded в 1,3 раза шире прежнего Manrope, под который свёрстан текст - уменьшаем только его.
-   Заголовки (font-display) остаются в полный размер. Файл скачивается один раз */
+/* Компенсируем ширину начертания в обычном тексте. Заголовки используют тот же файл шрифта. */
 @font-face {
   font-family: "Bounded Text";
   src: url("/fonts/bounded/Bounded-Variable.ttf") format("truetype");
@@ -57,12 +49,9 @@
   size-adjust: 80%;
 }
 
-
-
 @layer base {
   html {
     color-scheme: dark;
-    /* Сохраняем ширину страницы при переходах между короткими и длинными экранами. */
     scrollbar-gutter: stable;
     -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
@@ -127,7 +116,6 @@
     @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-12;
   }
 
-  /* ---------- Стеклянные поверхности ---------- */
   .glass,
   .card,
   .glass-strong {
@@ -139,7 +127,7 @@
     box-shadow: var(--lg-shadow);
   }
 
-  /* Кромка - градиентная рамка через маску. .rim можно повесить на любой элемент */
+  /* Маска вырезает середину градиента и оставляет рамку по контуру. */
   .rim {
     position: relative;
     isolation: isolate;
@@ -180,10 +168,6 @@
     --lg-sheen: none;
   }
 
-  /* Прозрачное объёмное стекло (вместе с .glass, лучше + .lg-refract): фон отчётливо просвечивает, только размыт.
-     Тонировка - градиент: сверху темнее под заголовок, книзу почти прозрачно.
-     Объём: блик в верхнем левом углу, светлый верхний край, внутреннее свечение и затемнение снизу,
-     кромка ловит свет с двух углов, глубокая двойная тень снаружи */
   .glass-clear {
     --lg-tint: linear-gradient(180deg, rgb(12 9 9 / 0.15), rgb(12 9 9 / 0.04) 55%, rgb(255 255 255 / 0.03));
     --lg-sheen:
@@ -200,8 +184,6 @@
       0 10px 30px -10px rgb(0 0 0 / 0.4);
   }
 
-  /* Стекло модалки (UiModal glass, поверх .glass-strong): подложка заметно легче; страницу размывает слой-затемнение, текст
-     страницы под ней не читается. Блик сверху слева, тёплый отсвет снизу справа, кромка ловит свет, глубокая тень */
   .glass-modal {
     --lg-tint: linear-gradient(180deg, rgb(22 17 17 / 0.62), rgb(22 17 17 / 0.48) 60%, rgb(22 17 17 / 0.56));
     --lg-blur: 44px;
@@ -219,8 +201,6 @@
       0 12px 32px -12px rgb(0 0 0 / 0.5);
   }
 
-  /* ---------- Кнопки ---------- */
-  /* сплошная серая заливка без рамки, небольшое скругление, обычный регистр; без теней и градиентов */
   .btn-primary,
   .btn-dark,
   .btn-ghost,
@@ -247,7 +227,6 @@
     background: #303033;
   }
 
-  /* акцентная: сплошной оранжевый */
   .btn-primary {
     @apply bg-accent;
   }
@@ -262,7 +241,6 @@
     @apply bg-white/10;
   }
 
-  /* Фильтры: размытие фона как у кнопок лайка и «Поделиться»; выбранная - белая заливка */
   .pill {
     @apply font-medium;
     -webkit-backdrop-filter: blur(10px);
@@ -276,7 +254,6 @@
     @apply bg-white text-ink;
   }
 
-  /* Квадратная иконка-кнопка; размытие, чтобы читалась поверх фото */
   .btn-icon {
     @apply relative grid size-11 shrink-0 place-items-center rounded-lg bg-white/10 text-white disabled:cursor-not-allowed disabled:opacity-50;
     -webkit-backdrop-filter: blur(10px);
@@ -287,7 +264,6 @@
     @apply bg-white/20;
   }
 
-  /* ---------- Сегментный переключатель ---------- */
   .segmented {
     @apply relative inline-grid auto-cols-fr grid-flow-col gap-1 rounded-lg bg-white/10 p-1;
   }
@@ -300,7 +276,6 @@
     @apply bg-white text-ink;
   }
 
-  /* ---------- Поля ввода ---------- */
   .field {
     @apply w-full rounded-lg bg-white/10 px-4 py-3 text-sm text-white placeholder:text-muted;
     transition: background 0.2s, box-shadow 0.2s;
@@ -312,7 +287,6 @@
     box-shadow: inset 0 0 0 1px rgb(255 196 163 / 0.5);
   }
 
-  /* Строка поиска: поле + кнопки в одной серой плашке */
   .search-bar {
     @apply rounded-xl bg-white/10;
     -webkit-backdrop-filter: blur(16px);
@@ -327,14 +301,11 @@
     @apply mb-2 block text-sm text-muted;
   }
 
-  /* ---------- Типографика ---------- */
   .h-display {
-    /* заголовки Bounded */
     @apply font-display font-medium tracking-[-0.03em] leading-[0.95];
     text-shadow: 0 2px 30px rgb(0 0 0 / 0.35);
   }
 
-  /* Градиентный «стеклянный» текст */
   .text-liquid {
     background: linear-gradient(180deg, #fff 10%, #ffd2bb 55%, #ff9f70 100%);
     -webkit-background-clip: text;
@@ -377,4 +348,43 @@
   overflow-wrap: normal;
   word-break: normal;
   hyphens: manual;
+}
+
+.filter-pills-label {
+  color: var(--color-muted);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.filter-pills .pill {
+  min-height: 2.75rem;
+  white-space: nowrap;
+}
+
+.filter-pills .pill-active {
+  background: var(--color-soft);
+  color: var(--color-ink);
+}
+
+.filter-pills .pill-active:hover {
+  background: white;
+}
+
+.filter-pills .pill:focus-visible {
+  outline-offset: -3px;
+}
+
+.filter-pills .filter-pills-sheet {
+  margin-inline: 0;
+  flex-wrap: wrap;
+  overflow: visible;
+  padding-inline: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filter-pills .pill {
+    transition: none;
+  }
 }

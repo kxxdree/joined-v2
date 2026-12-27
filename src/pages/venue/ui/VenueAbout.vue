@@ -22,7 +22,6 @@ const socialUrl = (account: string, platform: 'telegram' | 'instagram') => {
       </div>
     </div>
     <div class="grid gap-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-      <!-- График работы в стиле афиши: крупный день слева, часы справа -->
       <div class="card p-6">
         <div class="mb-5 flex items-start justify-between gap-4 text-xs tracking-widest uppercase">
           <span class="text-soft">График<br />работы</span>
