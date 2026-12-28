@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { cityName } from "@entities/city";
 import { useSession } from "@entities/session";
 import { useVenueCatalog, VenueCard, type Venue } from "@entities/venue";
 import { FavoriteButton, useFavorites } from "@features/favorites";
@@ -106,19 +105,11 @@ useHead({ title: "Профиль - Joined" });
       </section>
 
       <section id="favorites" class="min-w-0 scroll-mt-24" aria-labelledby="profile-favorites-heading">
-        <div class="mb-6 flex items-baseline justify-between gap-4">
-          <h2 id="profile-favorites-heading" class="font-display text-2xl font-semibold tracking-tight sm:text-3xl">Избранные места</h2>
-          <span v-if="favoriteVenues.length" class="text-sm text-muted">{{ favoriteVenues.length }}</span>
-        </div>
-        <div v-if="favoriteVenues.length" class="grid gap-x-5 gap-y-9 sm:grid-cols-2 xl:gap-x-6">
-          <div v-for="venue in favoriteVenues" :key="venue.slug" class="min-w-0">
-            <VenueCard :venue="venue" variant="guide">
-              <template #actions>
-                <FavoriteButton kind="venues" :id="venue.slug" class="size-10 bg-black/60 backdrop-blur-md" />
-              </template>
-            </VenueCard>
-            <p class="mt-2 text-xs text-muted">{{ cityName(venue.city) }}</p>
-          </div>
+        <h2 id="profile-favorites-heading" class="mb-6 font-display text-2xl font-semibold tracking-tight sm:text-3xl">Избранные места</h2>
+        <div v-if="favoriteVenues.length" class="grid gap-4 sm:grid-cols-2 lg:gap-5">
+          <VenueCard v-for="venue in favoriteVenues" :key="venue.slug" :venue="venue" variant="catalog">
+            <template #actions><FavoriteButton kind="venues" :id="venue.slug" /></template>
+          </VenueCard>
         </div>
         <UiEmpty v-else icon="heart" title="Пока нет избранных мест" text="Нажмите на сердечко в карточке места, чтобы сохранить его здесь.">
           <NuxtLink to="/venues" class="btn-primary px-6 py-3.5">Найти место</NuxtLink>
